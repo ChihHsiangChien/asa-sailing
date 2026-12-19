@@ -105,7 +105,144 @@ details.chapter li{margin:5px 0}
 .note{background:#fff8ec;border:1px solid #f0dcb4;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14.5px}
 footer{max-width:960px;margin:0 auto;padding:10px 16px 46px;color:var(--muted);font-size:13.5px}
 footer a{word-break:break-all}
-@media(max-width:420px){.card{padding:13px}main{padding:8px 10px 36px}}
+/* mobile-single-screen v2：手機每模組圖形＋核心控制同屏，不上下捲動操作 */
+@media(max-width:759px){
+  .hero img{height:150px;min-height:150px}
+  .hero-text{padding:12px 16px 14px}
+  .hero h1{font-size:27px}
+  .hero p{font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  nav.chips{padding:6px 8px;gap:6px}
+  nav.chips a{min-height:44px;padding:6px 13px;font-size:14px}
+  main{padding:4px 10px 34px}
+  section{margin-top:20px;scroll-margin-top:62px}
+  section>h2{font-size:21px}
+  section>.lead{font-size:14px;line-height:1.5;margin-bottom:8px}
+  .card{padding:11px}
+  .grid2{gap:10px}
+  .grid2>*,.card{min-width:0}
+  .part-btns{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .part-btns::-webkit-scrollbar{display:none}
+  .part-btns button{flex:0 0 auto}
+  .info h3{font-size:19px}
+  .info p{font-size:14.5px;line-height:1.55;margin-top:5px}
+  .slider-row{margin:8px 0 0}
+  .slider-row label{font-size:15px}
+  .slider-row .hint{font-size:12.5px}
+  input[type=range]{touch-action:none}
+  .seg{margin:0 0 8px}
+  .seg button{min-height:44px}
+  .status{font-size:18px;margin-top:0}
+  .note{padding:9px 11px;font-size:13.5px;line-height:1.5;margin-top:8px}
+  /* 部位圖：圖全寬＋按鈕橫滑一列＋說明緊接其下 */
+  #partsSvg{height:min(76vw,300px);width:auto;margin:0 auto}
+  /* 風向：圖縮高，滑桿與狀態同屏 */
+  #windSvg{height:min(70vw,270px);width:auto;margin:0 auto}
+  /* 控帆索具：風況切換＋帆形＋雙儀表一卡，五滑桿橫列一卡，整組同屏 */
+  #trim .grid2>.card:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;grid-template-areas:"seg seg" "svg svg" "cl hl" "cm hm"}
+  #trim .seg{grid-area:seg}
+  #trim .svgbox{grid-area:svg}
+  #trimSvg{height:170px;width:auto;margin:0 auto}
+  #trim .grid2>.card:first-child>p{font-size:13px;margin:6px 0 0!important}
+  #trim .grid2>.card:first-child>p:nth-child(3){grid-area:cl}
+  #trim .grid2>.card:first-child>.meter:nth-child(4){grid-area:cm}
+  #trim .grid2>.card:first-child>p:nth-child(5){grid-area:hl}
+  #trim .grid2>.card:first-child>.meter:nth-child(6){grid-area:hm}
+  #trim .meter{height:10px;margin:3px 0 0}
+  #trimSliders .slider-row{display:grid;grid-template-columns:118px 1fr;align-items:center;column-gap:10px;margin:1px 0}
+  #trimSliders label{display:block;font-size:14.5px;line-height:1.3}
+  #trimSliders label span:first-of-type{font-size:11.5px}
+  #trimSliders .hint{display:none}
+  #trimAdvice{margin-top:6px}
+  #trim .grid2>.card:last-child>p{margin:8px 0 0}
+  #trimReset{width:100%;min-height:44px;padding:8px}
+  /* 氣流：圖＋迎角滑桿＋狀態同屏 */
+  #airSvg{height:min(60vw,236px);width:auto;margin:0 auto}
+  #airflow .note{font-size:13px}
+  /* 閃卡：分類橫滑一列、卡片縮高、控制一列 */
+  #cardCats{margin-bottom:8px!important}
+  .flashcard,.flash-inner{min-height:196px}
+  .flash-face{padding:16px}
+  .progress{margin-top:6px;font-size:14px}
+  .flash-ctrl{margin-top:8px;flex-wrap:nowrap}
+  .flash-ctrl button{flex:1;min-width:0;padding:8px 4px;font-size:14.5px}
+  /* 測驗：題目＋選項同屏 */
+  .quiz-q{font-size:17px;margin-bottom:10px}
+  .quiz-opts{gap:8px}
+  .quiz-opts button{min-height:48px;padding:10px 14px}
+  .feedback{margin-top:10px;padding:10px 12px;font-size:14.5px;line-height:1.55}
+  #wind .info p,#wind .note{font-size:13.5px;line-height:1.45}
+  #trimAdvice{font-size:13px;line-height:1.45;padding:8px 10px;max-height:86px;overflow-y:auto}
+}
+/* 手機橫向（矮螢幕）：左右分欄，圖左控制右，單屏操作 */
+@media(min-width:600px) and (max-height:500px){
+  .hero img{height:128px;min-height:128px}
+  .hero-text{padding:10px 16px 12px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  nav.chips{padding:5px 8px;gap:6px}
+  nav.chips a{min-height:44px;padding:5px 13px;font-size:14px}
+  main{padding:2px 12px 30px}
+  section{margin-top:14px;scroll-margin-top:60px}
+  section>h2{font-size:20px}
+  section>.lead{font-size:13px;line-height:1.4;margin-bottom:6px}
+  .card{padding:10px}
+  .grid2{grid-template-columns:1.08fr .92fr;gap:10px}
+  .grid2>*,.card{min-width:0}
+  .part-btns{flex-wrap:nowrap;overflow-x:auto;margin-top:7px;padding-bottom:3px;scrollbar-width:none}
+  .part-btns::-webkit-scrollbar{display:none}
+  .part-btns button{flex:0 0 auto}
+  .info h3{font-size:18px}
+  .info p{font-size:13.5px;line-height:1.45;margin-top:4px}
+  .slider-row{margin:5px 0 0}
+  .slider-row label{font-size:14px}
+  .slider-row .hint{display:none}
+  input[type=range]{height:42px;touch-action:none}
+  .seg{margin:0 0 6px}
+  .seg button{min-height:44px}
+  .status{font-size:17px;margin-top:0}
+  .note{padding:8px 10px;font-size:12.5px;line-height:1.45;margin-top:7px}
+  #partsSvg{height:188px;width:auto;margin:0 auto}
+  #windSvg{height:174px;width:auto;margin:0 auto}
+  #airSvg{height:160px;width:auto;margin:0 auto}
+  #airflow .note{max-height:76px;overflow-y:auto}
+  #trim .grid2>.card:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;grid-template-areas:"seg seg" "svg svg" "cl hl" "cm hm"}
+  #trim .seg{grid-area:seg}
+  #trim .svgbox{grid-area:svg}
+  #trimSvg{height:124px;width:auto;margin:0 auto}
+  #trim .grid2>.card:first-child>p{font-size:12.5px;margin:5px 0 0!important}
+  #trim .grid2>.card:first-child>p:nth-child(3){grid-area:cl}
+  #trim .grid2>.card:first-child>.meter:nth-child(4){grid-area:cm}
+  #trim .grid2>.card:first-child>p:nth-child(5){grid-area:hl}
+  #trim .grid2>.card:first-child>.meter:nth-child(6){grid-area:hm}
+  #trim .meter{height:9px;margin:2px 0 0}
+  #trim .grid2>.card:last-child{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+  #trimSliders{grid-column:1/-1}
+  #trimSliders .slider-row{display:grid;grid-template-columns:128px 1fr;align-items:center;column-gap:10px;margin:0}
+  #trimSliders label{display:block;font-size:13.5px;line-height:1.25}
+  #trimSliders label span:first-of-type{font-size:11px}
+  #trimSliders .hint{display:none}
+  #trimAdvice{margin-top:5px;max-height:54px;overflow-y:auto}
+  #trim .grid2>.card:last-child>p{margin:5px 0 0}
+  #trimReset{min-height:44px;padding:8px 14px}
+  #cardCats{margin-bottom:7px!important}
+  .flashcard,.flash-inner{min-height:104px}
+  .flash-face{padding:12px}
+  .flash-face .term{font-size:26px}
+  .progress{margin-top:4px;font-size:13px}
+  .flash-ctrl{margin-top:6px;flex-wrap:nowrap}
+  .flash-ctrl button{flex:1;min-width:0;padding:8px 4px;font-size:14.5px}
+  .quiz-q{font-size:16px;margin-bottom:8px}
+  .quiz-opts{grid-template-columns:1fr 1fr;gap:8px}
+  .quiz-opts button{min-height:44px;padding:8px 12px;font-size:14.5px}
+  .feedback{margin-top:8px;padding:8px 11px;font-size:13.5px;line-height:1.5}
+  #wind .slider-row,#airflow .slider-row{display:grid;grid-template-columns:158px 1fr;align-items:center;column-gap:10px}
+  #cardCats{margin-top:0}
+  #trimSliders input[type=range]{height:40px}
+  #partInfo{max-height:258px;overflow-y:auto}
+  #trimSliders input[type=range]{height:38px}
+  #trimAdvice{max-height:48px}
+  .feedback{max-height:62px;overflow-y:auto}
+}
 </style>
 </head>
 <body>
@@ -415,7 +552,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   }
   PARTS.forEach((p,i)=>{
     const g=el("g",{class:"hotspot","data-id":p.id,tabindex:"0",role:"button","aria-label":p.zh+" "+p.en},svg);
-    el("circle",{class:"hit",cx:p.x,cy:p.y,r:26},g);
+    el("circle",{class:"hit",cx:p.x,cy:p.y,r:32},g);
     el("circle",{class:"core",cx:p.x,cy:p.y,r:15},g);
     const t=el("text",{x:p.x,y:p.y+5},g);t.textContent=i+1;
     g.addEventListener("click",()=>select(p));
