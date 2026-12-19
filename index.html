@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6v34H14zm4 8 16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ASA 帆船課程互動程式</title>
+<meta name="description" content="ASA 101／103 帆船課程互動學習站：課程筆記、帆船部位圖、風向航向、控帆索具、術語閃卡與 3D 帆船模擬器。支援手機觸控，內容隨課程持續新增。">
+<style>
+:root{--sea:#0b4f6c;--sea2:#0e7c9c;--sky:#e8f4f8;--ink:#17323f;--muted:#5b7482;--line:#cfe2ea;--accent:#e8762d}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf5f9 0,#f7fbfd 340px,#f7fbfd 100%);line-height:1.65}
+header{max-width:860px;margin:0 auto;padding:34px 18px 6px;text-align:center}
+header svg{width:min(300px,72vw);height:auto}
+h1{margin:6px 0 4px;font-size:clamp(26px,6.5vw,40px);color:var(--sea);letter-spacing:.02em}
+header p{margin:0 auto;max-width:620px;color:var(--muted);font-size:clamp(14px,3.8vw,17px)}
+main{max-width:860px;margin:0 auto;padding:20px 14px 44px;display:grid;gap:14px}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+a.card{display:block;min-height:44px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--ink);box-shadow:0 3px 14px rgba(11,79,108,.07)}
+a.card:active{background:var(--sky)}
+a.card h2{margin:0 0 4px;font-size:21px;color:var(--sea)}
+a.card p{margin:0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;margin-bottom:8px;padding:2px 12px;border-radius:999px;background:var(--sky);color:var(--sea);font-size:13px;font-weight:700}
+.tag.soon{background:#fdf0e2;color:#b45a17}
+.go{display:inline-block;margin-top:10px;font-weight:700;color:var(--accent)}
+footer{max-width:860px;margin:0 auto;padding:0 18px 34px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 320 170" role="img" aria-label="帆船示意圖">
+    <path d="M160 12 L160 118 L96 118 Z" fill="#0e7c9c"/>
+    <path d="M170 30 L170 118 L232 118 Z" fill="#e8762d"/>
+    <rect x="157" y="8" width="5" height="116" rx="2" fill="#17323f"/>
+    <path d="M78 128 L246 128 L224 150 L102 150 Z" fill="#0b4f6c"/>
+    <path d="M20 160 q18-10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="#0e7c9c" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <h1>ASA 帆船課程</h1>
+  <p>互動學習站：把課堂逐字稿變成可以點、可以拖、可以拉的模擬。支援手機觸控，內容隨課程持續新增。</p>
+</header>
+<main>
+  <a class="card" href="asa101/">
+    <span class="tag">已上課 · 上半天內容</span>
+    <h2>ASA 101 帆船課程</h2>
+    <p>帆船部位圖、風向與航向、控帆索具、氣流與浮升力、術語閃卡與小測驗、課程筆記。</p>
+    <span class="go">進入 101 →</span>
+  </a>
+  <a class="card" href="asa103/">
+    <span class="tag soon">預留</span>
+    <h2>ASA 103 帆船課程</h2>
+    <p>課程進行後新增，架構與 101 相同，逐字稿與互動模擬會陸續放上來。</p>
+    <span class="go">看預留頁 →</span>
+  </a>
+  <a class="card wide" href="simulator/">
+    <span class="tag">3D 模擬器</span>
+    <h2>帆船模擬器</h2>
+    <p>3D 龍骨帆船航行與調帆模擬：真風／視風向量、帆力分解、換舷與航行挑戰。讀完 101 的風向航向，進來實際練。</p>
+    <span class="go">進模擬器 →</span>
+  </a>
+</main>
+<footer>ASA 帆船課程互動程式 · 內容依課堂逐字稿整理，隨課程持續新增</footer>
+</body>
+</html>
