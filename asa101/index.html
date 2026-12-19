@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6v34H14zm4 8 16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ASA 101 帆船課程互動程式</title>
-<meta name="description" content="ASA 101 帆船課程互動學習站：帆船部位圖、風向與航向、控帆索具、白努利浮升力、術語閃卡與測驗、課程筆記。支援手機觸控。">
+<meta name="description" content="ASA 101 帆船課程互動學習站（上／下午）：帆船部位圖、航向與效應、真風與視風、控帆索具、氣流浮升力、換舷流程、繩結練習、術語閃卡與測驗、課程筆記。支援手機觸控。">
 <style>
 :root{
   --sea:#0b4f6c; --sea2:#0e7c9c; --sky:#e8f4f8; --sand:#fdf6e9; --ink:#17323f;
@@ -103,6 +103,24 @@ details.chapter ul{margin:6px 0;padding-left:20px}
 details.chapter li{margin:5px 0}
 .tag{display:inline-block;background:var(--sky);color:var(--sea);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin:2px 3px 2px 0}
 .note{background:#fff8ec;border:1px solid #f0dcb4;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.split{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.split{grid-template-columns:1.15fr .85fr}}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.readout{background:var(--sky);border-radius:12px;padding:8px 6px;text-align:center}
+.readout b{display:block;font-size:20px;color:var(--sea);line-height:1.2}
+.readout span{font-size:12.5px;font-weight:800;color:var(--muted)}
+.callout{background:var(--sea);color:#fff;border-radius:12px;padding:10px 14px;font-size:19px;font-weight:900;text-align:center}
+.callout small{display:block;font-size:13px;font-weight:700;opacity:.88}
+.step-ctrl{display:flex;gap:8px;margin-top:10px}
+.step-ctrl button{flex:1;min-height:48px}
+.roles{font-size:14.5px;line-height:1.55;margin-top:8px}
+.roles b{color:var(--sea)}
+.steptext{font-size:16px;font-weight:700;margin-top:10px;min-height:52px}
+.effect{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:14.5px;background:#e2f4ea;color:#0f5c3d;margin-top:6px}
+.effect.drag{background:#fdf0e2;color:#b45a17}
+.effect.both{background:#e3ecfb;color:#274b8f}
+.knot-use{margin-top:8px}
+.group-title{font-size:19px;color:var(--sea);margin:20px 0 10px}
 footer{max-width:960px;margin:0 auto;padding:10px 16px 46px;color:var(--muted);font-size:13.5px}
 footer a{word-break:break-all}
 /* mobile-single-screen v2：手機每模組圖形＋核心控制同屏，不上下捲動操作 */
@@ -173,6 +191,29 @@ footer a{word-break:break-all}
   #wind .info p,#wind .note{font-size:13.5px;line-height:1.45}
   #trimAdvice{font-size:13px;line-height:1.45;padding:8px 10px;max-height:86px;overflow-y:auto}
 }
+@media(max-width:759px){
+  .split{gap:8px}
+  .readouts{margin-top:7px;gap:6px}
+  .readout{padding:6px 4px}
+  .readout b{font-size:18px}
+  #apparentSvg{height:228px;width:auto;margin:0 auto}
+  #apparent .slider-row{display:grid;grid-template-columns:128px 1fr;align-items:center;column-gap:10px;margin:1px 0}
+  #apparent .slider-row label{display:block;font-size:14.5px;line-height:1.3}
+  #apparent .hint{display:none}
+  #apparentNote{max-height:74px;overflow-y:auto}
+  #tackSvg{height:238px;width:auto;margin:0 auto}
+  .callout{font-size:18px;padding:8px 10px}
+  .roles{font-size:13.5px;line-height:1.45;max-height:64px;overflow-y:auto}
+  .step-ctrl{margin-top:8px}
+  .step-ctrl button{min-height:46px;padding:8px 4px;font-size:15px}
+  #knotSvg{height:222px;width:auto;margin:0 auto}
+  .steptext{font-size:15px;min-height:46px;margin-top:7px}
+  .knot-use{font-size:13px;max-height:70px;overflow-y:auto}
+  #windEffect{font-size:13.5px}
+  #windSvg{height:min(54vw,208px)}
+  #windDesc{max-height:66px;overflow-y:auto}
+  #windHint{max-height:62px;overflow-y:auto}
+}
 /* 手機橫向（矮螢幕）：左右分欄，圖左控制右，單屏操作 */
 @media(min-width:600px) and (max-height:500px){
   .hero img{height:128px;min-height:128px}
@@ -202,7 +243,8 @@ footer a{word-break:break-all}
   .status{font-size:17px;margin-top:0}
   .note{padding:8px 10px;font-size:12.5px;line-height:1.45;margin-top:7px}
   #partsSvg{height:188px;width:auto;margin:0 auto}
-  #windSvg{height:174px;width:auto;margin:0 auto}
+  #windSvg{height:148px;width:auto;margin:0 auto}
+  #wind .info{max-height:252px;overflow-y:auto}
   #airSvg{height:160px;width:auto;margin:0 auto}
   #airflow .note{max-height:76px;overflow-y:auto}
   #trim .grid2>.card:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;grid-template-areas:"seg seg" "svg svg" "cl hl" "cm hm"}
@@ -242,6 +284,23 @@ footer a{word-break:break-all}
   #trimSliders input[type=range]{height:38px}
   #trimAdvice{max-height:48px}
   .feedback{max-height:62px;overflow-y:auto}
+  .split{grid-template-columns:1.05fr .95fr;gap:10px}
+  #apparentSvg{height:160px;width:auto;margin:0 auto}
+  .readouts{margin-top:6px;gap:6px}
+  .readout{padding:5px 4px}
+  .readout b{font-size:17px}
+  #apparent .slider-row{display:grid;grid-template-columns:122px 1fr;align-items:center;column-gap:8px;margin:0}
+  #apparent .slider-row label{display:block;font-size:13.5px;line-height:1.25}
+  #apparentNote{max-height:58px;overflow-y:auto}
+  #tackSvg{height:166px;width:auto;margin:0 auto}
+  .callout{font-size:17px;padding:7px 9px}
+  .roles{font-size:12.5px;line-height:1.4;max-height:56px;overflow-y:auto;margin-top:6px}
+  .step-ctrl{margin-top:7px}
+  .step-ctrl button{min-height:44px;padding:7px 4px;font-size:14.5px}
+  #knotSvg{height:196px;width:auto;margin:0 auto}
+  .steptext{font-size:14px;min-height:42px;margin-top:6px}
+  .knot-use{font-size:12.5px;max-height:52px;overflow-y:auto}
+  #knotBtns{margin-top:0}
 }
 </style>
 </head>
@@ -251,13 +310,13 @@ footer a{word-break:break-all}
   <div class="credit">影像：<a href="https://www.pexels.com/video/aerial-view-of-sailboats-on-open-sea-28800830/" target="_blank" rel="noopener">Julien Goettelmann / Pexels</a></div>
   <div class="hero-text">
     <h1>ASA 101 帆船課程</h1>
-    <p>互動學習站：點部位、轉船頭、拉索具、看氣流——把上半天課程變成可以動手玩的模擬。支援手機觸控，內容會隨課程持續新增。</p>
+    <p>互動學習站：點部位、轉船頭、拉索具、看氣流、練換舷與繩結——把上／下午課程變成可以動手玩的模擬。支援手機觸控，內容會隨課程持續新增。</p>
   </div>
 </header>
 <nav class="chips" aria-label="單元導覽">
   <a href="../">課程入口</a><a href="../simulator/">帆船模擬器</a>
-  <a href="#parts">帆船部位圖</a><a href="#wind">風向與航向</a><a href="#trim">控帆索具</a>
-  <a href="#airflow">氣流與浮升力</a><a href="#cards">術語閃卡</a><a href="#quiz">小測驗</a><a href="#notes">課程筆記</a>
+  <a href="#parts">帆船部位圖</a><a href="#wind">航向與效應</a><a href="#apparent">真風與視風</a><a href="#trim">控帆索具</a>
+  <a href="#airflow">氣流與浮升力</a><a href="#tackjibe">換舷流程</a><a href="#knots">繩結練習</a><a href="#cards">術語閃卡</a><a href="#quiz">小測驗</a><a href="#notes">課程筆記</a>
 </nav>
 <main>
 <section id="parts">
@@ -273,8 +332,8 @@ footer a{word-break:break-all}
 </section>
 
 <section id="wind">
-  <h2>風向與航向模擬</h2>
-  <p class="lead">真風（True wind）從正上方吹來。用手指拖曳船、或拉滑桿改變船頭方向，觀察禁航區與各種航行狀態。想實際練換舷與調帆，<a href="../simulator/">進 3D 帆船模擬器實際練</a>。</p>
+  <h2>航向名稱與空氣動力效應</h2>
+  <p class="lead">真風（True wind）從正上方（風眼）吹來。拖曳船或拉滑桿改變船頭方向，看航向名稱、帆的角度，以及浮升力效應與降落傘效應在哪裡交界。想實際練換舷與調帆，<a href="../simulator/">進 3D 帆船模擬器實際練</a>。</p>
   <div class="grid2">
     <div class="card">
       <div class="svgbox"><svg id="windSvg" viewBox="0 0 520 520" role="img" aria-label="風向與航向俯視圖"></svg></div>
@@ -287,9 +346,42 @@ footer a{word-break:break-all}
     <div class="card info">
       <div class="status" id="windStatus"></div>
       <div class="en" id="windStatusEn"></div>
+      <div><span class="effect" id="windEffect"></span></div>
       <p id="windDesc"></p>
       <p id="windTack"></p>
       <div class="note" id="windHint"></div>
+    </div>
+  </div>
+</section>
+
+<section id="apparent">
+  <h2>真風與視風（True / Apparent Wind）</h2>
+  <p class="lead">下午重點：船一動，你感受到的就不是真風，而是真風與船速合成的視風。拉三個滑桿，看視風角如何被船速「拉」向船頭。</p>
+  <div class="card split">
+    <div>
+      <div class="svgbox"><svg id="apparentSvg" viewBox="0 0 520 420" role="img" aria-label="真風視風向量圖"></svg></div>
+      <div class="readouts">
+        <div class="readout"><b id="roTwa">–</b><span>真風角 TWA</span></div>
+        <div class="readout"><b id="roAwa">–</b><span>視風角 AWA</span></div>
+        <div class="readout"><b id="roAws">–</b><span>視風速（節）</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="slider-row">
+        <label>真風速 <span class="val" id="twVal"></span></label>
+        <input type="range" id="twSpeed" min="0" max="25" step="0.5" value="12" aria-label="真風速（節）">
+      </div>
+      <div class="slider-row">
+        <label>船速 <span class="val" id="boatVal"></span></label>
+        <input type="range" id="boatSpeed" min="0" max="10" step="0.5" value="5" aria-label="船速（節）">
+        <div class="hint">船速拉到 0：視風＝真風（靜止時兩者相同）。</div>
+      </div>
+      <div class="slider-row">
+        <label>航向真風角 <span class="val" id="twaVal"></span></label>
+        <input type="range" id="twaAngle" min="0" max="180" step="1" value="45" aria-label="航向相對真風角度">
+        <div class="hint">45°＝Close Hauled 附近；180°＝正順風。</div>
+      </div>
+      <div class="note" id="apparentNote" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -337,6 +429,50 @@ footer a{word-break:break-all}
   </div>
 </section>
 
+<section id="tackjibe">
+  <h2>換舷流程：Tacking 與 Jibing</h2>
+  <p class="lead">頂風轉向船頭過風眼、順風轉向船尾過風眼。逐步看口令與每個人的動作，特別是 Jibe 前主帆手必須先收索。</p>
+  <div class="card">
+    <div class="seg" role="group" aria-label="換舷種類">
+      <button type="button" id="modeTack" class="active">頂風轉向 Tacking</button>
+      <button type="button" id="modeJibe">順風轉向 Jibing</button>
+    </div>
+    <div class="split">
+      <div class="svgbox"><svg id="tackSvg" viewBox="0 0 520 420" role="img" aria-label="換舷俯視圖"></svg></div>
+      <div>
+        <div class="callout" id="tjCall"></div>
+        <div class="roles" id="tjRoles"></div>
+        <div class="step-ctrl">
+          <button type="button" class="bigbtn secondary" id="tjPrev">上一步</button>
+          <button type="button" class="bigbtn secondary" id="tjPlay">播放</button>
+          <button type="button" class="bigbtn" id="tjNext">下一步</button>
+        </div>
+        <div class="progress" id="tjProgress"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="knots">
+  <h2>基礎繩結練習</h2>
+  <p class="lead">五種課堂繩結分步驟圖解。選繩結、一步步看繩子怎麼走，再拿真繩跟著打——目標是閉眼、背後也能打。</p>
+  <div class="card">
+    <div class="part-btns" id="knotBtns" style="margin-top:0"></div>
+    <div class="split">
+      <div class="svgbox"><svg id="knotSvg" viewBox="0 0 520 380" role="img" aria-label="繩結步驟圖"></svg></div>
+      <div>
+        <div class="steptext" id="knotStep"></div>
+        <div class="step-ctrl">
+          <button type="button" class="bigbtn secondary" id="knotPrev">上一步</button>
+          <button type="button" class="bigbtn" id="knotNext">下一步</button>
+        </div>
+        <div class="progress" id="knotProgress"></div>
+        <div class="note knot-use" id="knotUse"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="cards">
   <h2>專有名詞閃卡</h2>
   <p class="lead">點卡片翻面。先看英文想中文，或切換方向先看中文想英文。</p>
@@ -362,13 +498,13 @@ footer a{word-break:break-all}
 
 <section id="quiz">
   <h2>小測驗</h2>
-  <p class="lead">涵蓋上半天八個段落，答完立刻看解析。</p>
+  <p class="lead">涵蓋上／下午課程段落，答完立刻看解析。</p>
   <div class="card" id="quizCard"></div>
 </section>
 
 <section id="notes">
-  <h2>課程筆記（上半天）</h2>
-  <p class="lead">依課堂順序整理重點，術語附英文。後續課程會繼續往下新增章節。</p>
+  <h2>課程筆記（上／下午）</h2>
+  <p class="lead">依課堂順序整理重點，術語附英文。上午八段、下午五段，後續課程會繼續往下新增。</p>
   <div id="notesList"></div>
 </section>
 </main>
@@ -460,7 +596,34 @@ const TERMS=[
  {cat:"空氣動力與操船",zh:"傾斜",en:"Heeling",note:"風壓讓船身側傾；太嚴重會失控，要把帆調平卸壓。"},
  {cat:"空氣動力與操船",zh:"側滑",en:"Leeway",note:"船被風力推著往下風橫漂的現象。"},
  {cat:"空氣動力與操船",zh:"滑航",en:"Planing",note:"船身脫離排水狀態在水面滑行的高速狀態，水翼船更進一步飛離水面。"},
- {cat:"空氣動力與操船",zh:"升帆／折帆",en:"Hoist / Flaking",note:"把帆升起；收帆時左右交替折疊在橫桿上，像收棉被。"}
+ {cat:"空氣動力與操船",zh:"升帆／折帆",en:"Hoist / Flaking",note:"把帆升起；收帆時左右交替折疊在橫桿上，像收棉被。"},
+ {cat:"空氣動力與操船",zh:"真風角／視風角",en:"TWA / AWA",note:"True Wind Angle／Apparent Wind Angle：船頭與真風、視風來向的夾角。航行中視風角比真風角小（更貼船頭）。"},
+ {cat:"空氣動力與操船",zh:"風眼",en:"Eye of the wind",note:"風來的方向。Tacking 船頭過風眼、Jibing 船尾過風眼。"},
+ {cat:"空氣動力與操船",zh:"緊航／迎風航行",en:"Close Hauled",note:"最貼風還能航行的位置，角度依船型與技術而異，不是固定度數。"},
+ {cat:"空氣動力與操船",zh:"前側航行",en:"Close Reach",note:"真風角約 50–90°，接近側風但風還在前方。"},
+ {cat:"空氣動力與操船",zh:"側風航行",en:"Beam Reach",note:"風從正側面（約 90°）吹來，浮升力與降落傘效應同時存在。"},
+ {cat:"空氣動力與操船",zh:"後側航行",en:"Broad Reach",note:"風從後側方來；極座標圖上通常是船速最快的航向。"},
+ {cat:"空氣動力與操船",zh:"正順風",en:"Running",note:"風正從船尾來。最難跑：帆效中心與阻力中心的力矩讓船晃動，前帆效應差，要防意外換舷。"},
+ {cat:"空氣動力與操船",zh:"降落傘效應",en:"Drag / parachute effect",note:"真風角 90–270°，風直接推著帆走，像降落傘兜風；球帆就是靠這個效應牽引船。"},
+ {cat:"空氣動力與操船",zh:"浮升力效應區",en:"Lift effect",note:"真風角小於約 90°，靠帆面氣流加速的壓力差前進；側風（90°）兩種效應並存。"},
+ {cat:"空氣動力與操船",zh:"背風航行（帆放錯邊）",en:"Sailing by the lee",note:"後側航行時故意讓帆到另一邊，多得到浮升力效應、反應更快，但需要很高超的控制技術。"},
+ {cat:"空氣動力與操船",zh:"蝴蝶帆",en:"Wing-on-wing",note:"正順風時主帆與前帆分張兩邊像翅膀；前帆效應差、容易倒回來。"},
+ {cat:"空氣動力與操船",zh:"帆效中心／阻力中心",en:"Center of effort / resistance",note:"帆力作用點與船體阻力作用點。兩者距離形成力矩，順風時造成船身晃動。"},
+ {cat:"空氣動力與操船",zh:"側支索",en:"Shrouds",note:"桅桿兩側的支索，會擋住橫桿放出的角度；上陌生船先看側支索位置，判斷順風能跑多深。"},
+ {cat:"空氣動力與操船",zh:"頂風轉向",en:"Tacking",note:"船頭經過風眼換舷。口令：Ready to tack → Ready → Tacking → Lee-ho，前帆手一丟繩、一收繩。"},
+ {cat:"空氣動力與操船",zh:"順風轉向",en:"Jibing (Gybing)",note:"船尾經過風眼換舷。主帆手先收主帆索把橫桿拉近，再 Jibe-ho 打舵、順勢放索；不先收就是意外換舷。"},
+ {cat:"空氣動力與操船",zh:"準備換舷口令",en:"Ready to tack / Ready to jibe",note:"舵手下令準備；船員就緒回 Ready，舵手才開始轉向。"},
+ {cat:"空氣動力與操船",en:"Lee-ho",zh:"頂風轉向放繩口令",note:"船頭過風眼、往下風走時喊，原下風前帆手丟繩、原上風手收繩。"},
+ {cat:"空氣動力與操船",en:"Jibe-ho",zh:"順風轉向執行口令",note:"主帆手收好索、橫桿拉近後，舵手喊 Jibe-ho 開始打舵讓船尾過風眼。"},
+ {cat:"空氣動力與操船",zh:"八字航行法",en:"Figure-8",note:"繞兩個標（mark）交替做 tacking 或 jibing 的練習航線，課堂隔天實作。"},
+ {cat:"船體與尺寸",zh:"碰墊",en:"Fender",note:"靠岸防撞的墊子，常用雙套結綁在欄杆或鋼索上。"},
+ {cat:"繩結",zh:"單結",en:"Overhand Knot",note:"繩尾做 ending 防滑出滑輪；受壓會打死解不開，細繩（8mm 以下）不要用。"},
+ {cat:"繩結",zh:"八字結",en:"Figure-8 Knot",note:"細繩的 ending 結，優點是受壓後還掰得開。練習標準：8 秒、閉眼、背後都能打。"},
+ {cat:"繩結",zh:"平結",en:"Reef Knot / Square Knot",note:"用一條繩兩端固定物品（如縮帆綁帆布）。前後要互壓，錯了變一拉就鬆的奶奶結；尾巴留長。"},
+ {cat:"繩結",zh:"奶奶結（錯誤結）",en:"Granny Knot",note:"平結打錯的版本，沒有前後互壓，一拉就鬆，不能用。"},
+ {cat:"繩結",zh:"雙套結",en:"Clove Hitch",note:"綁碰墊（Fender）最常用，口訣「一壓二」；綁細鋼索要再加半結鎖緊防滑。"},
+ {cat:"繩結",zh:"稱人結",en:"Bowline",note:"做固定環：撐得住人重、不會越勒越緊、受壓後扭開環就解得開。尾巴要留環的一半以上；標準 6 秒閉眼完成，八個方向都要會。"}
+
 ];
 const QUESTIONS=[
  {q:"主帆索（Mainsheet）裝在橫桿末端，最大的好處是？",options:["頂風時更容易把橫桿拉到船身中線，頂風角更小","帆的面積變大","不用絞盤也能升帆","船不會傾斜"],answer:0,why:"課堂重點：末端施力槓桿最長，頂風能把橫桿拉到中間；順風則能撐住帆型不變形。"},
@@ -481,7 +644,21 @@ const QUESTIONS=[
  {q:"船失控時設計成自動頂風（Weather helm），目的是？",options:["讓帆拍打發出聲音警告","船頭頂風卸掉壓力、停止加速，比較安全","自動回港","省油"],answer:1,why:"若是 Lee helm 船頭往下風、帆吃風繼續加速，越失控越危險，還可能意外換舷。"},
  {q:"「上風舷（Windward side）」指的是？",options:["固定的左舷","固定的右舷","先碰到風的那一舷，隨航向改變","船尾那一側"],answer:2,why:"Port／Starboard 是固定的左右；Windward／Leeward 依風向決定，轉向後就互換。"},
  {q:"禁航區（No-go zone）的範圍約是？",options:["正頂風左右各 45°、共 90°","正順風左右各 45°","只有正頂風那一條線","左右各 10°"],answer:0,why:"一般船真風角約 45° 是極限，兩側合計 90° 內無法航行；有些船可以再小一點。"},
- {q:"Head up 和 Bear away 分別是？",options:["升帆／降帆","船頭向上風轉／船頭向下風轉","加速／減速","左轉／右轉（固定）"],answer:1,why:"Head up 往風的方向轉、Bear away 背離風轉；拉舵柄是 Head up、推舵柄是 Bear away。"}
+ {q:"Head up 和 Bear away 分別是？",options:["升帆／降帆","船頭向上風轉／船頭向下風轉","加速／減速","左轉／右轉（固定）"],answer:1,why:"Head up 往風的方向轉、Bear away 背離風轉；拉舵柄是 Head up、推舵柄是 Bear away。"},
+ {q:"船靜止不動時，真風和視風的關係是？",options:["視風比較強","兩者相同","視風角度比較小","沒有視風"],answer:1,why:"靜止時感受到的風就是真風；船一移動，視風＝真風與船速的向量合成，角度被拉向船頭。"},
+ {q:"航行中調帆主要看哪個風？儀表上的真風角怎麼來的？",options:["真風；桅頂直接量到","視風；真風角由船速與角度計算出來","視風；桅頂直接量到真風","真風；用手感覺"],answer:1,why:"桅頂風向儀直接量的是視風；船在動時真風不存在於船上，儀表用船速與視風反算真風角與真風速。"},
+ {q:"Close Hauled 時真風角約 45°，視風角通常約多少？",options:["也是 45°","約 35°，性能好的船可近 30°（課堂經驗值，依船而異）","約 60°","約 90°"],answer:1,why:"船速把視風拉向船頭，視風角比真風角小約 10°；講師提醒講角度要分清真風還是視風。"},
+ {q:"真風角 50–90° 的航向叫什麼？",options:["Beam Reach 側風","Close Reach 前側航行","Broad Reach 後側航行","Running 正順風"],answer:1,why:"Close Hauled 之後是 Close Reach（前側，約 50–90°），再來才是 Beam Reach（側風，約 90°）。"},
+ {q:"浮升力效應與降落傘效應的分界大致在哪個航向？",options:["Close Hauled","Beam Reach 側風（約 90°）兩者並存","正順風","禁航區"],answer:1,why:"90° 以前靠浮升力、90–270° 靠降落傘效應推帆，側風時兩種效應同時存在。"},
+ {q:"一般帆船船速最快的航向通常是？",options:["正順風 Running","後側航行 Broad Reach","緊航 Close Hauled","禁航區"],answer:1,why:"極座標（船效）圖最快點通常在後側兩個位置；正順風反而最難跑，所以不要祝人「一路順風」。"},
+ {q:"正順風為什麼難跑、船容易晃？",options:["風太小","帆效中心在阻力中心外側，力矩造成晃動，且前帆效應差","舵太小","帆太重"],answer:1,why:"主帆力量偏在一側、與阻力中心有距離形成力矩；wing-on-wing 蝴蝶帆的前帆也常倒回來。加球帆靠降落傘效應牽引會穩一點。"},
+ {q:"上了一艘陌生船，怎麼先判斷順風能跑多深？",options:["看船的顏色","看側支索位置：它擋住橫桿能放出的角度","看桅桿高度","看船名"],answer:1,why:"側支索在後方就放不開帆，硬跑正順帆效差又容易意外換舷；現代船多跑後側不跑正順。"},
+ {q:"Tacking（頂風轉向）的口令順序是？",options:["Jibe-ho → Lee-ho → Ready","Ready to tack → Ready → Tacking → Lee-ho","Ready → Jibe-ho → Tacking","直接轉，不用喊"],answer:1,why:"舵手喊 Ready to tack，前帆手就緒回 Ready，舵手喊 Tacking 轉向，船頭過風眼喊 Lee-ho，前帆手一丟繩一收繩。"},
+ {q:"Jibing（順風轉向）最忙、且必須先做動作的是誰？",options:["前帆手，先丟繩","主帆手，先收主帆索把橫桿拉近船身","舵手，先加速","沒人要先動"],answer:1,why:"主帆索經過滑輪組，要收的繩長是倍數。先把 boom 拉近再 Jibe-ho 打舵；不先收直接轉就是意外換舷，繩子甩人很危險。"},
+ {q:"Bear away（往下風轉）就等於 Jibe 嗎？",options:["是","不是，要船尾過風眼、受風舷改變才算 jibe","看風速","看船速"],answer:1,why:"Tacking 後往下走、受風舷沒變就只是 bear away；受風邊換了、船尾過風眼才是 jibing。"},
+ {q:"細繩（8mm 以下）繩尾要做 ending，應該打哪個結？為什麼？",options:["單結，最簡單","八字結，受壓後還掰得開；單結會打死解不開","平結","雙套結"],answer:1,why:"單結受壓拉緊會打死，細繩用八字結。練習標準是 8 秒、閉眼、背後都能打。"},
+ {q:"稱人結（Bowline）的特點與安全標準是？",options:["越拉環越小、勒得緊","環大小固定不勒人、受壓後扭開環可解；尾巴留環的一半以上，6 秒閉眼完成","只能綁碰墊","打完解不開"],answer:1,why:"稱人結撐得住人重又不打死，常連接升帆索與帆或拖重物；八個方向（正反×長短邊×環上下）都要會。"}
+
 ];
 const CHAPTERS=[
  {title:"主帆索位置、控帆與帆型支撐",tags:["Mainsheet","Boom","Close-hauled","Camber"],points:[
@@ -516,7 +693,32 @@ const CHAPTERS=[
  {title:"上風／下風、舵效與禁航區",tags:["Windward","Leeward","Head up","Bear away","No-go zone"],points:[
   "Port／Starboard 是固定的左右舷；Windward（上風）是先碰到風的一舷、Leeward（下風）是背風一舷，隨航向互換。教練說「往上風走」要立刻反應。",
   "Head up＝船頭向上風轉；Bear away＝向下風轉。舵柄拉是 Head up、推是 Bear away；舵柄靈敏、舵輪較遲鈍。",
-  "禁航區（No-go zone）：正頂風左右各約 45°、共 90°（以真風角計），此範圍內無法航行；有些船能比 45° 再小一點。"]}
+  "禁航區（No-go zone）：正頂風左右各約 45°、共 90°（以真風角計），此範圍內無法航行；有些船能比 45° 再小一點。"]},
+ {group:"下午",title:"航向角、真風與視風",tags:["True Wind","Apparent Wind","TWA","AWA","No-go zone"],points:[
+  "禁航區以真風角計：左右各約 45°。這不是絕對不能走，而是帆與船的效應變得很差；性能好的船可以再貼一點。",
+  "視風是船移動後「眼睛看到／身體感受到」的風＝真風與船速的向量合成。船速越快，視風越往船頭偏、視風速越大。Close Hauled 真風角 45° 時，視風角通常約 35°，性能好的船視風可近 30°（課堂經驗值，依船而異）。講角度一定要分清真風還是視風。",
+  "船靜止時視風＝真風。航行中調帆靠視風：桅頂風向儀直接量視風顯示在螢幕上；真風角與真風速是儀表用船速與角度計算出來的，因為移動中的船上不存在真風。"]},
+ {group:"下午",title:"各航向名稱與空氣動力效應",tags:["Close Hauled","Close Reach","Beam Reach","Broad Reach","Running","Wing-on-wing"],points:[
+  "航向名稱：Close Hauled 緊航／迎風航行（最貼風還能走，角度依船型與技術而異）→ Close Reach 前側航行（約 50–90°）→ Beam Reach 側風 → Broad Reach 後側航行 → Running 正順風。帆的角度隨航向放出，側風之後帆盡量與風呈直角。",
+  "兩種效應：真風角小於約 90° 是浮升力效應；90–270° 是降落傘效應（風直接推帆）；側風（90°）兩者同時存在。高手在後側用 sailing by the lee（帆故意放另一邊）多得浮升力，但控制技術要求很高。",
+  "極座標船效圖上最快通常在後側航行；正順風最難跑——帆效中心在阻力中心外側形成力矩，船容易晃，wing-on-wing 蝴蝶帆的前帆效應差、常倒回來。球帆靠降落傘效應像風箏牽引，較穩，但需要更多人與技巧。所以不要祝玩船的人「一路順風」。",
+  "側支索擋住橫桿放出的角度：現代船為省人力犧牲航行角度，多跑後側不跑正順。上陌生船先看側支索位置，判斷順風能跑多深；支索在後方還硬跑正順，帆效差又容易意外換舷。"]},
+ {group:"下午",title:"頂風轉向 Tacking 與順風轉向 Jibing",tags:["Tacking","Jibing","Lee-ho","Jibe-ho","Figure-8"],points:[
+  "差別在過風眼的是哪一頭：Tacking 船頭過風眼，Jibing 船尾過風眼。基本編制：舵手、主帆手、兩位前帆手。",
+  "Tacking 口令：舵手「Ready to tack!」→ 前帆手就緒「Ready!」→ 舵手「Tacking!」開始轉 → 船頭過風眼「Lee-ho!」，原下風前帆手丟繩、原上風手收繩，主帆手此時沒事做。休閒版可慢一點，用前帆反壓帶船頭往下風；雙體船（Hobie Cat／Catamaran）尤其需要，舵打太快會停在頂風頂點。",
+  "Jibing 最忙的是主帆手：舵手「Ready to jibe!」→ 主帆手先收主帆索（滑輪組倍率：收 1 公尺要拉 4–6 公尺繩）把 boom 拉近船身、至少在側風放帆角度以內 → 舵手「Jibe-ho!」打舵 → 船尾過風眼後主帆自動被風推出，主帆手順勢放索到原長度。不先收索直接轉＝意外換舷，整套繩子甩過來打人很危險。",
+  "八字航行法（Figure-8）：繞兩個標交替 tacking 或 jibing，隔天實作。注意 bear away 只是往下風轉，受風舷沒改變就不算 jibe；前帆手保持下風邊把帆帶上吃風即可，只有過風眼瞬間帆會鬆掉。"]},
+ {group:"下午",title:"基礎繩結",tags:["Overhand","Figure-8 Knot","Reef Knot","Clove Hitch","Bowline"],points:[
+  "單結（Overhand）：繩尾 ending 防滑出滑輪；受壓會打死解不開，8mm 以下細繩不用，粗繩才可以。",
+  "八字結（Figure-8）：細繩的 ending 結，受壓後還掰得開。短邊繞一圈再從前面穿出往上。練習標準：8 秒、閉眼、放到背後打——晚上沒光、不同角度靠結構記憶。",
+  "平結（Reef／Square）：用一條繩兩端固定物品（如縮帆綁帆布在 boom 上、固定水桶）。右前左後、後面先繞，交叉後前後互壓再打一次；沒互壓變成一拉就鬆的奶奶結。尾巴留長，光滑繩易滑掉。",
+  "雙套結（Clove Hitch）：綁碰墊（Fender）在欄杆或鋼索上最常用，口訣「一壓二」，越拉越緊；鋼索細易滑，要加半結（雙套加單半／雙半）鎖緊。",
+  "稱人結（Bowline）：固定環撐得住人重、不會越勒越小、長時間受壓後扭開環就能解；常用於升帆索連帆、拖重物。長邊順時鐘做小洞，短邊從前方穿洞、壓長邊、從背後穿回拉緊；尾巴要留環的一半以上才安全。標準：6 秒閉眼完成（RYA 教練標準）。"]},
+ {group:"下午",title:"稱人結八個方向",tags:["Bowline","八方向"],points:[
+  "八個方向的由來：正面／反面 × 長短邊互換（長邊在右／在左）× 環在上／環在下 ＝ 8 種打法。",
+  "船上需要綁繩時，繩子方向不固定：可能從船外拉進來、從裡面拉出去、要趴著打。記住繩結結構本身，就能複製套用到任何方向，不必把繩拉回來繞遠路。",
+  "背後能打＝看不到、不同方向都能打，代表結構已經存進腦袋。配合點心時間繼續練習。"]}
+
 ];
 const $=s=>document.querySelector(s);
 const SVGNS="http://www.w3.org/2000/svg";
@@ -586,15 +788,17 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   const boat=el("g",{},svg);
   el("path",{d:`M${C} ${C-92} Q${C+30} ${C-30} ${C+26} ${C+66} L${C-26} ${C+66} Q${C-30} ${C-30} ${C} ${C-92} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},boat);
   const sail=el("line",{x1:C,y1:C-6,x2:C,y2:C+78,stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},boat);
+  const jib=el("line",{x1:C,y1:C-6,x2:C,y2:C-78,stroke:"#0e7c9c","stroke-width":5,"stroke-linecap":"round"},boat);
   el("circle",{cx:C,cy:C-6,r:6,fill:"#33586a"},boat);
   const bow=el("text",{x:C,y:C-104,"text-anchor":"middle","font-size":15,"font-weight":900,fill:"#0b4f6c"},boat);bow.textContent="船頭";
   function pointOfSail(abs){
-    if(abs<45)return["禁航區","No-go zone","船頭太貼風，帆撐不起形狀、失去動力（in irons），船會停下來甚至被風推著後退。必須把船頭轉離風至少約 45°。",true];
-    if(abs<60)return["緊密迎風（頂風）","Close-hauled","最貼風的航行狀態，帆收得最緊、橫桿靠近中線。角度越小前進分量越小、速度越慢，在角度與船速間取捨。",false];
-    if(abs<80)return["近迎風橫風","Close reach","比頂風放鬆一點，帆稍微放出，速度通常比緊密迎風快。",false];
-    if(abs<=110)return["正橫風","Beam reach","風從船側正橫吹來，通常是帆船最快的航行角度之一，帆放出一半左右。",false];
-    if(abs<=150)return["尾側風","Broad reach","風從船尾側方來，帆放得很開，速度快又相對穩定。",false];
-    return["正順風","Running / Downwind","風正從船尾吹，帆放到最開。注意意外換舷（Accidental jibe）：風向稍變，橫桿會猛甩到另一側。",false];
+    // 回傳 [中文名, 英文名, 說明, 警告, 效應文字, 效應class]
+    if(abs<45)return["禁航區","No-go zone","船頭太貼風，帆撐不起形狀、失去動力，船會停下來甚至被風推著後退。必須把船頭轉離風至少約 45°（真風角）。",true,"無效應：帆失去動力","drag"];
+    if(abs<52)return["緊航／迎風航行","Close Hauled","最貼風還能航行的位置，帆收最緊、橫桿靠中線。角度依船型與技術而異；此時視風角約 35°（見下方真風與視風模組）。",false,"浮升力效應",""];
+    if(abs<82)return["前側航行","Close Reach","真風角約 50–90°，風還在前方但比緊航放鬆，帆稍微放出，速度通常比緊航快。",false,"浮升力效應",""];
+    if(abs<=102)return["側風航行","Beam Reach","風從正側面吹來（約 90°），帆放出一半左右。浮升力與降落傘效應同時存在，是很快的航向。",false,"浮升力＋降落傘效應並存","both"];
+    if(abs<=158)return["後側航行","Broad Reach","風從後側方來，帆放得很開。極座標船效圖上通常是最快的航向；高手在此用 sailing by the lee 多得浮升力。",false,"降落傘效應為主","drag"];
+    return["正順風","Running","風正從船尾吹，主帆與前帆分張兩邊成蝴蝶帆（wing-on-wing）。最難跑：帆效中心與阻力中心的力矩讓船晃、前帆效應差，並要防意外換舷；多數船寧可跑後側。",false,"降落傘效應","drag"];
   }
   function update(){
     const ang=+slider.value,abs=Math.abs(ang);
@@ -604,8 +808,13 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     const side=ang>=0?1:-1; // 帆往下風側放
     const sr=ease*Math.PI/180;
     sail.setAttribute("x2",C+side*84*Math.sin(sr));sail.setAttribute("y2",C-6+84*Math.cos(sr));
+    // 前帆：一般在下風側；正順風時張到另一邊成蝴蝶帆（wing-on-wing）
+    const jibSide=abs>=158?-side:side, jibEase=abs>=158?78:Math.min(70,ease*0.92);
+    const jr=jibEase*Math.PI/180;
+    jib.setAttribute("x2",C+jibSide*72*Math.sin(jr));jib.setAttribute("y2",C-6-72*Math.cos(jr)+ (abs>=158?64:0));
     $("#windAngleVal").textContent=ang+"°";
-    const [zh,en,desc,warn]=pointOfSail(abs);
+    const [zh,en,desc,warn,effect,effCls]=pointOfSail(abs);
+    const eff=$("#windEffect");eff.textContent=effect;eff.className="effect "+effCls;
     const st=$("#windStatus");st.textContent=zh;st.classList.toggle("warn",warn);
     $("#windStatusEn").textContent=en;
     $("#windDesc").textContent=desc;
@@ -614,7 +823,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     else if(ang<0)$("#windTack").textContent="風先碰到右舷（Starboard）＝上風舷在右邊，帆在左邊（下風舷）。";
     else $("#windTack").textContent="正頂風：左右舷同時迎風，帆失去動力。";
     $("#windHint").textContent=warn?"操作提示：把船頭轉離風（Bear away）到 45° 以外，帆重新吃到風、船才會走。":
-      (abs<60?"操作提示：再往風轉一點（Head up）角度更漂亮但速度變慢；往下風放一點（Bear away）速度上來。":
+      (abs<60?"操作提示：再往風轉一點（Head up）角度更漂亮但速度變慢；往下風放一點（Bear away）速度上來。注意側支索會限制帆能放出的角度。":
       "操作提示：Head up＝船頭向上風轉；Bear away＝船頭向下風轉，帆也要跟著收放。");
   }
   slider.addEventListener("input",update);
@@ -773,6 +982,237 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   slider.addEventListener("input",update);update();
 })();
 
+
+/* ---------- 真風與視風向量 ---------- */
+(function(){
+  const svg=$("#apparentSvg"),C={x:260,y:238};
+  el("rect",{x:0,y:0,width:520,height:420,fill:"#eaf6fb"},svg);
+  for(let i=0;i<6;i++)el("path",{d:`M${16+i*88} 392 q20 -9 40 0 q20 9 40 0`,fill:"none",stroke:"#9fd3e4","stroke-width":3,"stroke-linecap":"round"},svg);
+  const dyn=el("g",{},svg);
+  function arrow(x1,y1,x2,y2,color,w){
+    el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w,"stroke-linecap":"round"},dyn);
+    const a=Math.atan2(y2-y1,x2-x1);
+    el("path",{d:`M${x2} ${y2} L${x2-16*Math.cos(a-.45)} ${y2-16*Math.sin(a-.45)} L${x2-16*Math.cos(a+.45)} ${y2-16*Math.sin(a+.45)} Z`,fill:color},dyn);
+  }
+  function label(x,y,t,color,size){
+    const e=el("text",{x:x,y:y,"text-anchor":"middle","font-size":size||17,"font-weight":900,fill:color,style:"paint-order:stroke;stroke:#eaf6fb;stroke-width:4"},dyn);
+    e.textContent=t;return e;
+  }
+  function arc(r,deg,color){
+    if(deg<2)return;
+    const a=(deg-90)*Math.PI/180;
+    el("path",{d:`M${C.x} ${C.y-r} A${r} ${r} 0 ${deg>180?1:0} 1 ${C.x+r*Math.cos(a)} ${C.y+r*Math.sin(a)}`,fill:"none",stroke:color,"stroke-width":3},dyn);
+  }
+  function update(){
+    const vt=+$("#twSpeed").value, vs=+$("#boatSpeed").value, twa=+$("#twaAngle").value;
+    $("#twVal").textContent=vt+" 節";$("#boatVal").textContent=vs+" 節";$("#twaVal").textContent=twa+"°";
+    const rad=twa*Math.PI/180;
+    // 視風來向向量（右, 前）= 真風來向分量 + 船速；船速0時視風=真風
+    const ax=vt*Math.sin(rad), ay=vt*Math.cos(rad)+vs;
+    const aws=Math.hypot(ax,ay);
+    const awa=aws<0.01?0:Math.atan2(ax,ay)*180/Math.PI;
+    dyn.innerHTML="";
+    // 船頭方向虛線
+    el("line",{x1:C.x,y1:C.y,x2:C.x,y2:C.y-196,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"6 6"},dyn);
+    label(C.x-44,C.y-182,"船頭","#5b7482",15);
+    // 角度弧
+    arc(150,twa,"#0e7c9c");arc(112,awa,"#e8762d");
+    // 真風箭頭（由來向吹向船）
+    const tsx=Math.sin(rad),tsy=-Math.cos(rad);
+    if(vt>0){arrow(C.x+tsx*196,C.y+tsy*196,C.x+tsx*58,C.y+tsy*58,"#0e7c9c",6);
+      label(C.x+tsx*196,C.y+tsy*196-12,"真風","#0b4f6c");}
+    // 視風箭頭
+    if(aws>0.01){const ux=ax/aws,uy=-ay/aws;
+      arrow(C.x+ux*196,C.y+uy*196,C.x+ux*58,C.y+uy*58,"#e8762d",6);
+      label(C.x+ux*196,C.y+uy*196+26,"視風","#c85a17");}
+    // 船速箭頭（船左側，指向船頭方向，長度隨船速）
+    if(vs>0){arrow(C.x-92,C.y+66,C.x-92,C.y+66-Math.max(36,vs*15),"#1d8a5f",6);
+      label(C.x-92,C.y+92,"船速","#1d8a5f");}
+    // 船體（俯視，船頭朝上）
+    el("path",{d:`M${C.x} ${C.y-88} Q${C.x+30} ${C.y-26} ${C.x+25} ${C.y+64} L${C.x-25} ${C.y+64} Q${C.x-30} ${C.y-26} ${C.x} ${C.y-88} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},dyn);
+    const ease=twa<45?6:Math.min(82,(twa-38)*0.62),sr=ease*Math.PI/180;
+    el("line",{x1:C.x,y1:C.y-6,x2:C.x+80*Math.sin(sr),y2:C.y-6+80*Math.cos(sr),stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},dyn);
+    el("circle",{cx:C.x,cy:C.y-6,r:6,fill:"#33586a"},dyn);
+    $("#roTwa").textContent=twa+"°";
+    $("#roAwa").textContent=Math.round(awa)+"°";
+    $("#roAws").textContent=aws.toFixed(1);
+    let note;
+    if(vs===0)note="船速 0：視風＝真風，角度與風速完全相同。把船速拉起來，看橘色視風箭頭如何往船頭靠。";
+    else if(twa<45)note="真風角在禁航區（<45°）：帆撐不起來。視風角更小，船速也維持不住——先 Bear away 到 45° 以外。";
+    else if(twa<=60)note=`Close Hauled 附近：真風角 ${twa}°，視風角只剩約 ${Math.round(awa)}°（課堂經驗約 35°、性能船近 30°，依船而異）。調帆看的是視風，桅頂儀表直接量的也是視風；真風角是儀表用船速計算出來的。`;
+    else if(twa>=160)note="正順風：視風速＝真風速減船速，風被船「跑掉」一部分，所以順風感覺風變小、帆效差，這也是順風難跑的原因之一。";
+    else note=`船速把視風拉向船頭：真風角 ${twa}° → 視風角約 ${Math.round(awa)}°，視風速 ${aws.toFixed(1)} 節。船越快，視風越靠船頭、也越強。`;
+    $("#apparentNote").textContent=note;
+  }
+  ["twSpeed","boatSpeed","twaAngle"].forEach(id=>$("#"+id).addEventListener("input",update));
+  update();
+})();
+
+/* ---------- 換舷流程 Tack / Jibe ---------- */
+(function(){
+  const svg=$("#tackSvg"),C={x:260,y:216};
+  el("rect",{x:0,y:0,width:520,height:420,fill:"#eaf6fb"},svg);
+  [-120,0,120].forEach(dx=>{
+    el("line",{x1:C.x+dx,y1:12,x2:C.x+dx,y2:52,stroke:"#0e7c9c","stroke-width":4,"stroke-linecap":"round"},svg);
+    el("path",{d:`M${C.x+dx-9} 40 L${C.x+dx} 58 L${C.x+dx+9} 40`,fill:"none",stroke:"#0e7c9c","stroke-width":4,"stroke-linecap":"round"},svg);
+  });
+  const wt=el("text",{x:C.x,y:86,"text-anchor":"middle","font-size":16,"font-weight":900,fill:"#0b4f6c"},svg);
+  wt.textContent="風眼（風來的方向）";
+  const boat=el("g",{},svg);
+  el("path",{d:`M${C.x} ${C.y-96} Q${C.x+32} ${C.y-28} ${C.x+27} ${C.y+70} L${C.x-27} ${C.y+70} Q${C.x-32} ${C.y-28} ${C.x} ${C.y-96} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},boat);
+  const jib=el("line",{x1:C.x,y1:C.y-8,x2:C.x,y2:C.y-84,stroke:"#0e7c9c","stroke-width":5,"stroke-linecap":"round"},boat);
+  const boom=el("line",{x1:C.x,y1:C.y-8,x2:C.x,y2:C.y+84,stroke:"#e8762d","stroke-width":7,"stroke-linecap":"round"},boat);
+  el("circle",{cx:C.x,cy:C.y-8,r:6,fill:"#33586a"},boat);
+  const bow=el("text",{x:C.x,y:C.y-108,"text-anchor":"middle","font-size":15,"font-weight":900,fill:"#0b4f6c"},boat);
+  bow.textContent="船頭";
+  // heading: 船頭相對風眼角度（負=風在右舷）；boom: 橫桿放出角度（正=往右舷側放）
+  const DATA={
+    tack:{name:"頂風轉向 Tacking",steps:[
+      {h:-45,boom:-8,call:"Ready to tack!",sub:"舵手下令：準備頂風換舷",roles:"<b>舵手</b>下令；<b>兩位前帆手</b>各就各位（上風／下風各一）；<b>主帆手</b>待命看著。"},
+      {h:-45,boom:-8,call:"Ready!",sub:"前帆手回報就緒",roles:"<b>前帆手</b>握好繩、準備一丟一收；<b>舵手</b>確認後才開始轉。"},
+      {h:-18,boom:-5,call:"Tacking!",sub:"舵手打舵，船頭往風眼轉（Head up）",roles:"<b>舵手</b>平穩轉向；休閒版慢一點，讓前帆反壓幫忙帶船頭往下風。"},
+      {h:4,boom:6,call:"Lee-ho!",sub:"船頭過風眼，往下風走",roles:"<b>原下風前帆手</b>丟繩解開、<b>原上風手</b>開始收繩；帆被風吹到另一邊。"},
+      {h:45,boom:10,call:"換舷完成",sub:"新航向 Close Hauled，帆重新吃風",roles:"<b>前帆手</b>收緊新下風繩；<b>舵手</b>穩住航向。雙體船注意別停在頂風頂點。"}]},
+    jibe:{name:"順風轉向 Jibing",steps:[
+      {h:140,boom:72,call:"Ready to jibe!",sub:"舵手下令：準備順風換舷",roles:"<b>主帆手</b>最忙：立刻開始收主帆索；<b>前帆手</b>準備換邊。"},
+      {h:158,boom:26,call:"主帆手先收索",sub:"把 boom 拉近船身（至少側風放帆角度以內）",roles:"<b>主帆手</b>收繩：滑輪組倍率，收 1 公尺要拉 4–6 公尺繩。這步不做＝意外換舷。"},
+      {h:176,boom:8,call:"Jibe-ho!",sub:"舵手打舵，船尾往風眼轉",roles:"<b>舵手</b>喊口令後打舵；<b>主帆手</b>握緊繩、控制 boom 不要甩。"},
+      {h:-176,boom:-14,call:"船尾過風眼",sub:"主帆被風推出到另一邊",roles:"<b>主帆手</b>順勢放索；<b>前帆手</b>換邊、保持下風邊把帆帶上吃風。"},
+      {h:-140,boom:-72,call:"換舷完成",sub:"放索到原長度，新航向後側航行",roles:"<b>主帆手</b>放索到 boom 原角度；全員確認無人站在繩子甩動範圍。"}]}
+  };
+  let mode="tack",idx=0,timer=null,cur={h:-45,boom:-8};
+  function draw(h,boomDeg){
+    boat.setAttribute("transform",`rotate(${h} ${C.x} ${C.y})`);
+    const br=boomDeg*Math.PI/180;
+    boom.setAttribute("x2",C.x+88*Math.sin(br));boom.setAttribute("y2",C.y-8+88*Math.cos(br));
+    const jr=(boomDeg*0.85)*Math.PI/180;
+    jib.setAttribute("x2",C.x+74*Math.sin(jr));jib.setAttribute("y2",C.y-8-74*Math.cos(jr)+18);
+  }
+  function animateTo(step){
+    const from={...cur},t0=performance.now(),dur=650;
+    function frame(t){
+      const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      let dh=step.h-from.h; if(dh>180)dh-=360; if(dh<-180)dh+=360;
+      cur={h:from.h+dh*e,boom:from.boom+(step.boom-from.boom)*e};
+      draw(cur.h,cur.boom);
+      if(k<1)requestAnimationFrame(frame);else cur={h:step.h,boom:step.boom};
+    }
+    requestAnimationFrame(frame);
+  }
+  function render(animate){
+    const steps=DATA[mode].steps,st=steps[idx];
+    $("#tjCall").innerHTML=`${st.call}<small>${st.sub}</small>`;
+    $("#tjRoles").innerHTML=st.roles;
+    $("#tjProgress").textContent=`${DATA[mode].name}　第 ${idx+1} / ${steps.length} 步`;
+    $("#modeTack").classList.toggle("active",mode==="tack");
+    $("#modeJibe").classList.toggle("active",mode==="jibe");
+    if(animate)animateTo(st);else{cur={h:st.h,boom:st.boom};draw(cur.h,cur.boom);}
+  }
+  function stopPlay(){if(timer){clearInterval(timer);timer=null;$("#tjPlay").textContent="播放";}}
+  $("#tjNext").addEventListener("click",()=>{stopPlay();idx=Math.min(DATA[mode].steps.length-1,idx+1);render(true);});
+  $("#tjPrev").addEventListener("click",()=>{stopPlay();idx=Math.max(0,idx-1);render(true);});
+  $("#tjPlay").addEventListener("click",()=>{
+    if(timer){stopPlay();return;}
+    if(idx>=DATA[mode].steps.length-1){idx=0;render(true);}
+    $("#tjPlay").textContent="暫停";
+    timer=setInterval(()=>{
+      if(idx>=DATA[mode].steps.length-1){stopPlay();return;}
+      idx++;render(true);
+      if(idx>=DATA[mode].steps.length-1)stopPlay();
+    },1500);
+  });
+  $("#modeTack").addEventListener("click",()=>{stopPlay();mode="tack";idx=0;render(true);});
+  $("#modeJibe").addEventListener("click",()=>{stopPlay();mode="jibe";idx=0;render(true);});
+  render(false);
+})();
+
+/* ---------- 繩結練習 ---------- */
+(function(){
+  const O="#e8762d",B="#0e7c9c",G="#8aa5b2";
+  const KNOTS=[
+   {id:"overhand",zh:"單結",en:"Overhand",use:"用途：粗繩繩尾做 ending，防繩子滑出滑輪。注意：受壓會打死解不開，8mm 以下細繩不要用，改打八字結。",
+    steps:[
+     {t:"1. 繩尾繞一個圈，短邊在上、長邊在下交叉。",paths:[{d:"M40 310 C170 300 190 110 310 100 C415 92 425 205 340 232 C262 256 248 150 335 118 L468 76",c:O}],labels:[{x:70,y:345,t:"長邊"},{x:452,y:58,t:"短邊（繩尾）"}]},
+     {t:"2. 短邊從圈的後面往前穿過圈心。",paths:[{d:"M40 310 C170 300 190 110 310 100 C415 92 425 205 340 232 C262 256 248 150 330 120",c:O},{d:"M330 120 C380 150 360 220 320 262 C300 284 316 316 360 330 L452 352",c:O,arrow:1}],labels:[{x:452,y:58,t:"穿過圈心"}]},
+     {t:"3. 兩端往相反方向拉緊，結成一顆小疙瘩。受壓後會打死——這正是細繩不用的原因。",paths:[{d:"M40 250 C150 240 210 210 252 178 C300 142 360 150 372 196 C382 234 340 262 300 248 C262 235 268 190 312 178 L470 150",c:O}],labels:[{x:70,y:285,t:"長邊"},{x:440,y:128,t:"短邊"}]}]},
+   {id:"fig8",zh:"八字結",en:"Figure-8",use:"用途：細繩繩尾 ending。優點是受壓後還掰得開。練習標準：8 秒內、閉眼睛、放到背後都能打。",
+    steps:[
+     {t:"1. 一邊長、一邊短，短邊繞過長邊做一個圈。",paths:[{d:"M70 340 C150 250 190 150 300 118 C398 90 430 180 362 224 C300 264 232 220 262 152 L452 92",c:O}],labels:[{x:84,y:368,t:"長邊"},{x:440,y:74,t:"短邊"}]},
+     {t:"2. 短邊再繞長邊一圈（繞到長邊後面）。",paths:[{d:"M70 340 C150 250 190 150 300 118 C398 90 430 180 362 224 C300 264 232 220 262 152 C292 84 210 66 150 116 C96 160 130 240 216 246",c:O}],labels:[{x:150,y:52,t:"再繞一圈"}]},
+     {t:"3. 短邊從前面穿出圈心、往上穿。",paths:[{d:"M70 340 C150 250 190 150 300 118 C398 90 430 180 362 224 C300 264 232 220 262 152 C292 84 210 66 150 116 C96 160 130 240 216 246 C280 250 320 210 330 150 L352 62",c:O,arrow:1}],labels:[{x:392,y:56,t:"往上穿出"}]},
+     {t:"4. 拉緊成「8」字形。受壓後把結掰開就能解——細繩 ending 的首選。",paths:[{d:"M120 348 C190 300 200 238 262 224 C330 209 372 250 348 300 C328 342 262 344 244 302 C228 264 268 226 330 214 C392 202 424 150 398 106 C374 66 308 66 290 110 C274 150 312 184 372 186 L462 176",c:O}],labels:[{x:120,y:372,t:"長邊"},{x:452,y:158,t:"短邊"}]}]},
+   {id:"reef",zh:"平結",en:"Reef / Square",use:"用途：用一條繩的兩端固定物品（縮帆綁帆布、固定水桶）。關鍵：兩次交叉要前後互壓；錯了變奶奶結一拉就鬆。尾巴留長，光滑繩易滑。",
+    steps:[
+     {t:"1. 兩端交叉：右邊在前、左邊在後（藍繩壓橘繩）。",paths:[{d:"M40 120 C160 130 300 210 470 300",c:B},{d:"M40 300 C170 290 320 170 470 110",c:O}],labels:[{x:64,y:102,t:"藍端"},{x:64,y:336,t:"橘端"}]},
+     {t:"2. 後面的先繞一圈，兩端互換邊（第一次打結）。",paths:[{d:"M40 120 C170 140 250 180 262 214 C274 248 240 282 180 300 L60 322",c:B},{d:"M40 300 C170 280 250 240 262 206 C274 172 320 140 460 112",c:O}],labels:[{x:262,y:330,t:"兩端換邊"}]},
+     {t:"3. 再交叉一次——剛在後面的變前面（前後互壓），穿過來。",paths:[{d:"M60 322 C180 300 240 282 252 246 C264 210 230 176 160 150 L52 128",c:B},{d:"M460 112 C340 140 280 160 268 196 C256 232 300 268 380 292 L462 308",c:O}],labels:[{x:262,y:96,t:"前後互壓"}]},
+     {t:"4. 拉緊：正確平結兩端成對同側、結身平整。沒互壓的奶奶結會扭曲、一拉就鬆。",paths:[{d:"M40 150 C150 158 205 168 238 190 C268 210 268 232 238 250 C205 268 150 276 40 282",c:B},{d:"M480 150 C370 158 315 168 282 190 C252 210 252 232 282 250 C315 268 370 276 480 282",c:O}],labels:[{x:70,y:130,t:"同側成對"},{x:452,y:130,t:"同側成對"}]}]},
+   {id:"clove",zh:"雙套結",en:"Clove Hitch",use:"用途：綁碰墊（Fender）在欄杆或鋼索上，口訣「一壓二」，越拉越緊。鋼索細易滑，要再加半結（雙套加單半）鎖緊。",
+    steps:[
+     {t:"1. 繩子從欄杆前方繞過一圈，壓到另一邊。",post:1,paths:[{d:"M60 320 C170 300 250 260 262 200 C274 142 340 104 452 92",c:O}],labels:[{x:262,y:52,t:"欄杆"},{x:80,y:352,t:"繩尾"}]},
+     {t:"2. 再繞一圈，第二次的繩斜壓在第一圈上，形成 X 交叉（一壓）。",post:1,paths:[{d:"M60 320 C180 306 330 250 352 196 C372 146 330 108 240 104 C160 100 120 150 168 196 C214 240 330 238 452 210",c:O}],labels:[{x:262,y:52,t:"欄杆"},{x:420,y:196,t:"交叉壓住"}]},
+     {t:"3. 繩尾從斜壓的那條繩底下穿出（二），拉緊就越壓越緊。",post:1,paths:[{d:"M60 320 C180 306 330 250 352 196 C372 146 330 108 240 104 C160 100 120 150 168 196 C214 240 330 238 400 226 C440 218 452 252 428 292 L404 340",c:O,arrow:1}],labels:[{x:262,y:52,t:"欄杆"},{x:420,y:366,t:"穿出拉緊"}]},
+     {t:"4. 綁細鋼索怕滑：尾巴再繞半結鎖緊（雙套加單半），碰墊就不會掉。",post:1,paths:[{d:"M60 320 C180 306 330 250 352 196 C372 146 330 108 240 104 C160 100 120 150 168 196 C214 240 330 238 400 226 C440 218 452 252 420 286 C392 316 330 312 322 278 C316 250 352 232 392 244",c:O}],labels:[{x:262,y:52,t:"欄杆"},{x:392,y:340,t:"加半結鎖緊"}]}]},
+   {id:"bowline",zh:"稱人結",en:"Bowline",use:"用途：做固定環——撐得住人重、不會越勒越緊、受壓後扭開環就解。連升帆索與帆、拖重物都用它。尾巴留環的一半以上；標準 6 秒閉眼、八方向都會。",
+    steps:[
+     {t:"1. 長邊在右、短邊在左；長邊順時鐘轉一圈做小洞（環）。",paths:[{d:"M330 356 L330 196 C330 150 392 138 404 178 C415 214 372 240 338 222 C308 206 312 160 348 146 L348 60",c:B},{d:"M196 356 C240 300 292 258 330 224",c:O}],labels:[{x:392,y:44,t:"長邊（受力端）"},{x:150,y:368,t:"短邊"},{x:446,y:196,t:"小洞"}]},
+     {t:"2. 短邊從前方穿過小洞，往上穿出。",paths:[{d:"M330 356 L330 196 C330 150 392 138 404 178 C415 214 372 240 338 222 C308 206 312 160 348 146 L348 60",c:B},{d:"M196 356 C246 296 320 252 362 206 C386 180 388 140 372 104",c:O,arrow:1}],labels:[{x:150,y:368,t:"短邊"},{x:430,y:96,t:"往上穿"}]},
+     {t:"3. 短邊從前方壓過長邊、繞到長邊後面。",paths:[{d:"M330 356 L330 196 C330 150 392 138 404 178 C415 214 372 240 338 222 C308 206 312 160 348 146 L348 60",c:B},{d:"M196 356 C246 296 320 252 362 206 C392 174 396 128 366 100 C338 74 292 88 288 126",c:O,arrow:1}],labels:[{x:238,y:74,t:"壓過長邊、繞後"}]},
+     {t:"4. 短邊從背後再穿回小洞，往下穿出。",paths:[{d:"M330 356 L330 196 C330 150 392 138 404 178 C415 214 372 240 338 222 C308 206 312 160 348 146 L348 60",c:B},{d:"M196 356 C246 296 320 252 362 206 C392 174 396 128 366 100 C336 72 288 88 288 128 C288 164 330 186 352 214 C372 240 366 282 330 306",c:O,arrow:1}],labels:[{x:420,y:322,t:"穿回小洞"}]},
+     {t:"5. 拉緊：大環成形、大小固定不勒人。檢查尾巴長度要超過環的一半。",paths:[{d:"M348 40 L348 150 C348 186 396 192 402 160 C407 132 372 116 350 134",c:B},{d:"M350 134 C300 170 210 210 196 282 C184 344 262 372 330 348 C392 326 398 252 352 214 C330 196 372 176 402 160 M352 214 C386 238 420 262 448 300",c:O}],labels:[{x:392,y:32,t:"受力端"},{x:150,y:250,t:"大環（固定大小）"},{x:448,y:330,t:"尾巴夠長"}]},
+     {t:"6. 八個方向：正／反面 × 長短邊互換 × 環上／環下。記住結構，任何方向都能打。",grid:1,paths:[],labels:[]}]}
+  ];
+  const svg=$("#knotSvg"),btns=$("#knotBtns");
+  let ki=4,si=0;
+  function draw(){
+    const knot=KNOTS[ki],step=knot.steps[si];
+    svg.innerHTML="";
+    el("rect",{x:0,y:0,width:520,height:380,fill:"#fdf8ee"},svg);
+    const defs=el("defs",{},svg);
+    [O,B].forEach((c,i)=>{
+      const m=el("marker",{id:"arr"+i,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:5.5,markerHeight:5.5,orient:"auto-start-reverse"},defs);
+      el("path",{d:"M0 0 L10 5 L0 10 Z",fill:c},m);
+    });
+    if(step.post){
+      el("rect",{x:244,y:66,width:34,height:300,rx:14,fill:G},svg);
+      el("rect",{x:252,y:66,width:8,height:300,fill:"#a9bfca"},svg);
+    }
+    if(step.grid){
+      const names=["正面·長右·環上","正面·長左·環上","反面·長右·環上","反面·長左·環上","正面·長右·環下","正面·長左·環下","反面·長右·環下","反面·長左·環下"];
+      names.forEach((n,i)=>{
+        const cx=72+(i%4)*126,cy=i<4?104:262;
+        const sx=(i%2)?-1:1,sy=i<4?1:-1;
+        const g=el("g",{transform:`translate(${cx} ${cy}) scale(${sx} ${sy})`},svg);
+        el("path",{d:"M0 -52 L0 -18 C0 -4 18 -2 18 -14 C18 -25 4 -28 0 -20 M0 -20 C-20 -6 -30 18 -18 36 C-6 52 22 50 30 32 C37 16 22 0 4 4 M4 4 C16 12 26 22 34 34",fill:"none",stroke:O,"stroke-width":6,"stroke-linecap":"round"},g);
+        const t=el("text",{x:cx,y:cy+74,"text-anchor":"middle","font-size":14.5,"font-weight":800,fill:"#17323f"},svg);
+        t.textContent=n;
+      });
+    }
+    (step.paths||[]).forEach(pth=>{
+      const attrs={d:pth.d,fill:"none",stroke:pth.c,"stroke-width":11,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.94};
+      if(pth.arrow)attrs["marker-end"]="url(#arr"+(pth.c===O?0:1)+")";
+      el("path",attrs,svg);
+    });
+    (step.labels||[]).forEach(l=>{
+      const t=el("text",{x:l.x,y:l.y,"text-anchor":"middle","font-size":16,"font-weight":900,fill:"#17323f",style:"paint-order:stroke;stroke:#fdf8ee;stroke-width:4"},svg);
+      t.textContent=l.t;
+    });
+    $("#knotStep").textContent=step.t;
+    $("#knotProgress").textContent=`${knot.zh} ${knot.en}　第 ${si+1} / ${knot.steps.length} 步`;
+    $("#knotUse").textContent=knot.use;
+    btns.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===ki));
+  }
+  KNOTS.forEach((k,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=k.zh+" "+k.en;
+    b.addEventListener("click",()=>{ki=i;si=0;draw();});
+    btns.appendChild(b);
+  });
+  $("#knotNext").addEventListener("click",()=>{si=Math.min(KNOTS[ki].steps.length-1,si+1);draw();});
+  $("#knotPrev").addEventListener("click",()=>{si=Math.max(0,si-1);draw();});
+  draw();
+})();
+
+
 /* ---------- 術語閃卡 ---------- */
 (function(){
   const cats=["全部",...new Set(TERMS.map(t=>t.cat))];
@@ -813,7 +1253,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     answered=false;
     if(idx>=QUESTIONS.length){
       box.innerHTML=`<div class="status">測驗完成：${score} / ${QUESTIONS.length} 題答對</div>
-        <p>${score===QUESTIONS.length?"全對，上半天內容掌握得很好。":score>=QUESTIONS.length*0.7?"不錯，把答錯的題目解析再看一次。":"建議先翻閃卡與課程筆記，再重測一次。"}</p>
+        <p>${score===QUESTIONS.length?"全對，上／下午內容掌握得很好。":score>=QUESTIONS.length*0.7?"不錯，把答錯的題目解析再看一次。":"建議先翻閃卡與課程筆記，再重測一次。"}</p>
         <button type="button" class="bigbtn" id="quizRestart">重新測驗</button>`;
       $("#quizRestart").addEventListener("click",()=>{idx=0;score=0;render();});
       return;
@@ -848,7 +1288,10 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
 /* ---------- 課程筆記 ---------- */
 (function(){
   const list=$("#notesList");
+  let lastGroup="";
   CHAPTERS.forEach((ch,i)=>{
+    const g=ch.group||"上午";
+    if(g!==lastGroup){lastGroup=g;const h=document.createElement("h3");h.className="group-title";h.textContent=g+"課程";list.appendChild(h);}
     const d=document.createElement("details");d.className="chapter";if(i===0)d.open=true;
     d.innerHTML=`<summary>${ch.title}</summary><div class="body">
       <div>${ch.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
@@ -856,7 +1299,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     list.appendChild(d);
   });
   const more=document.createElement("div");more.className="note";
-  more.textContent="後續課程（下午與之後）的新章節、術語與題目會持續加在這裡。新增方式見本目錄 README.md。";
+  more.textContent="後續課程的新章節、術語與題目會持續加在這裡。新增方式見本目錄 README.md。";
   list.appendChild(more);
 })();
 </script>
