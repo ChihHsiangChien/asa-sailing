@@ -124,7 +124,7 @@
             <span data-step="3"></span>
           </div>
           <div class="tour-actions">
-            <button id="tourSkipBtn" class="tour-btn ghost" type="button">略過導覽</button>
+            <button id="tourSkipBtn" class="tour-btn ghost" type="button">開始航行（略過導覽）</button>
             <div class="tour-nav">
               <button id="tourPrevBtn" class="tour-btn" type="button" disabled>上一步</button>
               <button id="tourNextBtn" class="tour-btn primary" type="button">下一步 →</button>
@@ -614,6 +614,91 @@
         <span>拖曳旋轉 · 滾輪縮放</span>
       </div>
     </aside>
+
+    <!-- mobile-controls v3：手機底部拇指控制艙（桌機隱藏） -->
+    <div class="mobile-deck" id="mobileDeck" aria-label="手機航行控制">
+      <div class="deck-sails">
+        <div class="deck-stepper" aria-label="主帆收放">
+          <span class="deck-label">主帆 <b id="deckMainOut">26°</b></span>
+          <button id="deckMainDown" type="button" aria-label="收緊主帆（長按連續）">− 收</button>
+          <button id="deckMainUp" type="button" aria-label="放出主帆（長按連續）">放 +</button>
+        </div>
+        <div class="deck-stepper" aria-label="前帆收放">
+          <span class="deck-label">前帆 <b id="deckJibOut">31°</b></span>
+          <button id="deckJibDown" type="button" aria-label="收緊前帆（長按連續）">− 收</button>
+          <button id="deckJibUp" type="button" aria-label="放出前帆（長按連續）">放 +</button>
+        </div>
+      </div>
+      <div class="deck-helm">
+        <button id="deckSteerPort" class="deck-steer" type="button" aria-label="左舵（長按連續轉舵）">↶<span>左舵</span></button>
+        <button id="deckTack" class="deck-maneuver" type="button">Tack<small>迎風換舷</small></button>
+        <button id="deckMore" class="deck-more" type="button" aria-haspopup="dialog" aria-expanded="false">更多<small>選單</small></button>
+        <button id="deckGybe" class="deck-maneuver" type="button">Jibe<small>順風換舷</small></button>
+        <button id="deckSteerStbd" class="deck-steer" type="button" aria-label="右舵（長按連續轉舵）">↷<span>右舵</span></button>
+      </div>
+    </div>
+
+    <!-- 手機單一選單抽屜：次要控制全部收在這裡，不需橫滑找按鈕 -->
+    <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" hidden></div>
+    <div class="mobile-sheet" id="mobileSheet" role="dialog" aria-modal="true" aria-label="更多控制與選單" hidden>
+      <div class="mobile-sheet-head">
+        <strong>更多控制</strong>
+        <button id="mobileSheetClose" type="button" aria-label="關閉選單">× 關閉</button>
+      </div>
+      <div class="mobile-sheet-body">
+        <div class="sheet-row sheet-stepper-row">
+          <span>風速 <b id="sheetWindOut">12kn</b></span>
+          <button id="sheetWindDown" type="button" aria-label="降低風速">−</button>
+          <button id="sheetWindUp" type="button" aria-label="提高風速">+</button>
+        </div>
+        <div class="sheet-grid">
+          <button type="button" data-proxy="miniAutoBtn" id="sheetAutoBtn">自動調帆</button>
+          <button type="button" data-proxy="miniReefBtn" id="sheetReefBtn">全帆</button>
+          <button type="button" data-proxy="reset">↺ 重設</button>
+          <button type="button" data-proxy="expandRightPod">完整控制艙</button>
+          <button type="button" data-proxy="expandLeftPod">風向雷達</button>
+          <button type="button" data-proxy="rcDualStickBtn">雙搖桿</button>
+        </div>
+        <p class="sheet-label">航行速度</p>
+        <div class="sheet-grid">
+          <button type="button" data-warp-sheet="1">1× 正常</button>
+          <button type="button" data-warp-sheet="2">2× 加速</button>
+          <button type="button" data-warp-sheet="4">4× 快速</button>
+        </div>
+        <p class="sheet-label">航向情境</p>
+        <div class="sheet-grid sheet-presets">
+          <button type="button" data-preset="45">45° 迎風</button>
+          <button type="button" data-preset="65">65° 近迎風</button>
+          <button type="button" data-preset="90">90° 側風</button>
+          <button type="button" data-preset="135">135° 側順風</button>
+          <button type="button" data-preset="180">180° 正順風</button>
+          <button type="button" data-proxy="voyageHeadUp">↑ 搶風 46°</button>
+        </div>
+        <p class="sheet-label">課程與挑戰</p>
+        <div class="sheet-grid">
+          <button type="button" data-proxy="openAcademy">航海課程</button>
+          <button type="button" data-proxy="captainLabBtn">實驗室</button>
+          <button type="button" data-proxy="openVoyage">遠航挑戰</button>
+          <a href="../asa101/">ASA 101</a>
+          <a href="../">ASA 入口</a>
+          <button type="button" data-proxy="aboutModel">模型說明</button>
+        </div>
+        <p class="sheet-label">視圖與圖層</p>
+        <div class="sheet-grid">
+          <button type="button" data-proxy="viewOrbit">立體視角</button>
+          <button type="button" data-proxy="viewTop">俯視</button>
+          <button type="button" data-proxy="viewHull">龍骨</button>
+          <button type="button" data-proxy="toggleLabels">構造標籤</button>
+          <button type="button" data-proxy="toggleSeaMarks">浮標</button>
+          <button type="button" data-proxy="windVector">真風</button>
+          <button type="button" data-proxy="apparentVector">視風</button>
+          <button type="button" data-proxy="forceVector">帆力</button>
+          <button type="button" data-proxy="airflowToggleBtn">氣流壓差</button>
+          <button type="button" data-proxy="toggleSound">音效</button>
+          <button type="button" data-proxy="toggleAmbient">環境音</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Slide-Over Academy, Courses & Quiz Drawer -->
     <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>

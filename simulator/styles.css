@@ -4510,3 +4510,248 @@ dialog#captainLabModal h2 {
     overflow-y: auto;
   }
 }
+
+/* =========================================================================
+   mobile-controls v3：手機底部拇指控制艙 + 單一選單抽屜
+   核心操作（左舵/右舵/Tack/Jibe/主帆/前帆）全部集中底部，不需橫滑找按鈕；
+   頂欄只留品牌＋航行狀態＋指標列，次要功能收進「更多」抽屜。桌機不顯示。
+   ========================================================================= */
+.mobile-deck,
+.mobile-sheet,
+.mobile-sheet-backdrop { display: none; }
+
+@media (max-width: 700px), (max-height: 500px) and (max-width: 950px) {
+  /* 頂欄精簡：隱藏需橫滑的工具列（功能移入「更多」抽屜） */
+  .hud-topbar { flex-flow: row nowrap; padding: 5px 10px; }
+  .top-center, .top-right { display: none !important; }
+  .top-left { flex: 1 1 auto; justify-content: space-between; min-height: 40px; }
+  .brand-text small { display: none; }
+  .pos-pill { display: flex; }
+
+  /* 指標列：頂欄下方一條小資訊列 */
+  .hud-left.collapsed {
+    top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+    left: 6px; right: 6px;
+    width: auto !important; max-width: none;
+    padding: 4px 10px;
+  }
+  .left-mini-bar { justify-content: space-between; }
+  .left-mini-metrics { font-size: 12px; gap: 10px; }
+  .left-mini-bar .mini-toggle-btn { min-height: 40px; padding: 0 14px; }
+  .hud-left:not(.collapsed) {
+    top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+    max-height: calc(100dvh - 280px);
+    z-index: 45;
+  }
+  /* 右控制艙收合 mini 列與底部舵列在手機隱藏，改由底部控制艙取代 */
+  .hud-right.collapsed { display: none !important; }
+  .hud-right:not(.collapsed) {
+    top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+    max-height: calc(100dvh - 280px);
+    z-index: 45;
+  }
+  .hud-helm { display: none !important; }
+  .topbar-mini { display: none !important; }
+
+  /* 底部控制艙 */
+  .mobile-deck {
+    display: grid;
+    gap: 8px;
+    position: absolute;
+    left: 6px; right: 6px;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    z-index: 35;
+    padding: 8px;
+    border-radius: 16px;
+    background: rgba(7, 19, 30, 0.82);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .deck-sails { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .deck-stepper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .deck-label {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+  .deck-label b { color: var(--cyan); font-family: var(--mono); font-size: 15px; }
+  .deck-stepper button {
+    min-height: 52px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 12px;
+    border: 1px solid var(--border-bright);
+    background: rgba(20, 48, 70, 0.9);
+    color: var(--text);
+    touch-action: none;
+  }
+  .deck-stepper button:active { background: rgba(56, 214, 245, 0.35); }
+  .deck-helm {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 0.85fr 1fr 1.25fr;
+    gap: 8px;
+  }
+  .deck-helm button {
+    min-height: 62px;
+    border-radius: 14px;
+    border: 1px solid var(--border-bright);
+    background: rgba(20, 48, 70, 0.92);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    touch-action: none;
+    padding: 4px 2px;
+  }
+  .deck-helm button small { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .deck-steer { font-size: 24px !important; }
+  .deck-steer span { font-size: 15px; }
+  .deck-steer:active, .deck-steer.active { background: rgba(56, 214, 245, 0.4); }
+  .deck-maneuver { background: rgba(94, 64, 16, 0.9) !important; border-color: rgba(255, 180, 67, 0.6) !important; }
+  .deck-maneuver:active { background: rgba(255, 180, 67, 0.45) !important; }
+  .deck-more { background: rgba(14, 34, 52, 0.95) !important; }
+
+  /* 更多抽屜 */
+  .mobile-sheet-backdrop {
+    display: block;
+    position: fixed; inset: 0;
+    background: rgba(2, 8, 14, 0.55);
+    z-index: 64;
+  }
+  .mobile-sheet {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    max-height: 78dvh;
+    z-index: 65;
+    background: var(--glass-strong);
+    border-top: 1px solid var(--border-bright);
+    border-radius: 18px 18px 0 0;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .mobile-sheet-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 8px;
+  }
+  .mobile-sheet-head strong { font-size: 17px; }
+  .mobile-sheet-head button {
+    min-height: 48px; min-width: 96px;
+    border-radius: 12px;
+    border: 1px solid var(--border-bright);
+    background: rgba(20, 48, 70, 0.9);
+    color: var(--text);
+    font-size: 15px; font-weight: 600;
+  }
+  .mobile-sheet-body {
+    overflow-y: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .sheet-label { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+  .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sheet-grid button, .sheet-grid a {
+    min-height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(20, 48, 70, 0.85);
+    color: var(--text);
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    padding: 6px 4px;
+  }
+  .sheet-grid button:active, .sheet-grid a:active { background: rgba(56, 214, 245, 0.35); }
+  .sheet-stepper-row {
+    display: grid;
+    grid-template-columns: 1fr 64px 64px;
+    gap: 8px;
+    align-items: center;
+    font-size: 16px;
+  }
+  .sheet-stepper-row b { color: var(--cyan); font-family: var(--mono); }
+  .sheet-stepper-row button {
+    min-height: 52px; font-size: 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border-bright);
+    background: rgba(20, 48, 70, 0.9);
+    color: var(--text);
+  }
+
+  /* 新手導覽：底部卡片，一鍵開始航行 */
+  .beginner-tour-overlay { align-items: flex-end; padding: 0; }
+  .beginner-tour-card {
+    width: 100%;
+    max-width: none;
+    border-radius: 18px 18px 0 0;
+    padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+  }
+  .tour-actions { flex-direction: column-reverse; gap: 8px; align-items: stretch; }
+  .tour-actions .tour-btn { min-height: 52px; font-size: 16px; }
+  #tourSkipBtn {
+    background: var(--cyan);
+    color: #04222e;
+    font-weight: 700;
+    border: 0;
+  }
+  .tour-nav { display: flex; gap: 8px; }
+  .tour-nav .tour-btn { flex: 1; }
+
+  /* 其他覆蓋層避開底部控制艙 */
+  .nogo-recovery-pill { bottom: calc(max(6px, env(safe-area-inset-bottom)) + 196px); }
+  .rc-stick-panel { bottom: calc(max(6px, env(safe-area-inset-bottom)) + 196px); }
+  .voyage-hud, .captain-lab-bar {
+    top: calc(max(6px, env(safe-area-inset-top)) + 112px);
+  }
+  .lessons-drawer { z-index: 70; }
+}
+
+/* 手機橫向矮螢幕：控制艙壓成一列，畫布可視面積最大 */
+@media (max-height: 500px) and (max-width: 950px) {
+  .hud-left.collapsed {
+    top: calc(max(4px, env(safe-area-inset-top)) + 54px);
+    right: auto;
+  }
+  .hud-left:not(.collapsed), .hud-right:not(.collapsed) {
+    top: calc(max(4px, env(safe-area-inset-top)) + 54px);
+    max-height: calc(100dvh - 150px);
+  }
+  .mobile-deck {
+    grid-template-columns: auto 1fr;
+    align-items: stretch;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+  .deck-sails { display: flex; gap: 10px; }
+  .deck-stepper {
+    grid-template-columns: auto 58px 58px;
+    align-items: center;
+    gap: 5px;
+  }
+  .deck-label { grid-column: auto; font-size: 12px; white-space: nowrap; }
+  .deck-label b { display: block; font-size: 14px; }
+  .deck-stepper button { min-height: 56px; font-size: 14px; padding: 0 2px; }
+  .deck-helm { gap: 8px; }
+  .deck-helm button { min-height: 56px; }
+  .nogo-recovery-pill { bottom: calc(max(4px, env(safe-area-inset-bottom)) + 84px); }
+  .rc-stick-panel { bottom: calc(max(4px, env(safe-area-inset-bottom)) + 84px); }
+  .voyage-hud, .captain-lab-bar { top: calc(max(4px, env(safe-area-inset-top)) + 106px); }
+  .beginner-tour-card { max-height: 92dvh; overflow-y: auto; }
+}

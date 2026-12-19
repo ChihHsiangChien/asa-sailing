@@ -517,6 +517,84 @@ $('miniReefBtn').addEventListener('click', () => {
   updateReadouts();
 });
 
+// mobile-controls v3：手機底部控制艙（代理既有控制，不改物理/課程邏輯）
+function bindDeckStepper(el, key, delta) {
+  if (!el) return;
+  let delayTimer = null;
+  let repeatTimer = null;
+  const stop = () => {
+    if (delayTimer) clearTimeout(delayTimer);
+    if (repeatTimer) clearInterval(repeatTimer);
+    delayTimer = repeatTimer = null;
+  };
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    nudgeMiniSail(key, delta);
+    stop();
+    delayTimer = setTimeout(() => {
+      repeatTimer = setInterval(() => nudgeMiniSail(key, delta), 130);
+    }, 420);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach((ev) =>
+    el.addEventListener(ev, stop)
+  );
+}
+bindDeckStepper($('deckMainDown'), 'main', -5);
+bindDeckStepper($('deckMainUp'), 'main', 5);
+bindDeckStepper($('deckJibDown'), 'jib', -5);
+bindDeckStepper($('deckJibUp'), 'jib', 5);
+
+function deckManeuver(kind) {
+  const voyage = $('voyageHelmRow') && !$('voyageHelmRow').hidden;
+  const target = voyage
+    ? $(kind === 'tack' ? 'voyageTack' : 'voyageGybe')
+    : $(kind === 'tack' ? 'tack' : 'gybe');
+  target?.click();
+}
+$('deckTack')?.addEventListener('click', () => deckManeuver('tack'));
+$('deckGybe')?.addEventListener('click', () => deckManeuver('gybe'));
+
+// 更多抽屜：開關 + 代理次要按鈕（點完關閉抽屜回到單屏操作）
+function setMobileSheet(open) {
+  const sheet = $('mobileSheet');
+  const backdrop = $('mobileSheetBackdrop');
+  if (!sheet || !backdrop) return;
+  sheet.hidden = !open;
+  backdrop.hidden = !open;
+  $('deckMore')?.setAttribute('aria-expanded', String(open));
+}
+$('deckMore')?.addEventListener('click', () => {
+  soundFX.click();
+  setMobileSheet($('mobileSheet').hidden);
+});
+$('mobileSheetClose')?.addEventListener('click', () => setMobileSheet(false));
+$('mobileSheetBackdrop')?.addEventListener('click', () => setMobileSheet(false));
+document.querySelectorAll('#mobileSheet [data-proxy]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setMobileSheet(false);
+    $(btn.dataset.proxy)?.click();
+  });
+});
+document.querySelectorAll('#mobileSheet [data-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setMobileSheet(false);
+    document
+      .querySelector(`.presets button[data-angle="${btn.dataset.preset}"]`)
+      ?.click();
+  });
+});
+document.querySelectorAll('#mobileSheet [data-warp-sheet]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setMobileSheet(false);
+    document
+      .querySelector(`#helmSpeedWarp .warp-btn[data-warp="${btn.dataset.warpSheet}"]`)
+      ?.click();
+  });
+});
+$('sheetWindDown')?.addEventListener('click', () => $('miniWindDown')?.click());
+$('sheetWindUp')?.addEventListener('click', () => $('miniWindUp')?.click());
+
 // Auto-collapse side panels on iPad Portrait / narrow tablets for spacious 3D view
 if ((window.innerWidth >= 701 && window.innerWidth <= 1024) || window.innerWidth <= 700 || window.innerHeight <= 500) {
   // 手機單屏操作：左右面板預設收合成 mini 控制列，展開時覆蓋畫布
@@ -2696,6 +2774,16 @@ function updateReadouts() {
   if ($('miniReefBtn')) {
     $('miniReefBtn').textContent = state.reef === 0 ? '全帆' : state.reef === 1 ? '1段縮帆' : '2段縮帆';
   }
+  // mobile-controls v3 讀數同步
+  if ($('deckMainOut')) $('deckMainOut').textContent = `${Math.round(state.main)}°`;
+  if ($('deckJibOut')) $('deckJibOut').textContent = `${Math.round(state.jib)}°`;
+  if ($('sheetWindOut')) $('sheetWindOut').textContent = `${Math.round(state.windSpeed)}kn`;
+  if ($('sheetAutoBtn')) $('sheetAutoBtn').textContent = state.auto ? '自動調帆中' : '手動調帆';
+  if ($('sheetReefBtn')) {
+    $('sheetReefBtn').textContent = state.reef === 0 ? '全帆' : state.reef === 1 ? '1段縮帆' : '2段縮帆';
+  }
+  if ($('deckTack')) $('deckTack').disabled = !!maneuver || !!pendingManeuver;
+  if ($('deckGybe')) $('deckGybe').disabled = !!maneuver || !!pendingManeuver;
   $('heelIcon').style.transform = `rotate(${(tackSide * heel).toFixed(1)}deg)`;
   $('heelMessage').textContent =
     heel < 5
@@ -3882,6 +3970,8 @@ function bindHelmButton(el, dir) {
 
 bindHelmButton($('freeSteerPort'), -1);
 bindHelmButton($('freeSteerStbd'), 1);
+bindHelmButton($('deckSteerPort'), -1);
+bindHelmButton($('deckSteerStbd'), 1);
 bindHelmButton($('steerPort'), -1);
 bindHelmButton($('steerStbd'), 1);
 
@@ -3994,11 +4084,11 @@ try {
 const TOUR_STEPS = [
   {
     title: '歡迎登上光華號！',
-    body: '先看左側風向雷達：藍色箭頭是風吹來的方向，10 點到 2 點鐘方向的紅色扇形「航海禁區」不能正對航行，否則帆會失速。',
+    body: '先看風向雷達（手機點上方「雷達」）：藍色箭頭是風吹來的方向，10 點到 2 點鐘方向的紅色扇形「航海禁區」不能正對航行，否則帆會失速。',
   },
   {
     title: '看懂風向線（Telltales）',
-    body: '前帆上的紅綠小布條就是風的眼睛！開啟「自動調帆」可由系統幫你對準風向，或切到「02 調帆」手動體會迎風收帆、順風放帆。',
+    body: '前帆上的紅綠小布條就是風的眼睛！手機用畫面下方「主帆／前帆」收放按鈕調帆（長按連續），或在「更多」開啟自動調帆讓系統幫你對準風向。',
   },
   {
     title: '舵柄轉向與落風脫困',
@@ -4006,7 +4096,7 @@ const TOUR_STEPS = [
   },
   {
     title: '新手試航與第 1 課',
-    body: '想直接體驗航行可點「遠航挑戰 → ROUTE 00 新手試航」，或點右側教練卡的「新手必看：第 1 課」邊看 3D 邊闖關。',
+    body: '想直接體驗航行可點「更多 → 遠航挑戰 → ROUTE 00 新手試航」，或進「航海課程」邊看 3D 邊闖關。',
   },
 ];
 
