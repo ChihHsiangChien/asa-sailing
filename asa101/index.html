@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6v34H14zm4 8 16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ASA 101 帆船課程互動程式</title>
-<meta name="description" content="ASA 101 帆船課程互動學習站（上／下午）：帆船部位圖、航向與效應、真風與視風、控帆索具、氣流浮升力、換舷流程、繩結練習、術語閃卡與測驗、課程筆記。支援手機觸控。">
+<meta name="description" content="ASA 101 帆船課程互動學習站（上／下午）：帆船部位圖、航向與效應、真風與視風、控帆索具、氣流升力、換舷流程、繩結練習、術語閃卡與測驗、課程筆記。支援手機觸控。">
 <style>
 :root{
   --sea:#0b4f6c; --sea2:#0e7c9c; --sky:#e8f4f8; --sand:#fdf6e9; --ink:#17323f;
@@ -316,7 +316,7 @@ footer a{word-break:break-all}
 <nav class="chips" aria-label="單元導覽">
   <a href="../">課程入口</a><a href="../simulator/">帆船模擬器</a>
   <a href="#parts">帆船部位圖</a><a href="#wind">航向與效應</a><a href="#apparent">真風與視風</a><a href="#trim">控帆索具</a>
-  <a href="#airflow">氣流與浮升力</a><a href="#tackjibe">換舷流程</a><a href="#knots">繩結練習</a><a href="#cards">術語閃卡</a><a href="#quiz">小測驗</a><a href="#notes">課程筆記</a>
+  <a href="#airflow">氣流與升力</a><a href="#tackjibe">換舷流程</a><a href="#knots">繩結練習</a><a href="#cards">術語閃卡</a><a href="#quiz">小測驗</a><a href="#notes">課程筆記</a>
 </nav>
 <main>
 <section id="parts">
@@ -410,8 +410,8 @@ footer a{word-break:break-all}
 </section>
 
 <section id="airflow">
-  <h2>氣流與浮升力（白努利定律）</h2>
-  <p class="lead">帆就像立起來的機翼。調整迎角，看氣流如何沿帆面加速、產生壓力差與浮升力；迎角太大時氣流會剝離（Separation）。</p>
+  <h2>氣流與升力（白努利定律）</h2>
+  <p class="lead">帆就像立起來的機翼。調整迎角，看氣流如何沿帆面加速、產生壓力差與升力；迎角太大時氣流會剝離（Separation）。</p>
   <div class="grid2">
     <div class="card">
       <div class="svgbox"><svg id="airSvg" viewBox="0 0 560 420" role="img" aria-label="帆剖面氣流示意圖"></svg></div>
@@ -581,7 +581,7 @@ const TERMS=[
  {cat:"索具與硬體",zh:"卸扣",en:"Shackle",note:"D 型最常見；快卸扣（Snap）用於球帆；90 度扭轉型用於需轉向的連接點。"},
  {cat:"索具與硬體",zh:"滑輪／滑輪組",en:"Block / Purchase system",note:"改變拉力方向與省力的滑輪組合。"},
  {cat:"空氣動力與操船",zh:"白努利定律",en:"Bernoulli's Principle",note:"帆以迎角使氣流轉向，背風面流速較高、壓力較低，迎風面壓力較高，壓力差形成升力。不是因為兩側氣流必須同時到達後緣——等時通過是錯誤講法。"},
- {cat:"空氣動力與操船",zh:"浮升力／推力",en:"Lift / Thrust",note:"升力垂直於視風方向、阻力平行視風方向；合成力再分解為前進推力與側向力，側向力造成傾斜並由龍骨的水中升力抵銷大部。"},
+ {cat:"空氣動力與操船",zh:"升力／推力",en:"Lift / Thrust",note:"升力垂直於視風方向、阻力平行視風方向；合成力再分解為前進推力與側向力，側向力造成傾斜並由龍骨的水中升力抵銷大部。"},
  {cat:"空氣動力與操船",zh:"曲度／帆肚",en:"Camber / Draft",note:"帆的弧形深度；弱風要深、強風要平。"},
  {cat:"空氣動力與操船",zh:"氣流剝離",en:"Flow separation",note:"迎角過大（失速）時背風面氣流大範圍剝離，升力驟降、阻力大增。帆太緊造成後緣內勾也會讓後段氣流剝離；皺褶是張力不對的表徵，不是剝離本身的原因。"},
  {cat:"空氣動力與操船",zh:"頂風／緊密迎風",en:"Upwind / Close-hauled",note:"以約 45° 真風角貼著風航行。"},
@@ -605,7 +605,7 @@ const TERMS=[
  {cat:"空氣動力與操船",zh:"後側航行",en:"Broad Reach",note:"真風從後側方來。最快航向依船型極座標圖與風速而定，常在 reaching 到 broad reach 之間；下風 VMG 也常靠走角度換舷而非正順風。"},
  {cat:"空氣動力與操船",zh:"正順風",en:"Running",note:"真風正從船尾來。視風速被船速抵銷而變弱、前帆被主帆遮蔽，橫搖與意外換舷風險高；多數船走 broad reach 角度換舷，VMG 反而較好。"},
  {cat:"空氣動力與操船",zh:"降落傘效應",en:"Drag / parachute effect",note:"帆迎角大、氣流大範圍剝離時，阻力（drag）成為主要推進方式的通俗說法。對稱球帆接近正順風時以阻力為主，非對稱球帆在角度航行時則以升力為主。"},
- {cat:"空氣動力與操船",zh:"浮升力效應區",en:"Lift effect",note:"帆迎角小、氣流貼附帆面時，升力主導推進。升力與阻力並非在 90° 突然切換，而是隨迎角與航向逐漸改變比例。"},
+ {cat:"空氣動力與操船",zh:"升力效應區",en:"Lift effect",note:"帆迎角小、氣流貼附帆面時，升力主導推進。升力與阻力並非在 90° 突然切換，而是隨迎角與航向逐漸改變比例。"},
  {cat:"空氣動力與操船",zh:"背風航行（帆放錯邊）",en:"Sailing by the lee",note:"深順風航行到視風越過船尾、從橫桿同一側吹來。某些船型略 by the lee 較快，但風已在主帆背面，極易意外換舷，初學者應立即修正航向。"},
  {cat:"空氣動力與操船",zh:"蝴蝶帆",en:"Wing-on-wing",note:"正順風時主帆與前帆分張兩邊像翅膀；前帆效應差、容易倒回來。"},
  {cat:"空氣動力與操船",zh:"帆效中心／阻力中心",en:"Center of effort / resistance",note:"CE 是帆力合力作用點，CLR 是船體、龍骨與舵的側向水力作用點。CE 在 CLR 之後造成 weather helm、在之前造成 lee helm；傾斜也會改變平衡。"},
@@ -635,7 +635,7 @@ const QUESTIONS=[
  {q:"帆的三條邊，英文依序是？",options:["Luff 前緣、Leech 後緣、Foot 下緣","Head 前緣、Tack 後緣、Clew 下緣","Boom 前緣、Mast 後緣、Hull 下緣","Port 前緣、Starboard 後緣、Beam 下緣"],answer:0,why:"Luff／Leech／Foot 是邊；Head／Tack／Clew 是三個角。"},
  {q:"Head 和 Halyard 的差別是？",options:["同一個東西","Head 是帆頂角，Halyard 是把帆往上拉的升帆索","Head 是繩索，Halyard 是帆角","都是船體部位"],answer:1,why:"講師特別提醒別搞混：Head 是帆的角，Halyard 是繩索。"},
  {q:"強風時把 Outhaul（後拉索）拉緊，帆會怎樣？",options:["曲度變大、動力更強","變平、曲度變小，風快速通過、減少傾斜","帆會升得更高","橫桿會抬起來"],answer:1,why:"Outhaul 拉緊使帆下半部變平；強風卸壓還包括 Cunningham 使帆肚前移、traveler 放下風、放主帆索增扭轉，仍過壓就縮帆。"},
- {q:"弱風時帆應該調成什麼樣子？",options:["拉到最緊、最平","放鬆一點、保留曲度，讓氣流在帆面產生浮升力","把帆收起來用引擎","迎角調到最大"],answer:1,why:"弱風保留曲度增加升力；前緣水平皺褶表示前緣張力不足，帆肚太後或迎角過大才會造成氣流剝離。"},
+ {q:"弱風時帆應該調成什麼樣子？",options:["拉到最緊、最平","放鬆一點、保留曲度，讓氣流在帆面產生升力","把帆收起來用引擎","迎角調到最大"],answer:1,why:"弱風保留曲度增加升力；前緣水平皺褶表示前緣張力不足，帆肚太後或迎角過大才會造成氣流剝離。"},
  {q:"Boom vang 的作用與注意事項是？",options:["把橫桿向下拉、控制後緣張力與扭轉；順風要夠緊但不可死鎖","把帆升起來；越緊越好","控制船頭方向；不用調整","量測水深；強風才裝"],answer:0,why:"橫桿放出船側後主帆索拉不住上抬，vang 接手；大浪中死鎖過緊，橫桿末端入水衝擊可能損壞橫桿與鵝頸。"},
  {q:"快卸扣（Snap shackle）最常用在哪裡？為什麼？",options:["錨鏈，因為最便宜","球帆（Spinnaker），因為隨時要裝拆、受力時 D 扣螺絲轉不動","桅頂，因為最輕","舵輪，因為好看"],answer:1,why:"球帆要快速裝拆；D 型卸扣受力後螺絲很難轉，快卸扣一拉就開。"},
  {q:"決定傳統排水型帆船極速（Hull speed）的是？",options:["船總長 LOA","水線長 LWL","船寬 Beam","乾舷 Freeboard"],answer:1,why:"船殼極速約 1.34×√LWL（呎）節，是阻力陡增的經驗法則不是上限；輕船、滑航與水翼船可超過。"},
@@ -649,7 +649,7 @@ const QUESTIONS=[
  {q:"航行中調帆主要看哪個風？儀表上的真風角怎麼來的？",options:["真風；桅頂直接量到","視風；真風角由船速與角度計算出來","視風；桅頂直接量到真風","真風；用手感覺"],answer:1,why:"桅頂儀器直接量視風；真風是水面上的實際風，儀表用視風與對水船速反算，並需校正感測器誤差。"},
  {q:"Close Hauled 時真風角約 45°，視風角通常約多少？",options:["也是 45°","比 45° 小，取決於船速與真風速比值（如真風12節、船速5節約32°）","約 60°","約 90°"],answer:1,why:"視風＝真風減船速向量，船越快視風越往船頭偏；沒有固定的 35°，要看速度比。"},
  {q:"介於 Close Hauled 與 Beam Reach 之間的航向叫什麼？",options:["Beam Reach 側風","Close Reach 前側航行","Broad Reach 後側航行","Running 正順風"],answer:1,why:"航向分段是名目慣例：緊航約45°、側風約90°、後側約135°、正順180°，邊界依船型與慣例而異。"},
- {q:"浮升力與降落傘（阻力）效應如何交界？",options:["Close Hauled","沒有切換點：升力與阻力一直並存，比例隨迎角逐漸改變","正順風","禁航區"],answer:1,why:"迎角小氣流貼附時升力主導，迎角大氣流剝離時阻力主導；不是在 90° 突然切換。"},
+ {q:"升力與降落傘（阻力）效應如何交界？",options:["Close Hauled","沒有切換點：升力與阻力一直並存，比例隨迎角逐漸改變","正順風","禁航區"],answer:1,why:"迎角小氣流貼附時升力主導，迎角大氣流剝離時阻力主導；不是在 90° 突然切換。"},
  {q:"一般帆船船速最快的航向通常是？",options:["正順風 Running","依極座標圖而定，常在 reaching 到 broad reach","緊航 Close Hauled","禁航區"],answer:1,why:"最快航向看船型與風速；下風也常走角度換舷追求 VMG，而非正順風。"},
  {q:"正順風為什麼難跑、船容易晃？",options:["風太小","視風被船速抵銷變弱、前帆被主帆遮蔽，橫搖與意外換舷風險高","舵太小","帆太重"],answer:1,why:"正順風推力弱且不穩定；wing-on-wing 需撐桿固定前帆，球帆操作不當一樣會失控。"},
  {q:"上了一艘陌生船，怎麼先判斷順風能跑多深？",options:["看船的顏色","看側支索位置：它擋住橫桿能放出的角度","看桅桿高度","看船名"],answer:1,why:"支索限制橫桿可放角度且帆壓支索會磨損；不跑正順風也為 VMG 與安全，深順風加 preventer 防意外換舷。"},
@@ -696,7 +696,7 @@ const CHAPTERS=[
   "禁航區（No-go zone）：正頂風左右各約 45°、共 90°（以真風角計），此範圍內無法航行；有些船能比 45° 再小一點。"]},
  {group:"下午",title:"航向角、真風與視風",tags:["True Wind","Apparent Wind","TWA","AWA","No-go zone"],points:[
   "禁航區以真風角計：左右各約 45°。這不是絕對不能走，而是帆與船的效應變得很差；性能好的船可以再貼一點。",
-  "視風是船移動後感受到的風＝真風向量減船速向量（等於真風加上船自己造成的迎面風）。船速越快視風方向越往船頭偏；視風速在頂風與側風增加，順風則減小，正順風視風速＝真風速−船速、角度維持 180°。Close Hauled 真風角 45° 時視風角取決於船速與真風速的比值：例如真風 12 節、船速 5 節時約 32°，船越快角度越小。講角度一定要分清真風還是視風。",
+  "視風是船移動後感受到的風＝真風向量減船速向量（等於真風加上船自己造成的迎面風）。船速越快視風方向越往船頭偏，一般視風角小於真風角，順風也不例外；視風速在頂風與側風增加，順風則減小，正順風視風速＝真風速−船速、角度維持 180°。Close Hauled 真風角 45° 時視風角取決於船速與真風速的比值：例如真風 12 節、船速 5 節時約 32°，船越快角度越小。講角度一定要分清真風還是視風。",
   "船靜止時視風＝真風。航行中調帆靠視風：桅頂風速風向儀直接量視風；真風由儀表用視風與船速（對水速度，並需校正傾斜與感測器誤差）反算。真風是水面上的實際風、一直存在，只是移動中的船無法直接量到。"]},
  {group:"下午",title:"各航向名稱與空氣動力效應",tags:["Close Hauled","Close Reach","Beam Reach","Broad Reach","Running","Wing-on-wing"],points:[
   "航向名稱依真風角名目分段：Close Hauled 緊航（最貼風還能有效航行，約 45°，依船型與技術而異）→ Close Reach 前側（介於緊航與側風之間）→ Beam Reach 側風（約 90°）→ Broad Reach 後側（約 135°）→ Running 正順風（180°），邊界是慣例不是精確切分。調帆看的是視風迎角，不是把帆與真風保持直角。",
@@ -915,7 +915,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     }else{
       if(camber<10)advice="弱風下帆太扁：抓不住風、動力不足。放鬆 Outhaul 與 Halyard 增加曲度。";
       else if(camber>19)advice="曲度很深但要小心：帆肚太後會增加傾斜與 weather helm，迎角過大造成氣流剝離；前緣水平皺褶表示前緣張力不足，適度加 Cunningham。";
-      else advice="弱風調帆正確方向：保留曲度讓氣流在帆面產生浮升力。";
+      else advice="弱風調帆正確方向：保留曲度讓氣流在帆面產生升力。";
     }
     if(v.vang<25)advice+=" Boom vang 太鬆：橫桿容易抬高、後緣扭轉變形，帆型撐不住。";
     if(v.vang>85)advice+=" Boom vang 很緊：扭轉小、後緣可能內勾；順風死鎖過緊，橫搖時橫桿末端入水衝擊可能損壞橫桿與鵝頸，適度放鬆。";
@@ -927,7 +927,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   update();
 })();
 
-/* ---------- 氣流與浮升力 ---------- */
+/* ---------- 氣流與升力 ---------- */
 (function(){
   const svg=$("#airSvg"),slider=$("#aoa");
   el("rect",{x:0,y:0,width:560,height:420,fill:"#f2fafd"},svg);
@@ -938,7 +938,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   const lift=el("g",{},svg);
   const liftLine=el("line",{stroke:"#1d8a5f","stroke-width":6,"stroke-linecap":"round"},lift);
   const liftHead=el("path",{fill:"#1d8a5f"},lift);
-  const liftTxt=el("text",{"font-size":17,"font-weight":900,fill:"#1d8a5f"},lift);liftTxt.textContent="浮升力 Lift";
+  const liftTxt=el("text",{"font-size":17,"font-weight":900,fill:"#1d8a5f"},lift);liftTxt.textContent="升力 Lift";
   const sepTxt=el("text",{x:400,y:210,"font-size":16,"font-weight":900,fill:"#c0392b"},svg);
   function update(){
     const aoa=+slider.value;
@@ -961,7 +961,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     const wt=el("text",{x:22,y:64,"font-size":16,"font-weight":900,fill:"#0b4f6c"},streams);wt.textContent="風 Wind →";
     const bp=el("text",{x:336,y:78,"font-size":14.5,"font-weight":800,fill:"#0e7c9c"},streams);bp.textContent="背風面：氣流快、壓力低";
     const hp=el("text",{x:250,y:392,"font-size":14.5,"font-weight":800,fill:"#5b7482"},streams);hp.textContent="迎風面：壓力高";
-    // 浮升力大小：迎角增加而增加，剝離後驟降
+    // 升力大小：迎角增加而增加，剝離後驟降
     let liftLen=weak?26:aoa*6.2;
     if(separated)liftLen=128-(aoa-22)*7;
     liftLen=Math.max(18,Math.min(130,liftLen));
@@ -975,8 +975,8 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     if(weak){st.textContent="迎角太小：帆撐不起來";st.classList.add("warn");
       $("#airDesc").textContent="迎角太小，前緣抖動（luffing）、升力不足。把船頭轉離風或收帆，增加迎角。";}
     else if(separated){st.textContent="迎角太大：氣流剝離（失速）";st.classList.add("warn");
-      $("#airDesc").textContent="背風面氣流跟不上帆面弧度而剝離（Separation），形成亂流，浮升力驟降、阻力大增。放鬆帆或把船頭往下風轉，減小迎角。";}
-    else{st.textContent="迎角適中：浮升力穩定產生";st.classList.remove("warn");
+      $("#airDesc").textContent="背風面氣流跟不上帆面弧度而剝離（Separation），形成亂流，升力驟降、阻力大增。放鬆帆或把船頭往下風轉，減小迎角。";}
+    else{st.textContent="迎角適中：升力穩定產生";st.classList.remove("warn");
       $("#airDesc").textContent="氣流貼附帆面並轉向，背風面壓力低、迎風面壓力高，壓力差形成升力。合成力分解出前進推力與側向力，側向力造成傾斜並由龍骨抵銷大部。";}
   }
   slider.addEventListener("input",update);update();
