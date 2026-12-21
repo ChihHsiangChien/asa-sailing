@@ -43,48 +43,113 @@ function createTeakTexture() {
   return tex;
 }
 
-function createSailTexture(isSpinnaker = false) {
+function createSailTexture(kind = 'main') {
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
+  c.width = 512;
+  c.height = 512;
   const ctx = c.getContext('2d');
-  if (isSpinnaker) {
-    // High-contrast regatta livery: cream, coral-orange, deep ocean navy
+  if (kind === 'spin') {
     ctx.fillStyle = '#f6f2e8';
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
     ctx.fillStyle = '#e6633d';
-    ctx.fillRect(0, 68, 256, 78);
+    ctx.fillRect(0, 136, 512, 156);
     ctx.fillStyle = '#132d46';
-    ctx.fillRect(0, 146, 256, 24);
+    ctx.fillRect(0, 292, 512, 48);
     ctx.fillStyle = '#38d6f5';
-    ctx.fillRect(0, 170, 256, 7);
-    ctx.strokeStyle = 'rgba(20,30,40,0.16)';
-    ctx.lineWidth = 1.4;
-    for (let y = 24; y < 256; y += 24) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(256, y);
-      ctx.stroke();
+    ctx.fillRect(0, 340, 512, 14);
+    ctx.strokeStyle = 'rgba(20,30,40,0.20)';
+    ctx.lineWidth = 2;
+    for (let y = 48; y < 512; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
     }
   } else {
-    // Crisp racing-white membrane sailcloth with slate panel seams
-    ctx.fillStyle = '#fafcff';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(95, 118, 138, 0.24)';
-    ctx.lineWidth = 1.2;
-    for (let y = 32; y < 256; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(256, y);
-      ctx.stroke();
+    // Panelled sailcloth: alternating cloth panels, strong horizontal seams,
+    // a draft stripe through the deepest camber, reinforced edges and (main
+    // only) reef bands with reef points, so camber / twist / reef deformation
+    // is readable at a glance instead of a flat white triangle.
+    // UV: u = luff->leech, v = foot(0)->head(1); canvas y is flipped.
+    const panelH = 64;
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 ? '#eef3f8' : '#fbfdff';
+      ctx.fillRect(0, i * panelH, 512, panelH);
+    }
+    // Draft stripe (vertical band near maximum camber) + centre line.
+    const stripe = ctx.createLinearGradient(150, 0, 270, 0);
+    stripe.addColorStop(0, 'rgba(230,99,61,0)');
+    stripe.addColorStop(0.5, 'rgba(230,99,61,0.34)');
+    stripe.addColorStop(1, 'rgba(230,99,61,0)');
+    ctx.fillStyle = stripe;
+    ctx.fillRect(150, 0, 120, 512);
+    ctx.fillStyle = 'rgba(198,64,32,0.75)';
+    ctx.fillRect(207, 0, 4, 512);
+    // Horizontal panel seams with stitch lines.
+    for (let y = panelH; y < 512; y += panelH) {
+      ctx.strokeStyle = 'rgba(74,98,120,0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(74,98,120,0.35)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.moveTo(0, y - 6); ctx.lineTo(512, y - 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y + 6); ctx.lineTo(512, y + 6); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // Reinforced luff / leech / foot tapes.
+    ctx.fillStyle = 'rgba(38,74,104,0.88)';
+    ctx.fillRect(0, 0, 14, 512);
+    ctx.fillRect(498, 0, 14, 512);
+    ctx.fillRect(0, 492, 512, 20);
+    ctx.fillStyle = 'rgba(230,99,61,0.9)';
+    ctx.fillRect(14, 0, 4, 512);
+    ctx.fillRect(494, 0, 4, 512);
+    if (kind === 'main') {
+      // Reef bands at 17% and 34% of luff height (canvas y from bottom).
+      [0.17, 0.34].forEach((frac, idx) => {
+        const y = 512 * (1 - frac);
+        ctx.fillStyle = idx === 0 ? 'rgba(255,180,67,0.55)' : 'rgba(255,94,108,0.45)';
+        ctx.fillRect(0, y - 13, 512, 26);
+        ctx.strokeStyle = 'rgba(38,74,104,0.9)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, y - 13); ctx.lineTo(512, y - 13); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, y + 13); ctx.lineTo(512, y + 13); ctx.stroke();
+        // Reef points (tie dots) across the band + cringles at both ends.
+        ctx.fillStyle = '#17324a';
+        for (let x = 42; x < 512; x += 58) {
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+        }
+        [22, 490].forEach((x) => {
+          ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2);
+          ctx.fillStyle = '#f4f8fc'; ctx.fill();
+          ctx.lineWidth = 5; ctx.strokeStyle = '#17324a'; ctx.stroke();
+          ctx.fillStyle = '#17324a';
+        });
+      });
+      // Sail insignia block near the head.
+      ctx.fillStyle = 'rgba(19,45,70,0.92)';
+      ctx.fillRect(56, 44, 92, 58);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 34px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('KH', 102, 74);
+    } else {
+      // Jib telltale windows.
+      [0.28, 0.5, 0.72].forEach((frac) => {
+        const y = 512 * (1 - frac);
+        ctx.fillStyle = 'rgba(23,50,74,0.85)';
+        ctx.beginPath(); ctx.arc(58, y, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff5e6c';
+        ctx.fillRect(58, y - 3, 46, 6);
+      });
     }
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   return tex;
 }
 
-function createNameplateTexture() {
+function createNameplateTexture(lang = 'zh') {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 256;
@@ -106,8 +171,10 @@ function createNameplateTexture() {
   ctx.shadowOffsetY = 2;
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 98px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
-  ctx.fillText('光華號', 512, 88);
+  ctx.font = lang === 'en'
+    ? '700 92px "Space Grotesk", sans-serif'
+    : '700 98px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(lang === 'en' ? 'GUANGHUA' : '光華號', 512, 88);
 
   ctx.fillStyle = '#ffe184';
   ctx.font = '600 44px "Space Grotesk", "Noto Sans TC", sans-serif';
@@ -121,7 +188,9 @@ function createNameplateTexture() {
 
 function buildHullNameplates() {
   const group = new THREE.Group();
-  const tex = createNameplateTexture();
+  const texZh = createNameplateTexture('zh');
+  const texEn = createNameplateTexture('en');
+  const tex = texZh;
   const mat = new THREE.MeshBasicMaterial({
     map: tex,
     transparent: true,
@@ -182,6 +251,10 @@ function buildHullNameplates() {
   };
 
   group.add(makeSideStrip(1), makeSideStrip(-1));
+  group.userData.setLanguage = (lang) => {
+    mat.map = lang === 'en' ? texEn : texZh;
+    mat.needsUpdate = true;
+  };
   return group;
 }
 
@@ -413,17 +486,47 @@ function createDeformableGrid(uSegs, vSegs, material) {
 }
 
 function createTelltalePair(parent, colorWindward = '#ff5e6c', colorLeeward = '#2ee6a6') {
+  // Ribbon meshes (not 1px lines) so telltales stay visible on a phone.
   const makeRibbon = (color) => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
     const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color }));
+    line.frustumCulled = false;
     parent.add(line);
+    const segs = [];
+    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+    for (let i = 0; i < 2; i++) {
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 1, 6), mat);
+      seg.frustumCulled = false;
+      parent.add(seg);
+      segs.push(seg);
+    }
+    line.userData.segs = segs;
     return line;
   };
   return {
     windward: makeRibbon(colorWindward),
     leeward: makeRibbon(colorLeeward),
   };
+}
+
+const _ttA = new THREE.Vector3();
+const _ttB = new THREE.Vector3();
+const _ttDir = new THREE.Vector3();
+const _ttUp = new THREE.Vector3(0, 1, 0);
+function syncTelltaleRibbons(line) {
+  const arr = line.geometry.attributes.position.array;
+  const segs = line.userData.segs || [];
+  segs.forEach((seg, i) => {
+    _ttA.set(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]);
+    _ttB.set(arr[i * 3 + 3], arr[i * 3 + 4], arr[i * 3 + 5]);
+    _ttDir.subVectors(_ttB, _ttA);
+    const len = Math.max(_ttDir.length(), 0.001);
+    seg.visible = line.visible;
+    seg.position.copy(_ttA).addScaledVector(_ttDir, 0.5);
+    seg.quaternion.setFromUnitVectors(_ttUp, _ttDir.normalize());
+    seg.scale.set(1, len, 1);
+  });
 }
 
 function createSpinnakerSystem(parent, spinMaterial) {
@@ -570,8 +673,9 @@ export function createVessel(heelGroup) {
   heelGroup.add(root);
 
   const teakTex = createTeakTexture();
-  const whiteSailTex = createSailTexture(false);
-  const spinSailTex = createSailTexture(true);
+  const mainSailTex = createSailTexture('main');
+  const jibSailTex = createSailTexture('jib');
+  const spinSailTex = createSailTexture('spin');
 
   const hullMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -613,7 +717,8 @@ export function createVessel(heelGroup) {
   hullMesh.castShadow = true;
   hullMesh.receiveShadow = true;
   root.add(hullMesh);
-  root.add(buildHullNameplates());
+  const nameplates = buildHullNameplates();
+  root.add(nameplates);
 
   const deckMesh = new THREE.Mesh(buildDeckGeometry(), deckMat);
   deckMesh.receiveShadow = true;
@@ -738,10 +843,16 @@ export function createVessel(heelGroup) {
   mainRig.add(toppingLiftLine);
 
   const sailMat = new THREE.MeshStandardMaterial({
-    map: whiteSailTex,
+    map: mainSailTex,
     side: THREE.DoubleSide,
-    roughness: 0.54,
-    metalness: 0.04,
+    roughness: 0.62,
+    metalness: 0.02,
+  });
+  const jibMat = new THREE.MeshStandardMaterial({
+    map: jibSailTex,
+    side: THREE.DoubleSide,
+    roughness: 0.62,
+    metalness: 0.02,
   });
   const spinMat = new THREE.MeshStandardMaterial({
     map: spinSailTex,
@@ -752,6 +863,26 @@ export function createVessel(heelGroup) {
 
   const mainGrid = createDeformableGrid(12, 16, sailMat);
   mainRig.add(mainGrid.mesh);
+
+  // Reefed sail bundle: the lowered cloth tied along the boom. Radius grows
+  // with reef depth so Reef 1 vs Reef 2 reads instantly; straps mark ties.
+  const reefBundle = new THREE.Group();
+  const bundleMat = new THREE.MeshStandardMaterial({ map: mainSailTex, roughness: 0.75, metalness: 0.02 });
+  const bundleMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 5.1, 14, 1), bundleMat);
+  bundleMesh.rotation.x = Math.PI / 2;
+  bundleMesh.position.set(0, 0.22, 2.72);
+  reefBundle.add(bundleMesh);
+  const strapMat = new THREE.MeshBasicMaterial({ color: '#17324a' });
+  const bundleStraps = [];
+  for (let i = 0; i < 6; i++) {
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 8, 20), strapMat);
+    strap.position.set(0, 0.22, 0.55 + i * 0.88);
+    reefBundle.add(strap);
+    bundleStraps.push(strap);
+  }
+  reefBundle.visible = false;
+  mainRig.add(reefBundle);
+  const mainTelltales = [0.3, 0.55, 0.8].map(() => createTelltalePair(mainRig));
 
   // Bernoulli airflow & pressure-differential ("機翼升力 / 氣流壓差") visualization
   const airflowGroup = new THREE.Group();
@@ -821,7 +952,7 @@ export function createVessel(heelGroup) {
   jibRig.position.copy(jibOrigin);
   root.add(jibRig);
 
-  const jibGrid = createDeformableGrid(10, 14, sailMat);
+  const jibGrid = createDeformableGrid(10, 14, jibMat);
   jibRig.add(jibGrid.mesh);
 
   const jibTelltales = [0.28, 0.50, 0.72].map(() => createTelltalePair(jibRig));
@@ -878,13 +1009,15 @@ export function createVessel(heelGroup) {
   // line gets a thick pulsing tube + glow + name label, drawn through the
   // sail (depthTest off) so it reads at a glance in any view.
   const RIG_LABELS = {
-    mainHalyard: 'Main Halyard 主帆升帆索', mainsheet: 'Mainsheet 主帆繚繩',
-    vang: 'Boom Vang 斜拉器', toppingLift: 'Topping Lift 帆桁吊索',
-    jibFurl: 'Jib Furler 前帆捲帆', jibSheetPort: 'Port Jib Sheet 左舷繚繩', jibSheetStbd: 'Starboard Jib Sheet 右舷繚繩',
-    outhaul: 'Outhaul 帆底拉索', cunningham: 'Cunningham 前緣下拉索',
-    traveler: 'Traveler 主帆滑軌', reefClew1: 'Reef 1 Clew 一段縮帆後角索',
-    reefClew2: 'Reef 2 Clew 二段縮帆後角索',
+    mainHalyard: ['主帆升帆索', 'Main Halyard'], mainsheet: ['主帆繚繩', 'Mainsheet'],
+    vang: ['斜拉器', 'Boom Vang'], toppingLift: ['帆桁吊索', 'Topping Lift'],
+    jibFurl: ['前帆捲帆索', 'Jib Furler'], jibSheetPort: ['左舷前帆繚繩', 'Port Jib Sheet'],
+    jibSheetStbd: ['右舷前帆繚繩', 'Starboard Jib Sheet'],
+    outhaul: ['帆底拉索', 'Outhaul'], cunningham: ['前緣下拉索', 'Cunningham'],
+    traveler: ['主帆滑軌', 'Traveler'], reefClew1: ['第一段縮帆後角索', 'Reef 1 Clew Line'],
+    reefClew2: ['第二段縮帆後角索', 'Reef 2 Clew Line'],
   };
+  let vesselLang = 'zh';
   const rigHiGroup = new THREE.Group();
   rigHiGroup.visible = false;
   root.add(rigHiGroup);
@@ -969,7 +1102,7 @@ export function createVessel(heelGroup) {
         entry.mat.opacity = entry.baseOpacity;
       }
     }
-    if (key && RIG_LABELS[key]) drawRigHiLabel(RIG_LABELS[key]);
+    if (key && RIG_LABELS[key]) drawRigHiLabel(RIG_LABELS[key][vesselLang === 'en' ? 1 : 0]);
     updateRigHighlight();
   }
 
@@ -1027,6 +1160,46 @@ export function createVessel(heelGroup) {
     }
     pos.needsUpdate = true;
     mainGrid.geo.computeVertexNormals();
+
+    // Reef bundle grows with lowered cloth (halyard below full hoist).
+    const lowered = clamp(1 - halyardF, 0, 0.5);
+    const bundleR = lowered < 0.03 ? 0 : 0.13 + lowered * 0.55;
+    reefBundle.visible = bundleR > 0;
+    if (reefBundle.visible) {
+      bundleMesh.scale.set(bundleR, 1, bundleR);
+      bundleMesh.position.y = 0.1 + bundleR;
+      bundleStraps.forEach((strap) => {
+        strap.scale.set(bundleR + 0.02, bundleR + 0.02, 1);
+        strap.position.y = 0.1 + bundleR;
+      });
+      reefBundle.rotation.x = -Math.atan2(boomLift, 5.75);
+    }
+
+    // Main leech telltales streaming aft from the sail surface.
+    mainTelltales.forEach((pair, k) => {
+      const v = [0.3, 0.55, 0.8][k];
+      const chord = footLen * (1 - 0.86 * Math.pow(v, 1.15));
+      const y = 0.08 + v * height;
+      const localTwist = -tackSide * twistRad * Math.pow(v, 1.35);
+      const u = 0.82;
+      const draftProfile = Math.sin(Math.PI * Math.pow(u, draftExp));
+      const xBelly = -tackSide * camberRatio * chord * draftProfile * (0.4 + 0.6 * Math.sin(Math.PI * (0.15 + 0.7 * v)));
+      const zBase = u * chord;
+      const bx = xBelly * Math.cos(localTwist) + zBase * Math.sin(localTwist);
+      const bz = -xBelly * Math.sin(localTwist) + zBase * Math.cos(localTwist);
+      const droop = quality < 0.55 ? -0.22 : 0.02;
+      const osc = Math.sin(time * 11 + k * 2.4) * (0.03 + flutter * 0.16);
+      const setMainTail = (line, sideX) => {
+        const arr = line.geometry.attributes.position.array;
+        arr[0] = bx + sideX * 0.05; arr[1] = y; arr[2] = bz;
+        arr[3] = bx + sideX * 0.1; arr[4] = y + droop * 0.5 + osc * 0.4; arr[5] = bz + 0.34;
+        arr[6] = bx + sideX * 0.13; arr[7] = y + droop + osc; arr[8] = bz + 0.68;
+        line.geometry.attributes.position.needsUpdate = true;
+        syncTelltaleRibbons(line);
+      };
+      setMainTail(pair.windward, tackSide);
+      setMainTail(pair.leeward, -tackSide);
+    });
   }
 
   function updateJib({ tackSide, camber, twist, jibStatus, windSpeed, time, furl = 100 }) {
@@ -1099,6 +1272,8 @@ export function createVessel(heelGroup) {
         setTail(pair.windward, sideSign, 0.03, 0.02);
         setTail(pair.leeward, -sideSign, 0.03, 0.02);
       }
+      syncTelltaleRibbons(pair.windward);
+      syncTelltaleRibbons(pair.leeward);
     });
   }
 
@@ -1288,14 +1463,14 @@ export function createVessel(heelGroup) {
   }
 
   const labelAnchors = [
-    ['主帆 · Mainsail', new THREE.Vector3(0, 8.8, 1.5)],
-    ['前帆 · Jib', new THREE.Vector3(0, 5.8, -3.5)],
-    ['帆桁 · Boom', new THREE.Vector3(0, 2.55, 2.2)],
-    ['桅桿 · Mast', new THREE.Vector3(0, 12.2, -1.25)],
-    ['長龍骨 · Keel', new THREE.Vector3(0, -1.75, 0.7)],
-    ['方向舵 · Rudder', new THREE.Vector3(0, -1.1, 5.45)],
-    ['絞盤 · Winch', new THREE.Vector3(-1.55, 2.0, 3.3)],
-    ['舵輪 · Helm', new THREE.Vector3(0, 2.4, 4.35)],
+    ['主帆', 'Mainsail', new THREE.Vector3(0, 8.8, 1.5)],
+    ['前帆', 'Jib', new THREE.Vector3(0, 5.8, -3.5)],
+    ['帆桁', 'Boom', new THREE.Vector3(0, 2.55, 2.2)],
+    ['桅桿', 'Mast', new THREE.Vector3(0, 12.2, -1.25)],
+    ['長龍骨', 'Keel', new THREE.Vector3(0, -1.75, 0.7)],
+    ['方向舵', 'Rudder', new THREE.Vector3(0, -1.1, 5.45)],
+    ['絞盤', 'Winch', new THREE.Vector3(-1.55, 2.0, 3.3)],
+    ['舵輪', 'Helm', new THREE.Vector3(0, 2.4, 4.35)],
   ];
 
   return {
@@ -1316,6 +1491,11 @@ export function createVessel(heelGroup) {
     updateRopes,
     updateRiggingRopes,
     setRigHighlight,
+    setLanguage: (lang) => {
+      vesselLang = lang === 'en' ? 'en' : 'zh';
+      nameplates.userData.setLanguage?.(vesselLang);
+      if (rigHighlightKey) setRigHighlight(rigHighlightKey);
+    },
     getRigHighlight: () => rigHighlightKey,
     labelAnchors,
   };

@@ -17,18 +17,18 @@ export const jibAngleFromSheet = (pull) => clamp(80 - (clamp(pull, 0, 100) / 100
 export const jibSheetFromAngle = (deg) => clamp(((80 - deg) / 75) * 100, 0, 100);
 
 export const RIG_LINES = {
-  mainHalyard: { en: 'Main Halyard', zh: '主帆升帆索', pull: 'Pull · 升', ease: 'Ease · 降', note: 'Sail height 主帆高度' },
-  mainsheet: { en: 'Mainsheet', zh: '主帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Boom angle 帆桁角' },
-  vang: { en: 'Boom Vang', zh: '斜拉器', pull: 'Pull · 拉', ease: 'Ease · 放', note: 'Leech / twist 後緣・扭轉' },
-  toppingLift: { en: 'Topping Lift', zh: '帆桁吊索', pull: 'Pull · 吊', ease: 'Ease · 放', note: 'Boom support 支撐橫桿' },
-  jibFurl: { en: 'Jib Halyard / Furler', zh: '前帆升帆索／捲帆', pull: 'Furl · 捲收', ease: 'Unfurl · 展開', note: 'Pull down to furl 往下捲收 · Jib area 前帆面積' },
-  jibSheetPort: { en: 'Port Jib Sheet', zh: '左舷前帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Port sheet 左舷繚繩' },
-  jibSheetStbd: { en: 'Starboard Jib Sheet', zh: '右舷前帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Starboard sheet 右舷繚繩' },
-  outhaul: { en: 'Outhaul', zh: '帆底拉索', pull: 'Pull · 拉平', ease: 'Ease · 放深', note: 'Lower draft 下部帆腹' },
-  cunningham: { en: 'Cunningham', zh: '前緣下拉索', pull: 'Pull · 拉', ease: 'Ease · 放', note: 'Draft forward 帆腹前移' },
-  traveler: { en: 'Traveler', zh: '主帆滑軌', pull: 'Windward · 迎風', ease: 'Leeward · 背風', note: 'Boom position 橫桿位置' },
-  reefClew1: { en: 'Reef 1 Clew Line', zh: '第一段縮帆後角索', pull: 'Pull · 拉緊', ease: 'Ease · 放鬆', note: 'Reef 1 clew 一段後角' },
-  reefClew2: { en: 'Reef 2 Clew Line', zh: '第二段縮帆後角索', pull: 'Pull · 拉緊', ease: 'Ease · 放鬆', note: 'Reef 2 clew 二段後角' },
+  mainHalyard: { en: 'Main Halyard', zh: '主帆升帆索', pullEn: 'Pull · Hoist', easeEn: 'Ease · Lower', pullZh: '拉緊 · 升帆', easeZh: '放鬆 · 降帆', noteEn: 'Sail height', noteZh: '主帆高度' },
+  mainsheet: { en: 'Mainsheet', zh: '主帆繚繩', pullEn: 'Pull · Sheet in', easeEn: 'Ease · Let out', pullZh: '拉緊 · 收帆', easeZh: '放鬆 · 放帆', noteEn: 'Boom angle', noteZh: '帆桁角度' },
+  vang: { en: 'Boom Vang', zh: '斜拉器', pullEn: 'Pull · Tension', easeEn: 'Ease · Release', pullZh: '拉緊 · 下壓帆桁', easeZh: '放鬆 · 釋放', noteEn: 'Leech tension and twist', noteZh: '後緣張力與扭轉' },
+  toppingLift: { en: 'Topping Lift', zh: '帆桁吊索', pullEn: 'Pull · Lift boom', easeEn: 'Ease · Lower boom', pullZh: '拉緊 · 吊起帆桁', easeZh: '放鬆 · 放下帆桁', noteEn: 'Boom support', noteZh: '支撐帆桁' },
+  jibFurl: { en: 'Jib Furler', zh: '前帆捲帆索', pullEn: 'Pull · Furl', easeEn: 'Ease · Unfurl', pullZh: '拉緊 · 捲收前帆', easeZh: '放鬆 · 展開前帆', noteEn: 'Jib area', noteZh: '前帆面積' },
+  jibSheetPort: { en: 'Port Jib Sheet', zh: '左舷前帆繚繩', pullEn: 'Pull · Sheet in', easeEn: 'Ease · Let out', pullZh: '拉緊 · 收帆', easeZh: '放鬆 · 放帆', noteEn: 'Port sheet', noteZh: '左舷繚繩' },
+  jibSheetStbd: { en: 'Starboard Jib Sheet', zh: '右舷前帆繚繩', pullEn: 'Pull · Sheet in', easeEn: 'Ease · Let out', pullZh: '拉緊 · 收帆', easeZh: '放鬆 · 放帆', noteEn: 'Starboard sheet', noteZh: '右舷繚繩' },
+  outhaul: { en: 'Outhaul', zh: '帆底拉索', pullEn: 'Pull · Flatten', easeEn: 'Ease · Deepen', pullZh: '拉緊 · 拉平帆底', easeZh: '放鬆 · 加深帆腹', noteEn: 'Lower draft', noteZh: '下部帆腹' },
+  cunningham: { en: 'Cunningham', zh: '前緣下拉索', pullEn: 'Pull · Tension luff', easeEn: 'Ease · Release luff', pullZh: '拉緊 · 拉緊前緣', easeZh: '放鬆 · 釋放前緣', noteEn: 'Draft position', noteZh: '帆腹位置' },
+  traveler: { en: 'Traveler', zh: '主帆滑軌', pullEn: 'Pull · To windward', easeEn: 'Ease · To leeward', pullZh: '拉緊 · 移向迎風側', easeZh: '放鬆 · 移向背風側', noteEn: 'Boom position', noteZh: '帆桁位置' },
+  reefClew1: { en: 'Reef 1 Clew Line', zh: '第一段縮帆後角索', pullEn: 'Pull · Tension', easeEn: 'Ease · Release', pullZh: '拉緊 · 固定後角', easeZh: '放鬆 · 釋放後角', noteEn: 'First reef clew', noteZh: '第一段縮帆後角' },
+  reefClew2: { en: 'Reef 2 Clew Line', zh: '第二段縮帆後角索', pullEn: 'Pull · Tension', easeEn: 'Ease · Release', pullZh: '拉緊 · 固定後角', easeZh: '放鬆 · 釋放後角', noteEn: 'Second reef clew', noteZh: '第二段縮帆後角' },
 };
 
 export function getLineValue(s, key) {

@@ -13,11 +13,11 @@ import {
   computeHoistPose,
   computeDousePose,
   SPIN_HATCH,
-} from './sailing-physics.js';
-import { evaluateLessonGoal } from './sailing-notes.js';
-import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js';
-import { createVessel } from './vessel-builder.js';
-import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js';
+} from './sailing-physics.js?v=3.1.0';
+import { evaluateLessonGoal } from './sailing-notes.js?v=3.1.0';
+import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js?v=3.1.0';
+import { createVessel } from './vessel-builder.js?v=3.1.0';
+import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.1.0';
 import {
   UNITS_PER_NM,
   VOYAGE_ROUTES,
@@ -32,7 +32,7 @@ import {
   PRACTICE_MARK_SPAN,
   buildPracticeSeaMarks,
   wrapRelativeOffset,
-} from './voyage-challenge.js';
+} from './voyage-challenge.js?v=3.1.0';
 
 const $ = (id) => document.getElementById(id);
 
@@ -81,7 +81,6 @@ let showApparent = false;
 let showForces = false;
 let showLabels = false;
 let showAirflow = false;
-let beginnerMode = false;
 let noGoDuration = 0;
 let dualStickOpen = false;
 let activeLab = null;
@@ -109,7 +108,7 @@ let time = 0;
 let cameraTween = null;
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const inputNames = ['windFrom', 'heading', 'windSpeed', 'main', 'jib', 'twist', 'camber', 'traveller', 'spinSheet'];
+const inputNames = ['windFrom', 'heading', 'windSpeed', 'main', 'jib', 'spinSheet'];
 const cardinalDirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 // ============================================================================
@@ -385,7 +384,29 @@ if ($('toggleAmbient')) {
 // Tabbed Console, Collapse & Slide-Over Lessons Drawer
 // ============================================================================
 
+// Frame the whole mainsail (head to boom) while reefing so the height and
+// area change is unmistakable, even with the mobile sheet open.
+function frameMainsailForReef() {
+  if (!window.__sailingAppReady || activeViewMode === 'cockpit') return;
+  const side = tackSide >= 0 ? 1 : -1;
+  const endPos = new THREE.Vector3();
+  const endTarget = new THREE.Vector3();
+  boatLocalToWorld(side * 54, 11.5, 7, state.heading, endPos);
+  boatLocalToWorld(0, 5.4, 0.4, state.heading, endTarget);
+  camera.fov = 46;
+  camera.updateProjectionMatrix();
+  followStern = false;
+  cameraTween = {
+    startPos: camera.position.clone(),
+    startTarget: controls.target.clone(),
+    endPos, endTarget, t: 0, duration: 0.65,
+  };
+}
+
 function setActiveTab(tab) {
+  // Legacy deep links: the old advanced tab now lives in the rigging console.
+  if (tab === 'adv') tab = 'rigging';
+  if (!['wind', 'trim', 'rigging', 'spin'].includes(tab)) tab = 'wind';
   activeTab = tab;
   document.querySelectorAll('.console-tabs .tab-btn').forEach((btn) => {
     const match = btn.dataset.tab === tab;
@@ -599,6 +620,13 @@ document.querySelectorAll('#mobileSheet [data-preset]').forEach((btn) => {
       ?.click();
   });
 });
+document.querySelectorAll('#mobileSheet [data-sheet-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setMobileSheet(false);
+    if (btn.dataset.sheetTab === 'rigging') openRigging(riggingTab);
+    else { setConsoleCollapsed(false); setActiveTab(btn.dataset.sheetTab); }
+  });
+});
 document.querySelectorAll('#mobileSheet [data-warp-sheet]').forEach((btn) => {
   btn.addEventListener('click', () => {
     setMobileSheet(false);
@@ -622,11 +650,13 @@ let rigGuideSignature = '';
 let rigStepLatch = { key: '', done: new Set() };
 
 const RIG_TABS = [
-  ['main', 'Main 主帆'],
-  ['jib', 'Jib 前帆'],
-  ['shape', 'Shape 帆形'],
-  ['reef', 'Reef 縮帆'],
+  ['main', '主帆', 'Main'],
+  ['jib', '前帆', 'Jib'],
+  ['shape', '帆形', 'Shape'],
+  ['reef', '縮帆', 'Reef'],
 ];
+const simLang = () => (window.__simLang === 'en' ? 'en' : 'zh');
+const L = (zh, en) => (simLang() === 'en' ? en : zh);
 const RIG_TAB_LINES = {
   main: ['mainHalyard', 'mainsheet', 'vang', 'toppingLift'],
   jib: ['jibFurl', 'jibSheetPort', 'jibSheetStbd'],
@@ -647,11 +677,11 @@ function rigValueLabel(key) {
   if (key === 'mainsheet') return `${v}% · ${Math.round(state.main)}°`;
   if (key === 'jibSheetPort' || key === 'jibSheetStbd') {
     const working = key === jibWorkingKey(state, derived);
-    return `${v}% · ${working ? `${Math.round(state.jib)}° WORKING` : 'LAZY'}`;
+    return `${v}% · ${working ? `${Math.round(state.jib)}° ${L('受力側', 'Working')}` : L('閒置側', 'Lazy')}`;
   }
   if (key === 'traveler') return `${v}% · ${state.traveller > 0 ? '+' : ''}${Math.round(state.traveller)}°`;
-  if (key === 'mainHalyard') return `${v}% 高`;
-  if (key === 'jibFurl') return `${v}% 展開`;
+  if (key === 'mainHalyard') return `${v}% ${L('高度', 'height')}`;
+  if (key === 'jibFurl') return `${v}% ${L('展開', 'unfurled')}`;
   return `${v}%`;
 }
 
@@ -684,51 +714,70 @@ function checkJibSheetSwap() {
 
 function buildRiggingPanel(container, variant) {
   if (!container) return;
-  const tabs = RIG_TABS.map(([id, label]) =>
-    `<button type="button" class="rig-tab" data-rig-tab="${id}" aria-selected="${id === riggingTab}">${label}</button>`).join('');
+  const en = simLang() === 'en';
+  const tabs = RIG_TABS.map(([id, zh, enLabel]) =>
+    `<button type="button" class="rig-tab" data-rig-tab="${id}" aria-selected="${id === riggingTab}">${en ? enLabel : zh}</button>`).join('');
   const panes = RIG_TABS.map(([id]) => {
     const rows = RIG_TAB_LINES[id].map((key) => {
       const line = RIG_LINES[key];
+      const name = en ? line.en : line.zh;
+      const pull = en ? line.pullEn : line.pullZh;
+      const ease = en ? line.easeEn : line.easeZh;
+      const note = en ? line.noteEn : line.noteZh;
       return `<div class="rig-row" data-rig-row="${key}">
         <div class="rig-info">
-          <div class="rig-name"><strong>${line.en}</strong><span>${line.zh}</span><b data-rig-val="${key}"></b></div>
+          <div class="rig-name"><strong>${name}</strong><b data-rig-val="${key}"></b></div>
           <div class="rig-load" aria-hidden="true"><i data-rig-load="${key}"></i></div>
-          <div class="rig-note" data-rig-note="${key}">${line.note}</div>
+          <div class="rig-note" data-rig-note="${key}">${note}</div>
           <div class="rig-fine">
-            <button type="button" data-rig-fine="${key}" data-rig-dir="-1" aria-label="${line.en} ${line.ease}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.8 6.2 6 9.4l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" transform="rotate(180 6 6)"/></svg>${line.ease}</button>
-            <button type="button" data-rig-fine="${key}" data-rig-dir="1" aria-label="${line.en} ${line.pull}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.8 6.2 6 9.4l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${line.pull}</button>
+            <button type="button" data-rig-fine="${key}" data-rig-dir="-1" aria-label="${ease} ${name}">↑ ${ease}</button>
+            <button type="button" data-rig-fine="${key}" data-rig-dir="1" aria-label="${pull} ${name}">↓ ${pull}</button>
           </div>
         </div>
         <div class="rig-rope" data-rig-rope="${key}" tabindex="0" role="slider"
-          aria-label="${line.en} ${line.zh}：往下拉緊 Pull down，往上放鬆 Ease up"
+          aria-label="${name}：${en ? 'drag down to pull, drag up to ease' : '往下拖拉緊，往上拖放鬆'}"
           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span class="rig-rope-end rig-rope-ease"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5v-8M2.8 5.8 6 2.6l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Ease</span>
-          <span class="rig-track"><i class="rig-track-fill" data-rig-fill="${key}"></i><b class="rig-grip"></b></span>
-          <span class="rig-rope-end rig-rope-pull"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.8 6.2 6 9.4l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Pull</span>
+          <span class="rig-rope-end rig-rope-ease">${en ? 'Ease ↑' : '放鬆 ↑'}</span>
+          <span class="rig-track">
+            <i class="rig-track-fill" data-rig-fill="${key}"></i>
+            <em class="rig-tick rig-tick-0">0</em><em class="rig-tick rig-tick-50">50</em><em class="rig-tick rig-tick-100">100</em>
+            <b class="rig-grip" data-rig-grip="${key}"><i></i><i></i><i></i></b>
+          </span>
+          <span class="rig-rope-end rig-rope-pull">${en ? 'Pull ↓' : '拉緊 ↓'}</span>
         </div>
       </div>`;
     }).join('');
-    const extra = id === 'jib'
+    const extra = id === 'shape'
+      ? `<div class="rig-shape-sliders">
+          ${[['twist', en ? 'Twist' : '帆頂扭轉', 2, 25], ['camber', en ? 'Camber' : '帆腹深度', 6, 18], ['traveller', en ? 'Traveler offset' : '主帆滑軌偏移', -10, 10]].map(([key, label, min, max]) =>
+            `<label class="rig-shape-slider"><span>${label} <output></output></span><input type="range" data-shape-slider="${key}" min="${min}" max="${max}" step="1" aria-label="${label}"></label>`).join('')}
+        </div>`
+      : id === 'jib'
       ? `<div class="rig-extra" data-rig-balance></div>`
       : id === 'reef'
         ? `<div class="rig-reef-tools">
-            <div class="rig-reef-target" role="group" aria-label="縮帆目標">
-              <button type="button" data-reef-target="0">Full 全帆</button>
-              <button type="button" data-reef-target="1">Reef 1</button>
-              <button type="button" data-reef-target="2">Reef 2</button>
+            <div class="rig-impact" aria-live="polite">
+              <span><small>${en ? 'Main area' : '主帆面積'}</small><strong data-reef-area>100%</strong></span>
+              <span><small>${en ? 'Heel' : '側傾'}</small><strong data-reef-heel>0°</strong></span>
+              <span><small>${en ? 'Boat speed' : '船速'}</small><strong data-reef-speed>0.0</strong></span>
             </div>
-            <button type="button" class="rig-tack-btn" data-rig-tack>Secure Reef Tack 固定前角</button>
+            <div class="rig-reef-target" role="group" aria-label="${en ? 'Reef target' : '縮帆目標'}">
+              <button type="button" data-reef-target="0">${en ? 'Full sail' : '全帆'}</button>
+              <button type="button" data-reef-target="1">${en ? 'Reef 1' : '第一段'}</button>
+              <button type="button" data-reef-target="2">${en ? 'Reef 2' : '第二段'}</button>
+            </div>
+            <button type="button" class="rig-tack-btn" data-rig-tack>${en ? 'Secure reef tack' : '固定縮帆前角'}</button>
             <ol class="rig-steps" data-rig-steps></ol>
           </div>`
         : '';
-    return `<section class="rig-pane" data-rig-pane="${id}" ${id === riggingTab ? '' : 'hidden'}>${extra}${rows}</section>`;
+    return `<section class="rig-pane rig-pane-${id}" data-rig-pane="${id}" ${id === riggingTab ? '' : 'hidden'}>${extra}<div class="rig-levers">${rows}</div></section>`;
   }).join('');
   container.innerHTML = `
     <div class="rig-warning" data-rig-warning role="status" aria-live="polite"></div>
-    <div class="rig-tabs" role="tablist" aria-label="索具分組">${tabs}</div>
-    <p class="rig-hint">Pull down ↓ 拉緊 · Ease up ↑ 放鬆 — 按住繩索往下拉，一手一手累積；放開即固定（cleat）。</p>
+    <div class="rig-tabs" role="tablist" aria-label="${en ? 'Rigging groups' : '索具分組'}">${tabs}</div>
+    <p class="rig-hint">${en ? 'Drag a handle down to pull and up to ease. The handle stays at the current tension.' : '按住握把往下拉緊、往上放鬆；握把停在目前張力位置。'}</p>
     ${panes}
-    <p class="rig-foot">Load = relative teaching index 負荷為教學相對值 · 位置：桅桿/橫桿/駕駛艙 · 垂直拉索 vertical-pull v2</p>`;
+    <p class="rig-foot">${en ? 'Load is a relative teaching index. Lines are shown at their real positions on the boat.' : '負荷為教學相對值；索具位置依實船配置。'}</p>`;
 
   container.querySelectorAll('[data-rig-tab]').forEach((btn) => {
     btn.addEventListener('click', () => { soundFX.click(); setRiggingTab(btn.dataset.rigTab); });
@@ -745,10 +794,14 @@ function buildRiggingPanel(container, variant) {
       const nextTarget = Number(btn.dataset.reefTarget);
       if (nextTarget !== state.reefTarget && nextTarget > state.reef) state.reefTack = false;
       state.reefTarget = nextTarget;
+      frameMainsailForReef();
       updateReadouts();
     });
   });
   container.querySelector('[data-rig-tack]')?.addEventListener('click', toggleReefTack);
+  container.querySelectorAll('[data-shape-slider]').forEach((el) => {
+    el.addEventListener('input', () => { setParameter(el.dataset.shapeSlider, Number(el.value)); syncInputs(); });
+  });
 }
 
 function bindRigHold(el, key, dir) {
@@ -774,45 +827,40 @@ function bindRigHold(el, key, dir) {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, stop));
 }
 
-// Vertical hand-over-hand rope drag. Drag DOWN to pull/tension, push UP to
-// ease. One full downward stroke gains roughly +25-35%; release and pull
-// again to accumulate. Tension stays where released (cleated), the grip
-// springs back to centre ready for the next pull. Easing runs a little
-// faster, like slipping a line off a cleat.
+// Absolute vertical lever: grip at top = eased (0), grip at bottom = fully
+// pulled (100). The grip stays at the current tension after release, so the
+// state is readable at a glance. Drag down to pull, up to ease.
+function rigLeverPct(key) {
+  const v = getLineValue(state, key);
+  return rigDragSign(key) > 0 ? v : 100 - v;
+}
 function bindRigRope(el, key) {
-  const grip = el.querySelector('.rig-grip');
   let dragging = false;
-  let startY = 0;
-  let lastY = 0;
+  const applyFromPointer = (clientY) => {
+    const track = el.querySelector('.rig-track');
+    const rect = track.getBoundingClientRect();
+    const pct = clamp(((clientY - rect.top) / Math.max(rect.height, 1)) * 100, 0, 100);
+    const target = rigDragSign(key) > 0 ? pct : 100 - pct;
+    const result = applyRigLine(key, target);
+    if (result?.blocked) shakeRigRow(key);
+  };
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     dragging = true;
-    startY = lastY = e.clientY;
     try { el.setPointerCapture?.(e.pointerId); } catch { /* synthetic events */ }
     el.classList.add('dragging');
     highlightRigLine(key);
+    applyFromPointer(e.clientY);
   });
   el.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     e.preventDefault();
-    const dy = e.clientY - lastY;
-    lastY = e.clientY;
-    if (dy !== 0) {
-      const rate = dy > 0 ? 0.5 : 0.8; // % per px: pull stroke vs ease slip
-      const result = applyRigLine(key, getLineValue(state, key) + rigDragSign(key) * dy * rate);
-      if (result?.blocked && dy > 0) shakeRigRow(key);
-    }
-    if (grip) {
-      const travel = Math.max(14, el.clientHeight / 2 - 16);
-      grip.style.transform = `translate(-50%, calc(-50% + ${clamp(e.clientY - startY, -travel, travel)}px))`;
-    }
+    applyFromPointer(e.clientY);
   });
   const end = () => {
-    if (!dragging) return;
     dragging = false;
     el.classList.remove('dragging');
-    if (grip) grip.style.transform = '';
   };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, end));
   el.addEventListener('keydown', (e) => {
@@ -888,6 +936,7 @@ function toggleReefTack() {
 
 function setRiggingTab(tab) {
   riggingTab = tab;
+  document.body.dataset.rigTab = tab;
   document.querySelectorAll('[data-rig-tab]').forEach((btn) => {
     const match = btn.dataset.rigTab === tab;
     btn.classList.toggle('active', match);
@@ -896,6 +945,7 @@ function setRiggingTab(tab) {
   document.querySelectorAll('[data-rig-pane]').forEach((pane) => {
     pane.hidden = pane.dataset.rigPane !== tab;
   });
+  if (tab === 'reef') frameMainsailForReef();
 }
 
 function openRigging(tab = 'main') {
@@ -926,6 +976,17 @@ $('riggingClose')?.addEventListener('click', closeRigging);
 buildRiggingPanel($('riggingDesktop'), 'desktop');
 buildRiggingPanel($('riggingMobile'), 'mobile');
 setRiggingTab('main');
+window.addEventListener('sim-lang', () => {
+  rigGuideSignature = '';
+  buildRiggingPanel($('riggingDesktop'), 'desktop');
+  buildRiggingPanel($('riggingMobile'), 'mobile');
+  setRiggingTab(riggingTab);
+  if (window.__sailingAppReady) {
+    vessel.setLanguage?.(simLang());
+    refreshLabelTexts();
+    updateReadouts();
+  }
+});
 
 function updateRiggingUI() {
   const rig = evaluateRigging(state, derived);
@@ -960,10 +1021,10 @@ function updateRiggingUI() {
   document.querySelectorAll('[data-rig-warning]').forEach((box) => {
     if (warning) {
       box.className = `rig-warning ${warning.level}`;
-      box.innerHTML = `<strong>${warning.en}</strong><span>${warning.zh}</span>`;
+      box.innerHTML = `<strong>${simLang() === 'en' ? warning.en : warning.zh}</strong>`;
     } else {
       box.className = 'rig-warning advice';
-      box.innerHTML = `<strong>${rig.advice.en}</strong><span>${rig.advice.zh}</span>`;
+      box.innerHTML = `<strong>${simLang() === 'en' ? rig.advice.en : rig.advice.zh}</strong>`;
     }
   });
 
@@ -976,7 +1037,19 @@ function updateRiggingUI() {
     el.style.background = load >= 85 ? '#ff5e6c' : load >= 65 ? '#ffb443' : '#2ee6a6';
   });
   document.querySelectorAll('[data-rig-fill]').forEach((fill) => {
-    fill.style.height = `${clamp(getLineValue(state, fill.dataset.rigFill), 0, 100)}%`;
+    fill.style.height = `${clamp(rigLeverPct(fill.dataset.rigFill), 0, 100)}%`;
+  });
+  document.querySelectorAll('[data-rig-grip]').forEach((grip) => {
+    grip.style.top = `${clamp(rigLeverPct(grip.dataset.rigGrip), 0, 100)}%`;
+  });
+  document.querySelectorAll('[data-reef-area]').forEach((el) => {
+    el.textContent = `${Math.round((derived.mainArea ?? 1) * 100)}%`;
+  });
+  document.querySelectorAll('[data-reef-heel]').forEach((el) => {
+    el.textContent = `${Math.abs(heel).toFixed(0)}°`;
+  });
+  document.querySelectorAll('[data-reef-speed]').forEach((el) => {
+    el.textContent = `${state.speed.toFixed(1)} kn`;
   });
   document.querySelectorAll('[data-rig-rope]').forEach((rope) => {
     rope.setAttribute('aria-valuenow', String(Math.round(getLineValue(state, rope.dataset.rigRope))));
@@ -984,7 +1057,7 @@ function updateRiggingUI() {
   for (const key of ['jibSheetPort', 'jibSheetStbd']) {
     const working = key === jibWorkingKey(state, derived);
     document.querySelectorAll(`[data-rig-note="${key}"]`).forEach((el) => {
-      el.textContent = working ? 'WORKING sheet 受力側 · 控制前帆角' : 'LAZY sheet 閒置側 · 應放鬆';
+      el.textContent = working ? L('受力側，控制前帆角度', 'Working sheet: controls the jib angle') : L('閒置側，應保持放鬆', 'Lazy sheet: keep it eased');
     });
     document.querySelectorAll(`[data-rig-row="${key}"]`).forEach((row) => {
       row.classList.toggle('rig-working', working);
@@ -992,25 +1065,29 @@ function updateRiggingUI() {
     });
   }
   document.querySelectorAll('[data-rig-balance]').forEach((el) => {
-    el.innerHTML = `<strong>Jib ${Math.round(state.jibFurl)}% unfurled</strong><span>前帆面積 ${Math.round((derived.jibArea ?? 1) * 100)}% · 主帆面積 ${Math.round((derived.mainArea ?? 1) * 100)}% · 捲收前帆使帆力中心後移</span>`;
+    el.innerHTML = simLang() === 'en'
+      ? `<strong>Jib ${Math.round(state.jibFurl)}% unfurled</strong><span>Jib area ${Math.round((derived.jibArea ?? 1) * 100)}% · Main area ${Math.round((derived.mainArea ?? 1) * 100)}% · Furling moves the centre of effort aft</span>`
+      : `<strong>前帆展開 ${Math.round(state.jibFurl)}%</strong><span>前帆面積 ${Math.round((derived.jibArea ?? 1) * 100)}% · 主帆面積 ${Math.round((derived.mainArea ?? 1) * 100)}% · 捲收前帆使帆力中心後移</span>`;
   });
   document.querySelectorAll('[data-reef-target]').forEach((btn) => {
     btn.classList.toggle('active', Number(btn.dataset.reefTarget) === state.reefTarget);
   });
   document.querySelectorAll('[data-rig-tack]').forEach((btn) => {
-    btn.textContent = state.reefTack ? 'Release Reef Tack 解開前角' : 'Secure Reef Tack 固定前角';
+    btn.textContent = state.reefTack ? L('解開縮帆前角', 'Release reef tack') : L('固定縮帆前角', 'Secure reef tack');
     btn.classList.toggle('active', state.reefTack);
   });
 
-  const signature = `${guide.mode}|${guide.target}|${guide.steps.map((s) => (s.done ? 1 : 0)).join('')}|${state.reef}`;
+  const signature = `${simLang()}|${guide.mode}|${guide.target}|${guide.steps.map((s) => (s.done ? 1 : 0)).join('')}|${state.reef}`;
   if (signature !== rigGuideSignature) {
     rigGuideSignature = signature;
     document.querySelectorAll('[data-rig-steps]').forEach((list) => {
       if (guide.mode === 'none') {
-        list.innerHTML = `<li class="done">Reef ${state.reef} set · 目前第${state.reef}段。選 Reef ${state.reef < 2 ? state.reef + 1 : 1} 繼續縮帆，或 Full 解開。</li>`;
+        list.innerHTML = simLang() === 'en'
+          ? `<li class="done">${state.reef === 0 ? 'Full sail is set.' : `Reef ${state.reef} is set.`} Choose the next reef or return to full sail.</li>`
+          : `<li class="done">${state.reef === 0 ? '目前為全帆。' : `目前為第${state.reef}段縮帆。`}可繼續縮帆，或解開恢復全帆。</li>`;
       } else {
         list.innerHTML = guide.steps.map((step, i) =>
-          `<li class="${step.done ? 'done' : i === guide.current ? 'current' : ''}">${i + 1}. ${step.en}<small>${step.zh}</small></li>`
+          `<li class="${step.done ? 'done' : i === guide.current ? 'current' : ''}">${i + 1}. ${simLang() === 'en' ? step.en : step.zh}</li>`
         ).join('');
       }
     });
@@ -1143,12 +1220,12 @@ function syncInputs() {
   $('windSpeedOut').textContent = `${Math.round(state.windSpeed)} kn`;
   $('mainOut').textContent = `${Math.round(state.main)}°`;
   $('jibOut').textContent = `${Math.round(state.jib)}°`;
-  $('twistOut').textContent = `${state.twist}°`;
-  $('camberOut').textContent = `${state.camber}%`;
-  $('travellerOut').textContent = `${state.traveller > 0 ? '+' : ''}${state.traveller}°`;
   $('spinSheetOut').textContent = `${state.spinSheet}%`;
-  document.querySelectorAll('#reefButtons button').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.reef) === state.reef);
+  document.querySelectorAll('[data-shape-slider]').forEach((el) => {
+    const key = el.dataset.shapeSlider;
+    el.value = state[key];
+    const out = el.closest('.rig-shape-slider')?.querySelector('output');
+    if (out) out.textContent = key === 'camber' ? `${state.camber}%` : `${key === 'traveller' && state.traveller > 0 ? '+' : ''}${state[key]}°`;
   });
 }
 
@@ -1158,9 +1235,6 @@ function syncInputs() {
   ['windSpeed', Number],
   ['main', Number],
   ['jib', Number],
-  ['twist', Number],
-  ['camber', Number],
-  ['traveller', Number],
   ['spinSheet', Number],
 ].forEach(([id, cast]) => {
   $(id).addEventListener('input', (e) => {
@@ -1218,16 +1292,6 @@ $('alignTrim').onclick = () => {
   syncInputs();
   updateReadouts();
 };
-
-document.querySelectorAll('#reefButtons button').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    state.reefTarget = Number(btn.dataset.reef);
-    setActiveTab('rigging');
-    setRiggingTab('reef');
-    syncInputs();
-    updateReadouts();
-  });
-});
 
 $('reset').onclick = () => {
   soundFX.click();
@@ -1656,7 +1720,7 @@ function applyPreset(preset) {
   $('toggleLabels').setAttribute('aria-pressed', String(showLabels));
 
   if (preset.spinnaker) setActiveTab('spin');
-  else if (preset.reef !== undefined || preset.twist || preset.camber) setActiveTab('adv');
+  else if (preset.reef !== undefined || preset.twist || preset.camber) { setActiveTab('rigging'); setRiggingTab(preset.reef !== undefined ? 'reef' : 'shape'); }
   else if (preset.auto === false) setActiveTab('trim');
   else setActiveTab('wind');
 
@@ -1841,7 +1905,7 @@ function mountMiniLab(tool, host) {
           <label class="lab-field">船首乾舷 (ft) <b id="labFreeOut">4 ft</b>
             <input id="labFree" type="range" min="2" max="10" value="4">
           </label>
-          <label class="lab-field">海況倍率 Scope
+          <label class="lab-field">海況倍率
             <select id="labRatio">
               <option value="5">5:1（短暫晝泊）</option>
               <option value="7" selected>7:1（標準過夜）</option>
@@ -1871,13 +1935,13 @@ function mountMiniLab(tool, host) {
           <span>INTERACTIVE LAB</span>
         </div>
         <div class="lab-grid">
-          <label class="lab-field">真航向 True <b id="labTrueOut">090°</b>
+          <label class="lab-field">真航向 <b id="labTrueOut">090°</b>
             <input id="labTrue" type="range" min="0" max="359" value="90">
           </label>
           <label class="lab-field">磁差 Variation <b id="labVarOut">10° W</b>
             <input id="labVar" type="range" min="-20" max="20" value="10">
           </label>
-          <label class="lab-field">自差 Deviation <b id="labDevOut">3° E</b>
+          <label class="lab-field">自差 <b id="labDevOut">3° E</b>
             <input id="labDev" type="range" min="-15" max="15" value="-3">
           </label>
         </div>
@@ -2389,7 +2453,7 @@ function renderQuizLobby() {
   $('quizContainer').innerHTML = `
     <div class="quiz-wrap">
       <div class="quiz-lobby-intro">
-        <span class="block-label">CERTIFICATION PRACTICE</span>
+        <span class="block-label">認證練習</span>
         <h3>航海知識模擬測驗（及格標準 80%）</h3>
         <p>每題均附完整中文解析，部分題目可直接切換至 3D 帆船場景對照驗證。選擇測驗卷立即開始：</p>
       </div>
@@ -2541,7 +2605,7 @@ function renderQuizReport() {
   $('quizContainer').innerHTML = `
     <div class="quiz-wrap">
       <div class="quiz-report-head">
-        <span class="block-label">ASSESSMENT RESULT</span>
+        <span class="block-label">評量結果</span>
         <div class="score-badge ${passed ? 'pass' : 'fail'}">${pct}%</div>
         <h3>${passed ? '恭喜通過模擬測驗標準（≥ 80%）！' : '尚未達 80% 標準，建議複習錯題後再戰！'}</h3>
         <p style="margin:4px 0 0;color:var(--muted);font-size:12.5px;">答對 ${correct} / ${total} 題</p>
@@ -2927,21 +2991,29 @@ const totalForceArrow = makeArrow('#ffb443', 3);
 forceGroup.add(thrustArrow, sideArrow, totalForceArrow);
 
 const labelsContainer = $('labels');
-const labelNodes = vessel.labelAnchors.map(([text, pos]) => {
+const labelNodes = vessel.labelAnchors.map(([zh, en, pos]) => {
   const el = document.createElement('span');
   el.className = 'part-label';
-  el.textContent = text;
+  el.textContent = simLang() === 'en' ? en : zh;
   labelsContainer.appendChild(el);
-  return { el, pos };
+  return { el, pos, zh, en };
 });
+function refreshLabelTexts() {
+  labelNodes.forEach((n) => { n.el.textContent = simLang() === 'en' ? n.en : n.zh; });
+  spinHatchLabel.textContent = L('中艙艙口，出帆與收帆', 'Cabin hatch: hoist and douse');
+  const corners = simLang() === 'en'
+    ? ['01 Tack', '02 Head', '03 Clew']
+    : ['01 前下角', '02 帆頭', '03 後下角'];
+  spinCornerNodes.forEach((el, i) => { el.textContent = corners[i]; });
+}
 
 const spinHatchLabel = document.createElement('span');
 spinHatchLabel.className = 'spin-hatch-label';
-spinHatchLabel.textContent = '中艙艙口 · 出帆／收帆';
+spinHatchLabel.textContent = L('中艙艙口，出帆與收帆', 'Cabin hatch: hoist and douse');
 spinHatchLabel.hidden = true;
 wrap.appendChild(spinHatchLabel);
 
-const spinCornerNodes = ['01 Tack · 前下角', '02 Head · 帆頭', '03 Clew · 後下角'].map((txt, idx) => {
+const spinCornerNodes = (simLang() === 'en' ? ['01 Tack', '02 Head', '03 Clew'] : ['01 前下角', '02 帆頭', '03 後下角']).map((txt, idx) => {
   const el = document.createElement('span');
   el.className = `spin-corner-label corner-${idx}`;
   el.textContent = txt;
@@ -3091,16 +3163,16 @@ function updateReadouts() {
   // Tack Badge & Radar SVG
   const tackEl = $('tackLabel');
   if (absTwa < 5) {
-    tackEl.textContent = '正頂風';
+    tackEl.textContent = L('正頂風', 'Head to wind');
     tackEl.className = 'tack-badge neutral';
   } else if (absTwa > 175) {
-    tackEl.textContent = '正順風';
+    tackEl.textContent = L('正順風', 'Dead run');
     tackEl.className = 'tack-badge neutral';
   } else if (twa > 0) {
-    tackEl.textContent = '右舷受風';
+    tackEl.textContent = L('右舷受風', 'Starboard tack');
     tackEl.className = 'tack-badge starboard';
   } else {
-    tackEl.textContent = '左舷受風';
+    tackEl.textContent = L('左舷受風', 'Port tack');
     tackEl.className = 'tack-badge port';
   }
   $('compass').setAttribute('aria-valuenow', String(Math.round(wrap360(twa))));
@@ -3111,13 +3183,13 @@ function updateReadouts() {
   if (compassMode === 'boat') {
     $('dialVessel').setAttribute('transform', '');
     $('dialWind').setAttribute('transform', `rotate(${twa.toFixed(1)} 100 100)`);
-    $('dialNorth').textContent = '船首 0°';
+    $('dialNorth').textContent = L('船首 0°', 'Bow 0°');
     $('dialSouth').textContent = '180°';
   } else {
     $('dialWind').setAttribute('transform', '');
     $('dialVessel').setAttribute('transform', `rotate(${(-twa).toFixed(1)} 100 100)`);
-    $('dialNorth').textContent = '來風 0°';
-    $('dialSouth').textContent = '順風';
+    $('dialNorth').textContent = L('來風 0°', 'Wind 0°');
+    $('dialSouth').textContent = L('順風', 'Downwind');
   }
 
   // Trim Recommendations & Telltale Preview SVG
@@ -3126,20 +3198,20 @@ function updateReadouts() {
   const mainDiff = Math.abs(derived.main - derived.ideal.main);
   const jibDiff = Math.abs(state.jib - derived.ideal.jib);
   if (state.auto) {
-    $('trimAlignment').textContent = '自動對準中';
+    $('trimAlignment').textContent = L('自動對準中', 'Auto trimming');
     $('trimAlignment').style.color = 'var(--stbd)';
   } else if (mainDiff < 5 && jibDiff < 5) {
-    $('trimAlignment').textContent = '已對準建議角';
+    $('trimAlignment').textContent = L('已對準建議角', 'On target');
     $('trimAlignment').style.color = 'var(--stbd)';
   } else {
-    $('trimAlignment').textContent = '可依風向線微調';
+    $('trimAlignment').textContent = L('可依風向線微調', 'Fine-tune by telltales');
     $('trimAlignment').style.color = 'var(--amber)';
   }
 
   const feedback = derived.jibStatus;
   $('trimFeedback').dataset.state = feedback.id;
-  $('flowLabel').textContent = feedback.label;
-  $('flowTip').textContent = feedback.text;
+  $('flowLabel').textContent = simLang() === 'en' ? feedback.labelEn : feedback.label;
+  $('flowTip').textContent = simLang() === 'en' ? feedback.textEn : feedback.text;
 
   // Live Mini Telltale SVG Indicator
   const ww = $('telltaleWindward');
@@ -3160,17 +3232,17 @@ function updateReadouts() {
   const tr = spinnakerTrim(state.spinSheet);
   const on = state.spinnaker;
   $('toggleSpinnaker').setAttribute('aria-pressed', String(on));
-  $('toggleSpinnaker').textContent = on ? '收回球帆' : '升起球帆';
+  $('toggleSpinnaker').textContent = on ? L('收回球帆', 'Douse kite') : L('升起球帆', 'Hoist kite');
   $('spinState').textContent =
     state.spinHoist <= 0.005
-      ? '未升球帆'
+      ? L('未升球帆', 'Kite stowed')
       : state.spinHoist >= 0.995
-      ? `已升起（${tr.label}）`
+      ? L(`已升起（${tr.label}）`, `Flying (${tr.labelEn})`)
       : on
-      ? '升帆中…'
-      : '收帆中…';
-  $('spinAdvice').textContent = adv.label;
-  $('spinAdviceDetail').textContent = adv.text;
+      ? L('升帆中…', 'Hoisting…')
+      : L('收帆中…', 'Dousing…');
+  $('spinAdvice').textContent = simLang() === 'en' ? adv.labelEn : adv.label;
+  $('spinAdviceDetail').textContent = simLang() === 'en' ? adv.textEn : adv.text;
   $('spinTrimControls').hidden = !on && state.spinHoist <= 0.01;
 
   const movingSpin = state.spinHoist > 0 && state.spinHoist < 1;
@@ -3193,8 +3265,8 @@ function updateReadouts() {
   $('spinInside').setAttribute('aria-pressed', String(isInside));
   $('spinOutside').setAttribute('aria-pressed', String(!isInside));
   $('spinRouteText').textContent = isInside
-    ? '後下角從前支索與球帆前緣之間通過。'
-    : '先放長舊繚繩，讓後下角繞過球帆前緣前方，再收新繚繩。';
+    ? L('後下角從前支索與球帆前緣之間通過。', 'The clew passes between the forestay and the kite luff.')
+    : L('先放長舊繚繩，讓後下角繞過球帆前緣前方，再收新繚繩。', 'Ease the old sheet, let the clew swing ahead of the luff, then trim the new sheet.');
   $('insideDiagramPath').setAttribute('opacity', isInside ? '1' : '0.22');
   $('outsideDiagramPath').setAttribute('opacity', isInside ? '0.22' : '1');
   const activeSvgPath = isInside ? $('insideDiagramPath') : $('outsideDiagramPath');
@@ -3214,13 +3286,13 @@ function updateReadouts() {
   if ($('miniAwa')) $('miniAwa').textContent = awaRounded;
   const awaSideEl = $('awaSide');
   if (Math.abs(derived.awa.angle) < 3) {
-    awaSideEl.textContent = '正對船首';
+    awaSideEl.textContent = L('正對船首', 'Dead ahead');
     awaSideEl.style.color = 'var(--amber)';
   } else if (derived.awa.angle > 0) {
-    awaSideEl.textContent = '由右舷吹來';
+    awaSideEl.textContent = L('由右舷吹來', 'From starboard');
     awaSideEl.style.color = 'var(--stbd)';
   } else {
-    awaSideEl.textContent = '由左舷吹來';
+    awaSideEl.textContent = L('由左舷吹來', 'From port');
     awaSideEl.style.color = 'var(--port)';
   }
   $('awsValue').textContent = derived.awa.speed.toFixed(1);
@@ -3231,36 +3303,36 @@ function updateReadouts() {
   if ($('miniAutoBtn')) {
     $('miniAutoBtn').classList.toggle('active', state.auto);
     $('miniAutoBtn').setAttribute('aria-pressed', String(state.auto));
-    $('miniAutoBtn').textContent = state.auto ? '自動調帆' : '手動調帆';
+    $('miniAutoBtn').textContent = state.auto ? L('自動調帆', 'Auto trim') : L('手動調帆', 'Manual trim');
   }
   if ($('miniWindOut')) $('miniWindOut').textContent = `${Math.round(state.windSpeed)}kn`;
   if ($('miniMainOut')) $('miniMainOut').textContent = `${Math.round(state.main)}°`;
   if ($('miniJibOut')) $('miniJibOut').textContent = `${Math.round(state.jib)}°`;
   if ($('miniReefBtn')) {
-    $('miniReefBtn').textContent = state.reef === 0 ? '全帆' : state.reef === 1 ? '1段縮帆' : '2段縮帆';
+    $('miniReefBtn').textContent = state.reef === 0 ? L('全帆', 'Full') : state.reef === 1 ? L('第一段縮帆', 'Reef 1') : L('第二段縮帆', 'Reef 2');
   }
   // mobile-controls v3 讀數同步
   if ($('deckMainOut')) $('deckMainOut').textContent = `${Math.round(state.main)}°`;
   if ($('deckJibOut')) $('deckJibOut').textContent = `${Math.round(state.jib)}°`;
   if ($('sheetWindOut')) $('sheetWindOut').textContent = `${Math.round(state.windSpeed)}kn`;
-  if ($('sheetAutoBtn')) $('sheetAutoBtn').textContent = state.auto ? '自動調帆中' : '手動調帆';
+  if ($('sheetAutoBtn')) $('sheetAutoBtn').textContent = state.auto ? L('自動調帆中', 'Auto trim on') : L('手動調帆', 'Manual trim');
   if ($('sheetReefBtn')) {
-    $('sheetReefBtn').textContent = state.reef === 0 ? '全帆' : state.reef === 1 ? '1段縮帆' : '2段縮帆';
+    $('sheetReefBtn').textContent = state.reef === 0 ? L('全帆', 'Full') : state.reef === 1 ? L('第一段縮帆', 'Reef 1') : L('第二段縮帆', 'Reef 2');
   }
   if ($('deckTack')) $('deckTack').disabled = !!maneuver || !!pendingManeuver;
   if ($('deckGybe')) $('deckGybe').disabled = !!maneuver || !!pendingManeuver;
   $('heelIcon').style.transform = `rotate(${(tackSide * heel).toFixed(1)}deg)`;
   $('heelMessage').textContent =
     heel < 5
-      ? '平穩直立'
+      ? L('平穩直立', 'Upright')
       : heel < 16
-      ? '舒適平衡'
+      ? L('舒適平衡', 'Comfortable')
       : heel < 23
-      ? '微傾高效'
-      : '側傾過大·建議縮帆';
+      ? L('微傾高效', 'Efficient heel')
+      : L('側傾過大，建議縮帆', 'Over-heeled: reef');
 
-  $('situationLabel').textContent = `${derived.point.name} · 調帆重點`;
-  $('situationTip').textContent = derived.point.tip;
+  $('situationLabel').textContent = simLang() === 'en' ? `${derived.point.en} trim` : `${derived.point.name}調帆重點`;
+  $('situationTip').textContent = simLang() === 'en' ? derived.point.tipEn : derived.point.tip;
 
   $('maneuverOverlay').hidden = !maneuver || !!maneuver.tactical;
   $('tack').disabled = !!maneuver || !!pendingManeuver;
@@ -3280,16 +3352,17 @@ function updateReadouts() {
   const spinFloating = $('spinFloating');
   if (movingSpin) {
     spinFloating.hidden = false;
-    spinFloating.textContent = on
-      ? `升球帆中：${pose.phase.toUpperCase()} 階段`
-      : `收球帆中：${pose.phase.toUpperCase()} 階段`;
+    const phaseZh = { tack: '前下角', head: '帆頭', clew: '後下角' }[pose.phase] || pose.phase;
+    spinFloating.textContent = simLang() === 'en'
+      ? `${on ? 'Hoisting' : 'Dousing'}: ${pose.phase}`
+      : `${on ? '升球帆中' : '收球帆中'}：${phaseZh}階段`;
   } else {
     spinFloating.hidden = true;
   }
 
   if ($('rcLeftReadout')) {
     $('rcLeftReadout').textContent = activeLab?.sailLocked
-      ? `${Math.round(state.main)}° (鎖定)`
+      ? `${Math.round(state.main)}° ${L('鎖定', 'locked')}`
       : `${Math.round(state.main)}°`;
   }
   if ($('rcRightReadout')) {
@@ -3320,6 +3393,7 @@ function updateReadouts() {
 let lastTime = performance.now();
 let uiAccumulator = 0;
 let deformAccumulator = 0;
+let visualHalyard = null; // smoothed halyard so the sail lowers/raises with motion
 let rafId = null;
 let lastSyncedMain = state.main;
 let lastSyncedJib = state.jib;
@@ -3361,6 +3435,7 @@ function updateVectors(dt) {
   }
 
   forceGroup.visible = showForces && derived.forces.totalForce > 0.05;
+  $('forceLegend').hidden = !forceGroup.visible;
   if (forceGroup.visible) {
     const { thrust, sideForce, totalForce } = derived.forces;
     const scale = 4.5;
@@ -3557,8 +3632,11 @@ function frame(now) {
   if (vessel.jibSheetStbd) vessel.jibSheetStbd.visible = jibVisible;
 
   // Throttle sail mesh deformation & normal recomputation to ~30 Hz (or immediate on user edit)
+  if (visualHalyard === null) visualHalyard = state.mainHalyard;
+  visualHalyard += (state.mainHalyard - visualHalyard) * Math.min(1, dt * 3.2);
+  if (Math.abs(state.mainHalyard - visualHalyard) < 0.05) visualHalyard = state.mainHalyard;
   deformAccumulator += dt;
-  const doDeform = forceDeform || deformAccumulator >= 0.033;
+  const doDeform = forceDeform || deformAccumulator >= 0.033 || Math.abs(state.mainHalyard - visualHalyard) > 0.05;
   if (doDeform) {
     deformAccumulator = 0;
     forceDeform = false;
@@ -3570,7 +3648,7 @@ function frame(now) {
       quality: derived.quality,
       windSpeed: state.windSpeed,
       time: reducedMotion ? 0 : time,
-      halyard: state.mainHalyard,
+      halyard: visualHalyard ?? state.mainHalyard,
       draftPos: derived.draftPos ?? 0.46,
       boomLift: currentBoomLift(),
       vangTension: state.vang,
@@ -3603,7 +3681,7 @@ function frame(now) {
     tackSide,
     travellerDeg: state.traveller,
     boomLift: currentBoomLift(),
-    halyard: state.mainHalyard,
+    halyard: visualHalyard ?? state.mainHalyard,
     jibFurl: state.jibFurl,
     jibSheetPort: state.jibSheetPort,
     jibSheetStbd: state.jibSheetStbd,
@@ -3844,6 +3922,19 @@ function formatVoyageClock(sec) {
 }
 
 function showVoyageAlert(msg, kind = 'info', durationMs = 4200) {
+  if (simLang() === 'en' && /[\u4e00-\u9fff]/.test(msg)) {
+    msg = msg
+      .replace(/目前為實驗 B（定角 45° 控舵），帆角已鎖定，請專心練習轉舵！/g, 'Lab B: sails locked at 45 degrees. Steer only.')
+      .replace(/目前為實驗 B（定角 45° 控舵），帆角已鎖定！/g, 'Lab B: sail angle is locked.')
+      .replace(/風速過低（< 3 kn），難以靠帆力完成換舷。/g, 'Wind below 3 knots: not enough power to complete the maneuver.')
+      .replace(/✓ 通過 (\S+) · .*/g, 'Cleared $1')
+      .replace(/⛵ 啟航：前往 (\S+) · .*/g, 'Underway: head for $1')
+      .replace(/⚠️ 觸及 .*！已推離淺灘 \(觸礁 \+1\)/g, 'Grounded. Pushed off the shoal.')
+      .replace(/完成第 (\d+) \/ (\d+) 圈！/g, 'Lap $1 of $2 complete.')
+      .replace(/🌬️ .*/g, 'Wind shift ahead.')
+      .replace(/⛈️ .*/g, 'Squall ahead.');
+    if (/[\u4e00-\u9fff]/.test(msg)) msg = 'Sailing update: check the instruments and trim.';
+  }
   const box = $('voyageAlert');
   if (!box) return;
   box.textContent = msg;
@@ -4513,72 +4604,10 @@ window.addEventListener('keyup', (e) => {
 rafId = requestAnimationFrame(frame);
 
 // ============================================================================
-// Beginner Mode, 4-Step Welcome Tour, No-Go Recovery & Glossary Tooltips
+// 4-Step Welcome Tour, No-Go Recovery & Glossary Tooltips
 // ============================================================================
 
-const BEGINNER_STORAGE_KEY = 'zephyr45_beginner_mode';
-const TOUR_STORAGE_KEY = 'zephyr45_tour_seen';
-let beginnerPulseTimer = null;
-
-function setBeginnerMode(enabled, persist = true) {
-  beginnerMode = !!enabled;
-  document.body.classList.toggle('beginner-mode', beginnerMode);
-  const btn = $('beginnerModeBtn');
-  if (btn) {
-    btn.classList.toggle('active', beginnerMode);
-    btn.setAttribute('aria-pressed', String(beginnerMode));
-  }
-  if (beginnerMode) {
-    showLabels = true;
-    showForces = true;
-    setAuto(true);
-    $('toggleLabels')?.classList.add('active');
-    $('toggleLabels')?.setAttribute('aria-pressed', 'true');
-    $('forceVector')?.classList.add('active');
-    $('forceVector')?.setAttribute('aria-pressed', 'true');
-    if (activeTab === 'spin' || activeTab === 'adv') {
-      setActiveTab('wind');
-    }
-    if (persist) {
-      if (consoleCollapsed) setConsoleCollapsed(false);
-      const rc = $('rightConsole');
-      if (rc) {
-        rc.classList.remove('just-toggled');
-        void rc.offsetWidth;
-        rc.classList.add('just-toggled');
-        if (beginnerPulseTimer) clearTimeout(beginnerPulseTimer);
-        beginnerPulseTimer = setTimeout(() => {
-          rc.classList.remove('just-toggled');
-          beginnerPulseTimer = null;
-        }, 900);
-      }
-    }
-  }
-  if (persist) {
-    try {
-      localStorage.setItem(BEGINNER_STORAGE_KEY, beginnerMode ? '1' : '0');
-    } catch {
-      // Ignore storage errors
-    }
-  }
-  updateReadouts();
-}
-
-if ($('beginnerModeBtn')) {
-  $('beginnerModeBtn').addEventListener('click', () => {
-    soundFX.click();
-    setBeginnerMode(!beginnerMode);
-  });
-}
-
-try {
-  if (localStorage.getItem(BEGINNER_STORAGE_KEY) === '1') {
-    setBeginnerMode(true, false);
-  }
-} catch {
-  // Ignore storage errors
-}
-
+try { localStorage.removeItem('zephyr45_beginner_mode'); } catch { /* ignore */ }
 // 4-Step Welcome Tour
 const TOUR_STEPS = [
   {
@@ -4686,28 +4715,34 @@ if ($('noGoRecoverBtn')) {
 // Glossary Popover (?) Tooltips & Coach Beginner CTA
 const GLOSSARY_ENTRIES = {
   sog: {
-    title: 'SOG · 對地船速（節 kn）',
-    body: '就像汽車時速表，只是單位換成「節（knots）」，1 節 ≈ 時速 1.85 公里。下方 VMG 代表「真正朝迎風方向推進的有效速度」。',
+    title: '對地船速', titleEn: 'Speed over ground',
+    body: '就像汽車時速表，只是單位換成節，1 節約等於時速 1.85 公里。下方有效速度代表真正朝迎風方向推進的速度。',
+    bodyEn: 'Like a car speedometer, in knots. One knot is about 1.85 km/h. The value below is progress made good to windward.',
   },
   heel: {
-    title: 'HEEL · 船身橫傾角',
+    title: '船身橫傾角', titleEn: 'Heel angle',
     body: '風吹在帆上會讓船微微側斜，就像騎腳踏車過彎壓車。10°–18° 是健康有動力的角度；超過 23° 表示風太強，建議縮帆或放帆減壓。',
+    bodyEn: 'Wind pressure heels the boat like a bicycle leaning into a turn. Ten to eighteen degrees is powerful and healthy; beyond 23 degrees, reef or ease.',
   },
   awa: {
-    title: 'AWA · 視風角度',
-    body: `把手伸出移動中的車窗外，會感覺風從更前方吹來！${ASA_COURSES.asa101.units[1]?.analogy || '視風是「真實風」加上「船前進產生的風」後的合成風向。'}`,
+    title: '視風角度', titleEn: 'Apparent wind angle',
+    body: '視風是真實風加上船前進產生的風之後的合成風向，所以迎風時感覺風從更前方吹來。',
+    bodyEn: 'Apparent wind combines the true wind with the wind created by the boat moving, so it feels further ahead upwind.',
   },
   aws: {
-    title: 'AWS · 視風風速',
+    title: '視風風速', titleEn: 'Apparent wind speed',
     body: '船上的風速計實際量到的風速。迎風航行時船速會疊加進去，所以感覺風比靜止時更大；順風航行時感覺風會變小。',
+    bodyEn: 'The wind speed measured on board. It builds upwind as boat speed adds in, and drops downwind.',
   },
   'main-trim': {
-    title: '主帆開角（Main Trim）',
-    body: '主帆就像船的油門踏板：迎風航行時要收緊（角度小），順風航行時要放出（角度大）讓風推著走。',
+    title: '主帆開角', titleEn: 'Main trim',
+    body: '主帆就像船的油門踏板：迎風航行時要收緊，順風航行時要放出讓風推著走。',
+    bodyEn: 'The main is the throttle: sheet in upwind, ease it out downwind and let the wind push.',
   },
   'jib-trim': {
-    title: '前帆開角（Jib Trim）',
-    body: '前帆是主帆的前導翼！觀察前帆上的紅綠風向線，兩側同時向後飄直代表氣流最順暢、推力最大。',
+    title: '前帆開角', titleEn: 'Jib trim',
+    body: '前帆是主帆的前導翼。觀察前帆上的紅綠風向線，兩側同時向後飄直代表氣流最順暢、推力最大。',
+    bodyEn: 'The jib leads the airflow onto the main. When both telltales stream aft together, flow and drive are best.',
   },
 };
 
@@ -4724,8 +4759,8 @@ document.querySelectorAll('.glossary-help-btn[data-glossary]').forEach((btn) => 
     const entry = GLOSSARY_ENTRIES[key];
     const pop = $('glossaryPopover');
     if (!entry || !pop) return;
-    $('glossaryTitle').textContent = entry.title;
-    $('glossaryBody').textContent = entry.body;
+    $('glossaryTitle').textContent = simLang() === 'en' ? entry.titleEn : entry.title;
+    $('glossaryBody').textContent = simLang() === 'en' ? entry.bodyEn : entry.body;
     pop.hidden = false;
     const rect = btn.getBoundingClientRect();
     const popW = Math.min(280, window.innerWidth - 24);

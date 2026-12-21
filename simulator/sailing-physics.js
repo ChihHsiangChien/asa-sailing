@@ -28,7 +28,7 @@ export function getPointOfSail(twa) {
       id: 'irons',
       name: '航海禁區',
       en: 'IN IRONS',
-      tip: '船首太接近來風。先落風離開航海禁區，再逐漸收帆建立船速。',
+      tip: '船首太接近來風。先落風離開航海禁區，再逐漸收帆建立船速。', tipEn: 'Too close to the wind. Bear away out of the no-go zone, then sheet in and build speed.',
     };
   }
   if (a <= 52) {
@@ -36,7 +36,7 @@ export function getPointOfSail(twa) {
       id: 'close',
       name: '迎風航行',
       en: 'CLOSE HAULED',
-      tip: '收帆至接近中心線，留意前帆迎風側風向線，避免為了指向更高而失速。',
+      tip: '收帆至接近中心線，留意前帆迎風側風向線，避免為了指向更高而失速。', tipEn: 'Sheet in near the centreline and watch the windward telltales; do not pinch and stall.',
     };
   }
   if (a < 80) {
@@ -44,7 +44,7 @@ export function getPointOfSail(twa) {
       id: 'reach',
       name: '近迎風',
       en: 'CLOSE REACH',
-      tip: '略為放帆。固定航向時，放到前緣剛要輕微抖動，再微收回至氣流穩定。',
+      tip: '略為放帆。固定航向時，放到前緣剛要輕微抖動，再微收回至氣流穩定。', tipEn: 'Ease a little until the luff just flutters, then trim back in for attached flow.',
     };
   }
   if (a <= 105) {
@@ -52,7 +52,7 @@ export function getPointOfSail(twa) {
       id: 'beam',
       name: '橫風航行',
       en: 'BEAM REACH',
-      tip: '逐步放出主帆與前帆，讓氣流順著帆面通過。側傾過大時先放帆或縮帆減力。',
+      tip: '逐步放出主帆與前帆，讓氣流順著帆面通過。側傾過大時先放帆或縮帆減力。', tipEn: 'Ease the main and jib gradually and keep the flow attached. Reef if heel is excessive.',
     };
   }
   if (a < 165) {
@@ -60,14 +60,14 @@ export function getPointOfSail(twa) {
       id: 'broad',
       name: '側順風',
       en: 'BROAD REACH',
-      tip: '繼續放帆並控制帆頂扭轉；此航向適合練習升起不對稱球帆。',
+      tip: '繼續放帆並控制帆頂扭轉；此航向適合練習升起不對稱球帆。', tipEn: 'Keep easing and control twist; this is a good angle for the asymmetric spinnaker.',
     };
   }
   return {
     id: 'run',
     name: '正順風',
     en: 'RUNNING',
-    tip: '帆桁接近舷外，前帆容易被主帆遮風；留意意外順風換舷，必要時改走側順風。',
+    tip: '帆桁接近舷外，前帆容易被主帆遮風；留意意外順風換舷，必要時改走側順風。', tipEn: 'The boom is near the rail and the jib is blanketed. Watch for an accidental gybe.',
   };
 }
 
@@ -108,35 +108,35 @@ export function diagnoseTrim(actual, ideal, awaDeg, noGo = false) {
   if (noGo) {
     return {
       id: 'luff',
-      label: '失去帆力',
-      text: '先落風離開航海禁區，單靠收帆無法向正上風前進。',
+      label: '失去帆力', labelEn: 'No drive',
+      text: '先落風離開航海禁區，單靠收帆無法向正上風前進。', textEn: 'Bear away out of the no-go zone first; sheeting in cannot sail dead upwind.',
     };
   }
   if (Math.abs(awaDeg) >= 155) {
     return {
       id: 'run',
-      label: '順風受力',
-      text: '正順風主要由風推動帆面；前緣風向線不適合沿用迎風判讀。',
+      label: '順風受力', labelEn: 'Downwind drive',
+      text: '正順風主要由風推動帆面；前緣風向線不適合沿用迎風判讀。', textEn: 'Downwind drive is mostly drag; telltales read differently from upwind.',
     };
   }
   if (actual - ideal > 9) {
     return {
       id: 'luff',
-      label: '放帆過多',
-      text: '迎風側風向線先抬起、前緣可能抖動。固定航向時稍收帆，或略為落風。',
+      label: '放帆過多', labelEn: 'Over-eased',
+      text: '迎風側風向線先抬起、前緣可能抖動。固定航向時稍收帆，或略為落風。', textEn: 'The windward telltale is lifting. Sheet in slightly or bear away.',
     };
   }
   if (actual - ideal < -9) {
     return {
       id: 'stall',
-      label: '收帆過緊',
-      text: '背風側風向線失去穩定氣流。固定航向時稍放帆，觀察氣流重新貼附。',
+      label: '收帆過緊', labelEn: 'Over-sheeted',
+      text: '背風側風向線失去穩定氣流。固定航向時稍放帆，觀察氣流重新貼附。', textEn: 'The leeward telltale has stalled. Ease until the flow reattaches.',
     };
   }
   return {
     id: 'flow',
-    label: '氣流穩定',
-    text: '兩側風向線大致平順向後延伸。以小幅度調整持續觀察即可。',
+    label: '氣流穩定', labelEn: 'Attached flow',
+    text: '兩側風向線大致平順向後延伸。以小幅度調整持續觀察即可。', textEn: 'Both telltales are streaming aft. Make only small adjustments.',
   };
 }
 
@@ -265,47 +265,47 @@ export function spinnakerAdvice(twa, windSpeed) {
   if (windSpeed < 3) {
     return {
       id: 'calm',
-      label: '風力微弱，難以充滿',
-      text: '建議先將真風風速設在 8–14 kn，再練習升起與調整球帆。',
+      label: '風力微弱，難以充滿', labelEn: 'Too little wind to fill',
+      text: '建議先將真風風速設在 8–14 kn，再練習升起與調整球帆。', textEn: 'Set the true wind to 8–14 knots before practising the hoist and trim.',
       power: 0,
     };
   }
   if (a < 90) {
     return {
       id: 'upwind',
-      label: '目前適合收起球帆',
-      text: '此款不對稱球帆用於順風側航行；迎風或近迎風時應改用前帆。',
+      label: '目前適合收起球帆', labelEn: 'Keep the kite stowed',
+      text: '此款不對稱球帆用於順風側航行；迎風或近迎風時應改用前帆。', textEn: 'This asymmetric kite is for downwind angles. Use the jib upwind and on a close reach.',
       power: 0.1,
     };
   }
   if (windSpeed > 18) {
     return {
       id: 'strong',
-      label: '風力超出練習建議範圍',
-      text: '強風下球帆負荷高，建議先練習收球帆；實船需依帆具風限與海況判斷。',
+      label: '風力超出練習建議範圍', labelEn: 'Above the practice wind range',
+      text: '強風下球帆負荷高，建議先練習收球帆；實船需依帆具風限與海況判斷。', textEn: 'Kite loads are high in strong wind. Practise the douse and respect the sail limits at sea.',
       power: 0.55,
     };
   }
   if (a > 165) {
     return {
       id: 'deep',
-      label: '過於接近正順風',
-      text: '主帆容易遮擋氣流，可略迎風至側順風（約 125°–150°），讓球帆保持飽滿。',
+      label: '過於接近正順風', labelEn: 'Too deep downwind',
+      text: '主帆容易遮擋氣流，可略迎風至側順風（約 125°–150°），讓球帆保持飽滿。', textEn: 'The main blankets the kite. Head up to a broad reach, about 125°–150°, to keep it full.',
       power: 0.65,
     };
   }
   if (a < 105) {
     return {
       id: 'reach',
-      label: '偏緊的側風角度',
-      text: '留意側傾與前緣捲曲；建議略為落風至側順風以獲得更平順的球帆推力。',
+      label: '偏緊的側風角度', labelEn: 'Tight reaching angle',
+      text: '留意側傾與前緣捲曲；建議略為落風至側順風以獲得更平順的球帆推力。', textEn: 'Watch heel and luff curl. Bear away to a broad reach for smoother kite power.',
       power: 0.72,
     };
   }
   return {
     id: 'practice',
-    label: '適合練習不對稱球帆',
-    text: '將球帆繚繩放到迎風前緣微微內捲，再輕微收回使帆面重新充滿。',
+    label: '適合練習不對稱球帆', labelEn: 'Good kite practice angle',
+    text: '將球帆繚繩放到迎風前緣微微內捲，再輕微收回使帆面重新充滿。', textEn: 'Ease the kite sheet until the luff curls slightly, then trim back in to refill it.',
     power: 1,
   };
 }
@@ -314,18 +314,18 @@ export function spinnakerTrim(sheetPct = 55) {
   if (sheetPct > 70) {
     return {
       id: 'luff',
-      label: '繚繩放較多，前緣輕捲',
+      label: '繚繩放較多，前緣輕捲', labelEn: 'Sheet eased, luff curling',
       quality: clamp(1 - (sheetPct - 65) / 50, 0.25, 1),
     };
   }
   if (sheetPct < 40) {
     return {
       id: 'stall',
-      label: '繚繩偏緊，可稍放出',
+      label: '繚繩偏緊，可稍放出', labelEn: 'Sheet tight, ease a little',
       quality: clamp(1 - (45 - sheetPct) / 70, 0.4, 1),
     };
   }
-  return { id: 'flow', label: '帆形飽滿順暢', quality: 1 };
+  return { id: 'flow', label: '帆形飽滿順暢', labelEn: 'Full and flowing', quality: 1 };
 }
 
 /**
@@ -504,7 +504,7 @@ export function evaluateSailingState(s) {
     spinTrim: spinTr,
     mainStatus: diagnoseTrim(main, ideal.main, awa.angle, noGo),
     jibStatus: lazyExcess > 5 && !kiteActive
-      ? { id: 'lazy', label: '雙索互拉', text: '閒置側前帆繚繩也拉緊，前帆被扭曲。放鬆 lazy sheet，只用受力側調帆。' }
+      ? { id: 'lazy', label: '雙索互拉', labelEn: 'Both sheets tensioned', text: '閒置側前帆繚繩也拉緊，前帆被扭曲。放鬆閒置側繚繩，只用受力側調帆。', textEn: 'The lazy sheet is also tensioned and twists the jib. Ease it and trim with the working sheet only.' }
       : diagnoseTrim(s.jib, ideal.jib, awa.angle, noGo),
     lazyExcess,
     camberEff,

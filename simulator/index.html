@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23081622'/%3E%3Cpath d='M31 10v34H12zm4 7 18 27H35zM10 48h45l-9 8H19z' fill='%2338d6f5'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3.1.0">
   <script type="importmap">
     {
       "imports": {
@@ -24,6 +24,11 @@
     <div class="scene-stage" id="sceneWrap">
       <canvas id="scene" aria-label="3D 帆船場景，拖曳旋轉視角，滾輪縮放" tabindex="0"></canvas>
       <div id="labels" class="labels" aria-hidden="true"></div>
+      <div id="forceLegend" class="force-legend" hidden>
+        <span><i style="background:#2ee6a6"></i>推力</span>
+        <span><i style="background:#ff5e6c"></i>橫向力</span>
+        <span><i style="background:#ffb443"></i>合力</span>
+      </div>
       <div id="spinFloating" class="spin-note-floating" hidden></div>
 
       <div class="maneuver-overlay" id="maneuverOverlay" hidden>
@@ -261,7 +266,7 @@
       <div class="telemetry-grid">
         <div class="tel-tile">
           <div class="tel-top">
-            <span class="tel-title-wrap">船速 SOG <button class="glossary-help-btn" type="button" data-glossary="sog" aria-label="什麼是船速 SOG？">?</button></span>
+            <span class="tel-title-wrap">船速 <button class="glossary-help-btn" type="button" data-glossary="sog" aria-label="什麼是船速？">?</button></span>
             <svg class="arc-gauge" viewBox="0 0 44 26" aria-hidden="true">
               <path d="M5 23 A17 17 0 0 1 39 23" fill="none" stroke="rgba(143,176,194,0.22)" stroke-width="3.5" stroke-linecap="round"/>
               <path id="speedArc" d="M5 23 A17 17 0 0 1 39 23" fill="none" stroke="#38d6f5" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="53.4" stroke-dashoffset="53.4"/>
@@ -274,7 +279,7 @@
 
         <div class="tel-tile">
           <div class="tel-top">
-            <span class="tel-title-wrap">側傾 HEEL <button class="glossary-help-btn" type="button" data-glossary="heel" aria-label="什麼是側傾 HEEL？">?</button></span>
+            <span class="tel-title-wrap">側傾 <button class="glossary-help-btn" type="button" data-glossary="heel" aria-label="什麼是側傾？">?</button></span>
             <svg id="heelIcon" viewBox="0 0 40 34" aria-hidden="true">
               <path d="M7 24h26l-4 5H11zM20 4v20M20 5l-10 15h10" fill="none" stroke="#38d6f5" stroke-width="1.8" stroke-linejoin="round"/>
             </svg>
@@ -285,14 +290,14 @@
         </div>
 
         <div class="tel-tile">
-          <span class="tel-label">視風角 AWA <button class="glossary-help-btn" type="button" data-glossary="awa" aria-label="什麼是視風角 AWA？">?</button></span>
+          <span class="tel-label">視風角 <button class="glossary-help-btn" type="button" data-glossary="awa" aria-label="什麼是視風角？">?</button></span>
           <div class="tel-val"><b id="awaValue">90</b><em>°</em></div>
           <small id="awaSide">由右舷吹來</small>
           <span class="tel-beginner-sub">船上感覺到的風向角度</span>
         </div>
 
         <div class="tel-tile">
-          <span class="tel-label">視風速 AWS <button class="glossary-help-btn" type="button" data-glossary="aws" aria-label="什麼是視風速 AWS？">?</button></span>
+          <span class="tel-label">視風速 <button class="glossary-help-btn" type="button" data-glossary="aws" aria-label="什麼是視風速？">?</button></span>
           <div class="tel-val"><b id="awsValue">12.0</b><em>kn</em></div>
           <small>合成風向量</small>
           <span class="tel-beginner-sub">船上感覺到的風有多強</span>
@@ -307,7 +312,7 @@
 
       <div class="mission-card" id="lessonMissionCard" hidden aria-label="目前跟練任務小抄">
         <div class="mission-head">
-          <span id="missionBadge" class="mission-badge">NOTE 01</span>
+          <span id="missionBadge" class="mission-badge">任務 01</span>
           <button id="closeMissionCard" type="button" aria-label="關閉任務小抄">×</button>
         </div>
         <strong id="missionTitle">認識船體、左右舷與受風側</strong>
@@ -321,7 +326,7 @@
 
       <div class="voyage-chart-card" id="voyageChartCard">
         <div class="voyage-chart-head">
-          <span id="voyageChartTitle">自由航跡圖 · CHARTPLOTTER</span>
+          <span id="voyageChartTitle">自由航跡圖</span>
           <div class="voyage-chart-head-actions">
             <button id="clearFreeTrackBtn" class="chart-clear-btn" type="button" title="清除自由探索航跡">清除航跡</button>
             <strong id="voyageChartProgress" hidden>0 / 3 標</strong>
@@ -415,27 +420,21 @@
           </div>
         </div>
         <button id="miniReefBtn" class="mini-reef-btn" type="button">全帆</button>
-        <span class="mini-beginner-badge" aria-hidden="true">初心者</span>
       </div>
       <div class="right-full-body">
         <div class="console-head-bar">
           <span>CONTROL CONSOLE</span>
           <div class="console-head-actions">
-            <button id="beginnerModeBtn" class="console-beginner-btn beginner-toggle" type="button" aria-pressed="false" title="切換初心者引導模式">初心者模式</button>
             <button id="toggleRightPod" class="panel-collapse-btn" type="button" aria-expanded="true" title="收合右側面板">− 收合</button>
           </div>
         </div>
         <div class="console-tabs" role="tablist" aria-label="控制分頁">
         <button class="tab-btn active" role="tab" aria-selected="true" data-tab="wind" type="button">01 風況</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="trim" type="button">02 調帆</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="spin" type="button">03 球帆</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="adv" type="button">04 進階</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rigging" type="button">05 索具</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rigging" type="button">03 索具</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="spin" type="button">04 球帆</button>
       </div>
 
-      <div id="beginnerModeBanner" class="beginner-mode-banner" role="status" aria-live="polite">
-        <strong>已開啟初心者模式</strong>：自動調帆中、已隱藏進階與球帆分頁，並開啟 3D 構造標籤與帆力向量。先用下方舵輪左右轉向，或點左側「新手必看：第 1 課」。
-      </div>
 
       <div class="console-body">
         <!-- Tab 1: Wind & Course -->
@@ -510,10 +509,9 @@
           </div>
         </section>
 
-        <!-- Tab 3: Asymmetric Spinnaker & Inside/Outside Jibe -->
+        <!-- Tab 4: Asymmetric Spinnaker -->
         <section class="tab-pane" id="pane-spin" role="tabpanel" hidden>
           <div class="pane-head">
-            <span>ASYMMETRIC SPINNAKER</span>
             <h3>不對稱球帆與內外繞</h3>
           </div>
 
@@ -581,40 +579,10 @@
           </div>
         </section>
 
-        <!-- Tab 4: Advanced Sail Shape & Reefing -->
-        <section class="tab-pane" id="pane-adv" role="tabpanel" hidden>
-          <div class="pane-head">
-            <span>SAIL SHAPE &amp; REEF</span>
-            <h3>扭轉・帆腹・滑軌・縮帆</h3>
-          </div>
-
-          <label class="range-label" for="twist">帆頂扭轉 <output id="twistOut">10°</output></label>
-          <input id="twist" type="range" min="2" max="25" value="10">
-          <p class="input-note">增加扭轉讓帆頂更開，可釋放陣風負載、減少側傾。</p>
-
-          <label class="range-label" for="camber">帆腹深度 <output id="camberOut">12%</output></label>
-          <input id="camber" type="range" min="6" max="18" value="12">
-          <p class="input-note">加深帆腹適合輕風提高推力；強風時拉平帆面減少阻力。</p>
-
-          <label class="range-label" for="traveller">主帆滑軌偏移 <output id="travellerOut">0°</output></label>
-          <input id="traveller" type="range" min="-10" max="10" value="0">
-          <div class="range-ends"><span>迎風側</span><span>背風側</span></div>
-
-          <div class="reef-row">
-            <span>縮主帆面積</span>
-            <div class="segmented" id="reefButtons">
-              <button data-reef="0" class="active" type="button">全帆</button>
-              <button data-reef="1" type="button">一段縮帆</button>
-              <button data-reef="2" type="button">二段縮帆</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Tab 5: Rigging Console 索具操控台 -->
+        <!-- Tab 3: Rigging Console -->
         <section class="tab-pane" id="pane-rigging" role="tabpanel" hidden>
           <div class="pane-head">
-            <span>RIGGING CONSOLE</span>
-            <h3>索具操控台 · Pull / Ease</h3>
+            <h3>索具操控台</h3>
           </div>
           <div id="riggingDesktop"></div>
         </section>
@@ -635,7 +603,7 @@
           <button id="deckMainDown" type="button" aria-label="收緊主帆（長按連續）">− 收</button>
           <button id="deckMainUp" type="button" aria-label="放出主帆（長按連續）">放 +</button>
         </div>
-        <button id="deckRigging" class="deck-rigging" type="button" aria-haspopup="dialog" aria-expanded="false">索具<small>Rigging</small></button>
+        <button id="deckRigging" class="deck-rigging" type="button" aria-haspopup="dialog" aria-expanded="false">索具</button>
         <div class="deck-stepper" aria-label="前帆收放">
           <span class="deck-label">前帆 <b id="deckJibOut">31°</b></span>
           <button id="deckJibDown" type="button" aria-label="收緊前帆（長按連續）">− 收</button>
@@ -644,9 +612,9 @@
       </div>
       <div class="deck-helm">
         <button id="deckSteerPort" class="deck-steer" type="button" aria-label="左舵（長按連續轉舵）">↶<span>左舵</span></button>
-        <button id="deckTack" class="deck-maneuver" type="button">Tack<small>迎風換舷</small></button>
+        <button id="deckTack" class="deck-maneuver" type="button">迎風換舷</button>
         <button id="deckMore" class="deck-more" type="button" aria-haspopup="dialog" aria-expanded="false">更多<small>選單</small></button>
-        <button id="deckGybe" class="deck-maneuver" type="button">Jibe<small>順風換舷</small></button>
+        <button id="deckGybe" class="deck-maneuver" type="button">順風換舷</button>
         <button id="deckSteerStbd" class="deck-steer" type="button" aria-label="右舵（長按連續轉舵）">↷<span>右舵</span></button>
       </div>
     </div>
@@ -663,6 +631,13 @@
           <span>風速 <b id="sheetWindOut">12kn</b></span>
           <button id="sheetWindDown" type="button" aria-label="降低風速">−</button>
           <button id="sheetWindUp" type="button" aria-label="提高風速">+</button>
+        </div>
+        <p class="sheet-label">控制分頁</p>
+        <div class="sheet-grid">
+          <button type="button" data-sheet-tab="wind">01 風況</button>
+          <button type="button" data-sheet-tab="trim">02 調帆</button>
+          <button type="button" data-sheet-tab="rigging">03 索具</button>
+          <button type="button" data-sheet-tab="spin">04 球帆</button>
         </div>
         <div class="sheet-grid">
           <button type="button" data-proxy="miniAutoBtn" id="sheetAutoBtn">自動調帆</button>
@@ -717,9 +692,9 @@
     </div>
 
     <!-- Rigging Console 索具操控台（手機抽屜） -->
-    <div class="rigging-sheet" id="riggingSheet" role="dialog" aria-modal="false" aria-label="Rigging Console 索具操控台" hidden>
+    <div class="rigging-sheet" id="riggingSheet" role="dialog" aria-modal="false" aria-label="索具操控台" hidden>
       <div class="rigging-sheet-head">
-        <strong>Rigging Console · 索具操控台</strong>
+        <strong>索具操控台</strong>
         <button id="riggingClose" type="button" aria-label="關閉索具操控台">× 關閉</button>
       </div>
       <div id="riggingMobile"></div>
@@ -730,7 +705,7 @@
     <aside class="lessons-drawer" id="lessonsDrawer" aria-label="航海互動課程與認證測驗" aria-hidden="true">
       <div class="drawer-header">
         <div>
-          <span class="block-label">SAILING ACADEMY · 航海互動學院</span>
+          <span class="block-label">航海互動學院</span>
           <h2>航海課程與認證測驗</h2>
         </div>
         <button id="closeLessons" class="drawer-close" type="button" aria-label="關閉航行學院">×</button>
@@ -742,8 +717,8 @@
         <button class="dtab-btn" role="tab" aria-selected="false" data-dtab="quiz" type="button">認證測驗</button>
       </div>
 
-      <p class="chinese-notes-note">Course content below is in Chinese (Chinese notes). Simulator &amp; rigging UI are fully in English.</p>
-      <div class="drawer-body" data-no-i18n>
+      <div class="academy-en-summary" id="academyEnSummary" hidden></div>
+      <div class="drawer-body" id="academyBody">
         <section class="dpane active" id="drawer-pane-asa101" role="tabpanel">
           <div id="asa101List"></div>
         </section>
@@ -863,16 +838,18 @@
     </div>
   </dialog>
 
-  <script src="i18n.js"></script>
-  <script type="module" src="app.js"></script>
+  <div class="version-badge" id="versionBadge">v3.1.0</div>
+  <script src="i18n.js?v=3.1.0"></script>
+  <script type="module" src="app.js?v=3.1.0"></script>
   <script>
     setTimeout(function () {
       if (window.__sailingAppReady) return;
       var msg = document.getElementById('loadMessage');
       if (msg && !msg.hidden) {
+        var en = window.__simLang === 'en';
         var text = window.location.protocol === 'file:'
-          ? '請透過本地伺服器（例如 python3 -m http.server）開啟本頁以載入 ES 模組。'
-          : '3D 引擎載入逾時或瀏覽器未啟用 WebGL，請重新整理或檢查主控台訊息。';
+          ? (en ? 'Open this page through a local server (for example python3 -m http.server) to load the modules.' : '請透過本地伺服器開啟本頁以載入模組。')
+          : (en ? 'The 3D engine timed out or WebGL is unavailable. Reload or check the console.' : '3D 引擎載入逾時或瀏覽器未啟用 WebGL，請重新整理或檢查主控台訊息。');
         msg.innerHTML = '⚠️ ' + text;
       }
     }, 6000);

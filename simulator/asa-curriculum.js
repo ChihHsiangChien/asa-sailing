@@ -1376,11 +1376,11 @@ export function renderQuizDiagram(type) {
       return `
         <svg viewBox="0 0 320 130" class="quiz-svg" role="img" aria-label="前帆迎風側風向線飄動示意圖">
           <rect width="320" height="130" rx="10" fill="rgba(5,16,27,0.85)"/>
-          <text x="16" y="22" fill="#38d6f5" font-size="11" font-family="monospace">WIND ↘</text>
+          <text x="16" y="22" fill="#38d6f5" font-size="11" font-family="monospace">風向 ↘</text>
           <path d="M28 32 L58 52" stroke="#38d6f5" stroke-width="2.5" marker-end="url(#qArrowCyan)"/>
           <path d="M90 105 Q150 65 255 45" fill="none" stroke="#edf6fb" stroke-width="4" stroke-linecap="round"/>
           <circle cx="90" cy="105" r="5" fill="#ffb443"/>
-          <text x="72" y="122" fill="#8eb0c2" font-size="10">前支索 Luff</text>
+          <text x="72" y="122" fill="#8eb0c2" font-size="10">前支索</text>
           <path d="M138 74 Q146 48 168 42" fill="none" stroke="#ff5e6c" stroke-width="3" stroke-linecap="round"/>
           <text x="150" y="34" fill="#ff5e6c" font-size="11" font-weight="bold">迎風側紅線向上亂飄</text>
           <path d="M145 81 L188 71" fill="none" stroke="#2ee6a6" stroke-width="3" stroke-linecap="round"/>
@@ -1396,7 +1396,7 @@ export function renderQuizDiagram(type) {
       return `
         <svg viewBox="0 0 320 150" class="quiz-svg" role="img" aria-label="異舷受風會船避碰圖">
           <rect width="320" height="150" rx="10" fill="rgba(5,16,27,0.85)"/>
-          <text x="160" y="20" text-anchor="middle" fill="#38d6f5" font-size="11">▼ 真風方向 TRUE WIND ▼</text>
+          <text x="160" y="20" text-anchor="middle" fill="#38d6f5" font-size="11">▼ 真風方向 ▼</text>
           <!-- Boat A: Port Tack heading NE -->
           <g transform="translate(86,100) rotate(35)">
             <path d="M0 -24 Q10 -4 9 20 L-9 20 Q-10 -4 0 -24Z" fill="#4f8cc9" stroke="#edf6fb"/>
@@ -1455,14 +1455,14 @@ export function renderQuizDiagram(type) {
           <!-- Anchor & Chain -->
           <path d="M210 38 Q135 95 65 114" fill="none" stroke="#ffb443" stroke-width="2.5"/>
           <circle cx="65" cy="114" r="4.5" fill="#ff5e6c"/>
-          <text x="52" y="102" fill="#ff5e6c" font-size="10">⚓ 錨點 (Scope 7:1)</text>
+          <text x="52" y="102" fill="#ff5e6c" font-size="10">⚓ 錨點（長度比 7:1）</text>
         </svg>`;
 
     case 'buoy-return':
       return `
         <svg viewBox="0 0 320 135" class="quiz-svg" role="img" aria-label="IALA-B 進港浮標示意圖">
           <rect width="320" height="135" rx="10" fill="rgba(5,16,27,0.85)"/>
-          <text x="160" y="20" text-anchor="middle" fill="#8eb0c2" font-size="11">▲ 航向進港方向 (RETURNING) ▲</text>
+          <text x="160" y="20" text-anchor="middle" fill="#8eb0c2" font-size="11">▲ 航向進港方向 ▲</text>
           <!-- Left Green Can -->
           <rect x="64" y="48" width="24" height="32" rx="3" fill="#2ee6a6"/>
           <text x="76" y="69" text-anchor="middle" fill="#05131f" font-weight="bold" font-size="13">3</text>
@@ -1504,7 +1504,7 @@ export function renderUnitIllustration(unitId) {
         <svg viewBox="0 0 560 220" role="img" aria-label="龍骨帆船構造與三角帆部位圖解">
           <rect width="560" height="220" rx="8" fill="#04101b"/>
           <line x1="15" y1="148" x2="365" y2="148" stroke="#38d6f5" stroke-width="1.4" stroke-dasharray="5 4"/>
-          <text x="20" y="142" fill="#38d6f5" font-size="10">水線 Waterline</text>
+          <text x="20" y="142" fill="#38d6f5" font-size="10">水線</text>
           <!-- Hull & Keel & Rudder -->
           <path d="M58 134 L318 134 L305 154 L90 154 Z" fill="#173854" stroke="#8eb0c2" stroke-width="1.5"/>
           <path d="M168 154 L208 154 L202 198 L178 198 Z" fill="#c44332" stroke="#edf6fb" stroke-width="1"/>
@@ -1518,44 +1518,44 @@ export function renderUnitIllustration(unitId) {
           <polygon points="178,24 178,116 290,116" fill="rgba(237,246,251,0.18)" stroke="#edf6fb" stroke-width="1.4"/>
           <polygon points="174,26 68,132 162,126" fill="rgba(56,214,245,0.16)" stroke="#38d6f5" stroke-width="1.4"/>
           <!-- Labels -->
-          <text x="48" y="128" fill="#edf6fb" font-size="10.5">船首 Bow</text>
-          <text x="318" y="130" fill="#edf6fb" font-size="10.5">船尾 Stern</text>
-          <text x="186" y="34" fill="#8eb0c2" font-size="10">桅桿 Mast</text>
-          <text x="92" y="74" fill="#38d6f5" font-size="10">前支索 Forestay</text>
-          <text x="234" y="112" fill="#ffb443" font-size="10">帆桁 Boom</text>
-          <text x="150" y="212" fill="#ff5e6c" font-size="10">龍骨 Keel</text>
-          <text x="282" y="204" fill="#ff5e6c" font-size="10">方向舵 Rudder</text>
+          <text x="48" y="128" fill="#edf6fb" font-size="10.5">船首</text>
+          <text x="318" y="130" fill="#edf6fb" font-size="10.5">船尾</text>
+          <text x="186" y="34" fill="#8eb0c2" font-size="10">桅桿</text>
+          <text x="92" y="74" fill="#38d6f5" font-size="10">前支索</text>
+          <text x="234" y="112" fill="#ffb443" font-size="10">帆桁</text>
+          <text x="150" y="212" fill="#ff5e6c" font-size="10">龍骨</text>
+          <text x="282" y="204" fill="#ff5e6c" font-size="10">方向舵</text>
           <!-- Right Inset: Sail Anatomy -->
           <rect x="378" y="16" width="166" height="188" rx="8" fill="rgba(14,34,52,0.85)" stroke="rgba(56,214,245,0.3)"/>
           <text x="461" y="34" text-anchor="middle" fill="#38d6f5" font-size="10.5" font-weight="bold">三角帆三邊三角</text>
           <polygon points="418,52 418,166 522,166" fill="rgba(255,180,67,0.16)" stroke="#ffb443" stroke-width="1.8"/>
-          <circle cx="418" cy="52" r="4" fill="#38d6f5"/><text x="427" y="55" fill="#38d6f5" font-size="10">Head 帆頭</text>
-          <circle cx="418" cy="166" r="4" fill="#2ee6a6"/><text x="386" y="183" fill="#2ee6a6" font-size="10">Tack 前下角</text>
-          <circle cx="522" cy="166" r="4" fill="#ff5e6c"/><text x="480" y="183" fill="#ff5e6c" font-size="10">Clew 後下角</text>
-          <text x="386" y="114" fill="#edf6fb" font-size="9.5">Luff 前緣</text>
-          <text x="470" y="106" fill="#edf6fb" font-size="9.5">Leech 後緣</text>
-          <text x="450" y="161" fill="#edf6fb" font-size="9.5">Foot 底邊</text>
+          <circle cx="418" cy="52" r="4" fill="#38d6f5"/><text x="427" y="55" fill="#38d6f5" font-size="10">帆頭</text>
+          <circle cx="418" cy="166" r="4" fill="#2ee6a6"/><text x="386" y="183" fill="#2ee6a6" font-size="10">前下角</text>
+          <circle cx="522" cy="166" r="4" fill="#ff5e6c"/><text x="480" y="183" fill="#ff5e6c" font-size="10">後下角</text>
+          <text x="386" y="114" fill="#edf6fb" font-size="9.5">前緣</text>
+          <text x="470" y="106" fill="#edf6fb" font-size="9.5">後緣</text>
+          <text x="450" y="161" fill="#edf6fb" font-size="9.5">底邊</text>
         </svg>`;
 
     case '101-02':
       return `
         <svg viewBox="0 0 560 220" role="img" aria-label="360度航向玫瑰圖與航海禁區">
           <rect width="560" height="220" rx="8" fill="#04101b"/>
-          <text x="200" y="20" text-anchor="middle" fill="#38d6f5" font-size="11" font-weight="bold">▼ 真風從正上方吹來 TRUE WIND ▼</text>
+          <text x="200" y="20" text-anchor="middle" fill="#38d6f5" font-size="11" font-weight="bold">▼ 真風從正上方吹來 ▼</text>
           <circle cx="200" cy="122" r="82" fill="none" stroke="rgba(110,195,224,0.28)" stroke-dasharray="3 3"/>
           <!-- No-Go Zone -->
           <path d="M200 122 L142 64 A82 82 0 0 1 258 64 Z" fill="rgba(255,94,108,0.24)" stroke="#ff5e6c"/>
           <text x="200" y="64" text-anchor="middle" fill="#ff5e6c" font-size="10.5" font-weight="bold">航海禁區 ±45°</text>
-          <text x="200" y="78" text-anchor="middle" fill="#ff5e6c" font-size="9.5">No-Go Zone</text>
+          <text x="200" y="78" text-anchor="middle" fill="#ff5e6c" font-size="9.5">禁航區</text>
           <!-- Boats at points of sail -->
           <g transform="translate(132,76) rotate(-45)"><ellipse rx="6" ry="13" fill="#2ee6a6"/><line x1="0" y1="-2" x2="4" y2="11" stroke="#ffb443" stroke-width="2.5"/></g>
-          <text x="64" y="68" fill="#2ee6a6" font-size="10">迎風 45° Close-Hauled</text>
+          <text x="64" y="68" fill="#2ee6a6" font-size="10">迎風 45°</text>
           <g transform="translate(115,122) rotate(-90)"><ellipse rx="6" ry="13" fill="#38d6f5"/><line x1="0" y1="-2" x2="9" y2="9" stroke="#ffb443" stroke-width="2.5"/></g>
-          <text x="32" y="126" fill="#38d6f5" font-size="10">橫風 90° Beam</text>
+          <text x="32" y="126" fill="#38d6f5" font-size="10">橫風 90°</text>
           <g transform="translate(138,176) rotate(-135)"><ellipse rx="6" ry="13" fill="#38d6f5"/><line x1="0" y1="-2" x2="11" y2="4" stroke="#ffb443" stroke-width="2.5"/></g>
-          <text x="48" y="196" fill="#38d6f5" font-size="10">側順風 135° Broad</text>
+          <text x="48" y="196" fill="#38d6f5" font-size="10">側順風 135°</text>
           <g transform="translate(200,196) rotate(180)"><ellipse rx="6" ry="13" fill="#ffb443"/><line x1="0" y1="-2" x2="12" y2="-1" stroke="#fff" stroke-width="2.5"/></g>
-          <text x="200" y="216" text-anchor="middle" fill="#ffb443" font-size="10">正順風 180° Run</text>
+          <text x="200" y="216" text-anchor="middle" fill="#ffb443" font-size="10">正順風 180°</text>
           <!-- Right Box: Zig-Zag Tacking -->
           <rect x="348" y="24" width="194" height="178" rx="8" fill="rgba(14,34,52,0.85)" stroke="rgba(56,214,245,0.28)"/>
           <text x="445" y="44" text-anchor="middle" fill="#edf6fb" font-size="11" font-weight="bold">如何前往正上風目標？</text>
@@ -1563,17 +1563,17 @@ export function renderUnitIllustration(unitId) {
           <polyline points="445,180 400,140 485,102 445,70" fill="none" stroke="#ffb443" stroke-width="2.2" stroke-dasharray="5 3"/>
           <text x="366" y="132" fill="#ffb443" font-size="9.5">右舷迎風</text>
           <text x="482" y="106" fill="#ffb443" font-size="9.5">左舷迎風</text>
-          <text x="445" y="194" text-anchor="middle" fill="#8eb0c2" font-size="9.5">交替 Tack 走 Z 字路線搶風</text>
+          <text x="445" y="194" text-anchor="middle" fill="#8eb0c2" font-size="9.5">交替迎風換舷走之字路線搶風</text>
         </svg>`;
 
     case '101-03':
       return `
         <svg viewBox="0 0 560 220" role="img" aria-label="前帆風向線三種氣流狀態比較圖">
           <rect width="560" height="220" rx="8" fill="#04101b"/>
-          <text x="280" y="22" text-anchor="middle" fill="#38d6f5" font-size="11" font-weight="bold">前帆前緣風向線（Telltales）診斷三部曲</text>
+          <text x="280" y="22" text-anchor="middle" fill="#38d6f5" font-size="11" font-weight="bold">前帆前緣風向線診斷三部曲</text>
           <!-- Panel 1: Luffing -->
           <rect x="16" y="34" width="166" height="170" rx="8" fill="rgba(255,180,67,0.08)" stroke="rgba(255,180,67,0.4)"/>
-          <text x="99" y="54" text-anchor="middle" fill="#ffb443" font-size="11" font-weight="bold">① 放帆過多 (Luffing)</text>
+          <text x="99" y="54" text-anchor="middle" fill="#ffb443" font-size="11" font-weight="bold">① 放帆過多</text>
           <path d="M40 130 Q90 105 155 100" fill="none" stroke="#edf6fb" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M84 108 Q90 80 112 72" fill="none" stroke="#ff5e6c" stroke-width="2.8"/>
           <path d="M88 114 L126 105" fill="none" stroke="#2ee6a6" stroke-width="2.8"/>
@@ -1581,7 +1581,7 @@ export function renderUnitIllustration(unitId) {
           <text x="99" y="182" text-anchor="middle" fill="#edf6fb" font-size="10.5" font-weight="bold">解法：稍微收緊帆繩</text>
           <!-- Panel 2: Ideal -->
           <rect x="197" y="34" width="166" height="170" rx="8" fill="rgba(46,230,166,0.08)" stroke="rgba(46,230,166,0.45)"/>
-          <text x="280" y="54" text-anchor="middle" fill="#2ee6a6" font-size="11" font-weight="bold">② 最佳氣流 (Ideal)</text>
+          <text x="280" y="54" text-anchor="middle" fill="#2ee6a6" font-size="11" font-weight="bold">② 最佳氣流</text>
           <path d="M222 130 Q272 105 336 100" fill="none" stroke="#edf6fb" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M265 108 L305 101" fill="none" stroke="#ff5e6c" stroke-width="2.8"/>
           <path d="M268 114 L308 107" fill="none" stroke="#2ee6a6" stroke-width="2.8"/>
@@ -1589,7 +1589,7 @@ export function renderUnitIllustration(unitId) {
           <text x="280" y="182" text-anchor="middle" fill="#edf6fb" font-size="10.5" font-weight="bold">速度與推力最佳！</text>
           <!-- Panel 3: Stalling -->
           <rect x="378" y="34" width="166" height="170" rx="8" fill="rgba(255,94,108,0.08)" stroke="rgba(255,94,108,0.4)"/>
-          <text x="461" y="54" text-anchor="middle" fill="#ff5e6c" font-size="11" font-weight="bold">③ 收帆過緊 (Stalling)</text>
+          <text x="461" y="54" text-anchor="middle" fill="#ff5e6c" font-size="11" font-weight="bold">③ 收帆過緊</text>
           <path d="M402 130 Q452 105 516 100" fill="none" stroke="#edf6fb" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M446 108 L484 101" fill="none" stroke="#ff5e6c" stroke-width="2.8"/>
           <path d="M448 114 Q464 136 485 140" fill="none" stroke="#2ee6a6" stroke-width="2.8"/>
