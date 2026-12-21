@@ -518,4 +518,3 @@ export function evaluateSailingState(s) {
   };
 }
 
-export { SAILING_NOTES as LESSONS } from './sailing-notes.js';

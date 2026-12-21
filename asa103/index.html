@@ -92,6 +92,36 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 .guide-check{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);font-weight:700;cursor:pointer;padding:4px}
 .guide-check input{width:30px;height:30px;accent-color:#1d8a5f;cursor:pointer}
 
+
+/* Quiz + tools (integrated from simulator academy) */
+.quiz-q{font-size:18px;font-weight:800;margin:4px 0 12px}
+.quiz-opts{display:grid;gap:10px}
+.quiz-opts button{min-height:52px;text-align:left;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:700;color:var(--ink)}
+.quiz-opts button.correct{background:#e2f4ea;border-color:#1d8a5f;color:#0f5c3d}
+.quiz-opts button.wrong{background:#fbe7e4;border-color:#c0392b;color:#7c2318}
+.quiz-opts button:disabled{opacity:.92}
+.feedback{display:none;margin-top:12px;background:var(--sand);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.feedback.show{display:block}
+.tool-grid{display:grid;gap:14px}
+.tool-grid label{display:block;font-weight:700;margin:8px 0}
+.tool-grid input[type=range]{width:100%;min-height:36px}
+.tool-grid select{min-height:48px;width:100%;font-size:16px;border-radius:10px;border:1.5px solid var(--line);padding:8px}
+.tool-result{background:var(--sky);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:16px}
+.night-sky{background:#0a1a2c;border-radius:12px;height:110px;position:relative;margin-top:10px;overflow:hidden}
+.night-sky i{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px 6px currentColor}
+@media(max-width:759px){.quiz-q{font-size:17px}.quiz-opts button{min-height:48px;padding:10px 14px}}
+@media(max-height:500px) and (orientation:landscape){.quiz-opts{grid-template-columns:1fr 1fr}.quiz-opts button{min-height:44px;padding:8px 12px;font-size:14.5px}.quiz-q{font-size:16px}}
+
+/* Pronunciation speaker buttons */
+.speak-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid var(--sea2,#0e7c9c);background:#fff;color:var(--sea,#0b4f6c);vertical-align:middle;margin-left:8px;padding:0;cursor:pointer}
+.speak-btn svg{width:22px;height:22px;pointer-events:none}
+.speak-btn:active{background:var(--sky,#e8f4f8)}
+.flashwrap{position:relative}
+.flash-speak{position:absolute;top:10px;right:10px;z-index:5;box-shadow:0 2px 8px rgba(11,79,108,.25)}
+.term-speak{color:var(--sea2,#0e7c9c);font-weight:800;cursor:pointer;border-bottom:2px dotted var(--sea2,#0e7c9c);padding:2px 1px}
+.term-speak svg{width:15px;height:15px;vertical-align:-2px;margin-left:2px;pointer-events:none}
+.speak-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17323f;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.guide-item h4 .speak-btn{width:40px;height:40px;min-width:40px}
 </style>
 </head>
 <body>
@@ -109,7 +139,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 </header>
 <nav class="chips" aria-label="Sections">
   <a href="../">Course home</a><a href="../asa101/">ASA 101</a><a href="../simulator/">Simulator</a>
-  <a href="#guide">Standard Guide</a><a href="#cards">Flashcards</a>
+  <a href="#guide">Standard Guide</a><a href="#cards">術語閃卡</a><a href="#quiz">Quiz</a><a href="#tools">Tools</a>
 </nav>
 <main>
 <section id="guide">
@@ -124,11 +154,11 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 </section>
 
 <section id="cards">
-  <h2>Terminology Flashcards</h2>
-  <p class="lead">42 cruising terms, English first. Tap the card to flip for the English definition and Chinese.</p>
+  <h2>術語閃卡</h2>
+  <p class="lead">42 個巡航術語：正面英文專有名詞，點喇叭聽發音，翻面看中文名稱與中文說明。</p>
   <div class="card">
     <div class="part-btns" id="cardCats" style="margin:0 0 12px"></div>
-    <div class="flashwrap">
+    <div class="flashwrap"><button type="button" class="speak-btn flash-speak" id="flashSpeak" aria-label="Pronounce term"></button>
       <button type="button" class="flashcard" id="flashcard" aria-label="Flashcard, tap to flip">
         <span class="flash-inner">
           <span class="flash-face flash-front" id="flashFront"></span>
@@ -138,10 +168,44 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
     </div>
     <div class="progress" id="flashProgress"></div>
     <div class="flash-ctrl">
-      <button type="button" class="bigbtn secondary" id="flashPrev">Prev</button>
-      <button type="button" class="bigbtn secondary" id="flashShuffle">Shuffle</button>
-      <button type="button" class="bigbtn secondary" id="flashDir">Direction</button>
-      <button type="button" class="bigbtn" id="flashNext">Next</button>
+      <button type="button" class="bigbtn secondary" id="flashPrev">上一張</button>
+      <button type="button" class="bigbtn secondary" id="flashShuffle">洗牌</button>
+      <button type="button" class="bigbtn secondary" id="flashDir">方向</button>
+      <button type="button" class="bigbtn" id="flashNext">下一張</button>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>認證測驗（32 題）</h2>
+  <p class="lead">由模擬器學院整合至此：引擎與錨泊、海圖與浮標、燈號聲號、VHF 與安全等分類，答完立刻看解析。</p>
+  <div class="card" id="quizCard103"></div>
+</section>
+
+<section id="tools">
+  <h2>互動工具</h2>
+  <p class="lead">錨泊長度比、羅經航向換算、夜間燈號判讀（由模擬器學院整合）。</p>
+  <div class="card tool-grid">
+    <div>
+      <h3 style="margin:0;color:var(--sea)">錨泊長度比 Scope</h3>
+      <label>漲潮水深 <b id="scDepthOut">20 ft</b><input id="scDepth" type="range" min="6" max="50" value="20"></label>
+      <label>船首乾舷 <b id="scFreeOut">4 ft</b><input id="scFree" type="range" min="2" max="10" value="4"></label>
+      <label>海況倍率<select id="scRatio"><option value="5">平靜 5:1</option><option value="7" selected>一般過夜 7:1</option><option value="10">強風 10:1</option></select></label>
+      <div class="tool-result" id="scResult"></div>
+    </div>
+    <div>
+      <h3 style="margin:0;color:var(--sea)">羅經航向換算 TVMDC</h3>
+      <label>真航向 <b id="tvTrueOut">090°</b><input id="tvTrue" type="range" min="0" max="359" value="90"></label>
+      <label>磁差（正值＝西） <b id="tvVarOut">10° W</b><input id="tvVar" type="range" min="-20" max="20" value="10"></label>
+      <label>自差（正值＝西） <b id="tvDevOut">3° E</b><input id="tvDev" type="range" min="-15" max="15" value="-3"></label>
+      <div class="tool-result" id="tvResult"></div>
+    </div>
+    <div>
+      <h3 style="margin:0;color:var(--sea)">夜間燈號判讀</h3>
+      <label>對方船隻<select id="ltType"><option value="sail">帆船（帆航中）</option><option value="power">動力船</option><option value="anchor">錨泊船</option></select></label>
+      <label>你看到的方位<select id="ltAspect"><option value="bow">正前方（對向）</option><option value="port">對方左舷</option><option value="stbd">對方右舷</option><option value="stern">對方船尾</option></select></label>
+      <div class="night-sky" id="ltSky"></div>
+      <div class="tool-result" id="ltResult"></div>
     </div>
   </div>
 </section>
@@ -152,27 +216,28 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 </footer>
 <script>
 "use strict";
-const TERMS103=[{"cat": "Cruising Parts", "en": "Turnbuckle", "note": "A threaded fitting that adjusts tension in standing rigging such as shrouds and stays.", "zh": "索具調整螺絲"}, {"cat": "Cruising Parts", "en": "Rudder Post", "note": "The vertical shaft connecting the rudder blade to the tiller or steering mechanism inside the hull.", "zh": "舵軸"}, {"cat": "Cruising Parts", "en": "Binnacle", "note": "The pedestal at the helm that houses the steering compass and often engine controls.", "zh": "羅經台"}, {"cat": "Cruising Parts", "en": "Saloon", "note": "The main living area below deck, usually with seating and a table.", "zh": "主艙／沙龍艙"}, {"cat": "Cruising Parts", "en": "V-Berth", "note": "A V-shaped berth in the bow that follows the narrowing shape of the hull.", "zh": "船首 V 型臥艙"}, {"cat": "Cruising Parts", "en": "Bilge Pump", "note": "A manual or electric pump that removes water collecting in the bilge.", "zh": "艙底泵"}, {"cat": "Cruising Parts", "en": "Windlass", "note": "A powered or manual winch at the bow for raising and lowering the anchor and rode.", "zh": "起錨機"}, {"cat": "Cruising Parts", "en": "Self-Bailing Cockpit", "note": "A cockpit whose sole is above the waterline so shipped water drains overboard through scuppers.", "zh": "自排水駕駛艙"}, {"cat": "Cruising Parts", "en": "Chainplate", "note": "A strong metal fitting that transfers shroud loads from the rig into the hull structure.", "zh": "鏈板"}, {"cat": "Cruising Parts", "en": "Transom", "note": "The flat or curved surface forming the stern of the hull.", "zh": "船尾封板"}, {"cat": "Cruising Parts", "en": "Cockpit Locker", "note": "A storage compartment opening into the cockpit, often holding lines, fenders, or safety gear.", "zh": "駕駛艙儲物櫃"}, {"cat": "Cruising Parts", "en": "Companionway", "note": "The entrance and steps between the cockpit and the cabin below.", "zh": "艙口通道"}, {"cat": "Cruising Parts", "en": "Auxiliary Engine", "note": "The inboard or outboard engine used to propel a sailboat when not under sail.", "zh": "輔助引擎"}, {"cat": "Cruising Parts", "en": "Seacock", "note": "A valve on a through-hull fitting that can shut off seawater inflow or discharge.", "zh": "海水閥"}, {"cat": "Cruising Parts", "en": "Through-Hull Fitting", "note": "A fitting passing through the hull for water intake or discharge, usually fitted with a seacock.", "zh": "船殼貫穿件"}, {"cat": "Cruising Parts", "en": "Stemhead Fitting", "note": "The strong fitting at the top of the stem where the forestay and often the anchor roller attach.", "zh": "船首索具固定件"}, {"cat": "Cruising Parts", "en": "Compass", "note": "An instrument that shows magnetic direction, used for steering and taking bearings.", "zh": "羅經"}, {"cat": "Cruising Parts", "en": "Emergency Tiller", "note": "A backup tiller that fits directly on the rudder post if wheel steering fails.", "zh": "緊急舵柄"}, {"cat": "Cruising Parts", "en": "Galley", "note": "The boat's kitchen area, typically with stove, sink, and food storage.", "zh": "船上廚房"}, {"cat": "Cruising Parts", "en": "Bilge", "note": "The lowest interior part of the hull where water and fluids collect.", "zh": "艙底"}, {"cat": "Cruising Parts", "en": "Ground Tackle", "note": "The anchor, rode, chain, shackles, and related gear used to anchor the boat.", "zh": "錨泊裝備"}, {"cat": "Safety & Emergencies", "en": "Safety Harness and Tether", "note": "A body harness with a strap clipped to a jackline or strong point to keep a sailor aboard.", "zh": "安全帶與繫繩"}, {"cat": "Navigation & Weather", "en": "Lee Shore", "note": "A shore toward which the wind blows, dangerous because a disabled boat is driven toward it.", "zh": "下風岸"}, {"cat": "Navigation & Weather", "en": "Cumulonimbus", "note": "A tall thunderstorm cloud that can bring gusts, wind shifts, heavy rain, and lightning.", "zh": "積雨雲"}, {"cat": "Navigation & Weather", "en": "Small Craft Advisory", "note": "A U.S. weather advisory, commonly for sustained winds about 18–33 knots and/or hazardous seas, with criteria varying by region.", "zh": "小船注意報"}, {"cat": "Navigation & Weather", "en": "Gale Warning", "note": "A warning for sustained winds or frequent gusts of 34–47 knots under commonly used U.S. criteria.", "zh": "烈風警報"}, {"cat": "Seamanship", "en": "Heaving-To", "note": "Balancing a backed jib, eased main, and helm so the boat nearly stops and fore-reaches slowly.", "zh": "頂風停船"}, {"cat": "Seamanship", "en": "Scope", "note": "The ratio of anchor rode length paid out to the vertical distance from bow roller to seabed.", "zh": "錨繩長度比"}, {"cat": "Seamanship", "en": "Anchor Rode", "note": "The line, chain, or combination connecting the anchor to the boat.", "zh": "錨繩／錨鏈"}, {"cat": "Seamanship", "en": "Diver Down Flag", "note": "A red flag with a white diagonal stripe warning that recreational divers are in the water.", "zh": "潛水員旗"}, {"cat": "Seamanship", "en": "Alpha Flag", "note": "The blue-and-white swallowtail code flag meaning a vessel is engaged in diving operations; keep clear.", "zh": "Alpha 潛水旗"}, {"cat": "Safety & Emergencies", "en": "Hypothermia", "note": "A dangerous drop in core body temperature causing shivering, confusion, and eventually unconsciousness.", "zh": "失溫"}, {"cat": "Seamanship", "en": "Restricted Visibility", "note": "Fog, haze, heavy rain, or similar conditions that limit how far a vessel can see.", "zh": "能見度受限"}, {"cat": "Seamanship", "en": "Sound Signals", "note": "Whistle or bell signals, such as short and prolonged blasts, used to communicate maneuvers and presence in fog.", "zh": "聲號"}, {"cat": "Seamanship", "en": "Steaming Light", "note": "A white masthead light showing 225 degrees forward, displayed when a vessel is under power.", "zh": "機動燈"}, {"cat": "Seamanship", "en": "Anchor Light", "note": "An all-round white light shown where best seen while a vessel is at anchor.", "zh": "錨燈"}, {"cat": "Seamanship", "en": "Mooring Buoy", "note": "A floating buoy attached to a permanent mooring to which a boat can tie.", "zh": "繫泊浮標"}, {"cat": "Seamanship", "en": "Bridle", "note": "A two-legged line arrangement that shares load between two attachment points.", "zh": "雙股繫繩"}, {"cat": "Seamanship", "en": "Winch Override", "note": "A jam where one wrap of line rides over another on a winch drum and locks it.", "zh": "絞盤纏繞卡死"}, {"cat": "Knots", "en": "Sheet Bend", "note": "A knot for joining two lines, especially of unequal diameter.", "zh": "接繩結"}, {"cat": "Seamanship", "en": "Reefing", "note": "Reducing sail area, by lowering and securing part of the mainsail or furling the jib, to suit stronger wind.", "zh": "縮帆"}, {"cat": "Seamanship", "en": "Shake Out a Reef", "note": "To release a reef and restore the sail to its full area.", "zh": "解開縮帆"}];
+const TERMS103=[{"cat": "巡航船部位", "en": "Turnbuckle", "note": "螺紋調整件，用來調整側支索與支索等固定索具的張力。", "zh": "索具調整螺絲"}, {"cat": "巡航船部位", "en": "Rudder Post", "note": "連接舵葉與船殼內舵柄或操舵機構的垂直舵軸。", "zh": "舵軸"}, {"cat": "巡航船部位", "en": "Binnacle", "note": "操舵位置的基座，內裝操舵羅經，常也整合引擎控制。", "zh": "羅經台"}, {"cat": "巡航船部位", "en": "Saloon", "note": "甲板下的主要起居空間，通常有座椅與桌子。", "zh": "主艙／沙龍艙"}, {"cat": "巡航船部位", "en": "V-Berth", "note": "船頭隨船殼收窄形成的 V 型臥鋪。", "zh": "船首 V 型臥艙"}, {"cat": "巡航船部位", "en": "Bilge Pump", "note": "手動或電動泵，抽出艙底積水。", "zh": "艙底泵"}, {"cat": "巡航船部位", "en": "Windlass", "note": "船頭的電動或手動絞盤，用來起放錨與錨繩。", "zh": "起錨機"}, {"cat": "巡航船部位", "en": "Self-Bailing Cockpit", "note": "駕駛艙底板高於水線，進水能經排水孔自行排到船外。", "zh": "自排水駕駛艙"}, {"cat": "巡航船部位", "en": "Chainplate", "note": "船殼或甲板上的堅固金屬件，側支索或支索固定於此。", "zh": "鏈板"}, {"cat": "巡航船部位", "en": "Transom", "note": "船尾的平面封板，形成船殼後端。", "zh": "船尾封板"}, {"cat": "巡航船部位", "en": "Cockpit Locker", "note": "向駕駛艙開啟的儲物空間，常放繩索、碰墊或安全裝備。", "zh": "駕駛艙儲物櫃"}, {"cat": "巡航船部位", "en": "Companionway", "note": "駕駛艙與下方船艙之間的入口與階梯。", "zh": "艙口通道"}, {"cat": "巡航船部位", "en": "Auxiliary Engine", "note": "無帆航行時推進帆船的船內或船外引擎。", "zh": "輔助引擎"}, {"cat": "巡航船部位", "en": "Seacock", "note": "船殼貫穿件上的閥門，可關閉海水流入或排出。", "zh": "海水閥"}, {"cat": "巡航船部位", "en": "Through-Hull Fitting", "note": "穿過船殼供進水或排水用的配件，通常配有海水閥。", "zh": "船殼貫穿件"}, {"cat": "巡航船部位", "en": "Stemhead Fitting", "note": "船首柱頂端的堅固配件，前支索與錨滾輪常固定於此。", "zh": "船首索具固定件"}, {"cat": "巡航船部位", "en": "Compass", "note": "顯示磁方向的儀器，用於操舵與量測方位。", "zh": "羅經"}, {"cat": "巡航船部位", "en": "Emergency Tiller", "note": "舵輪操舵失效時，直接裝在舵軸上的備用舵柄。", "zh": "緊急舵柄"}, {"cat": "巡航船部位", "en": "Galley", "note": "船上的廚房區，通常有爐具、水槽與食物儲藏。", "zh": "船上廚房"}, {"cat": "巡航船部位", "en": "Bilge", "note": "船殼內部最低處，水與液體在此匯集。", "zh": "艙底"}, {"cat": "巡航船部位", "en": "Ground Tackle", "note": "錨、錨繩、錨鏈、卸扣與相關錨泊裝備的總稱。", "zh": "錨泊裝備"}, {"cat": "安全與緊急狀況", "en": "Safety Harness and Tether", "note": "身體安全帶加繫繩，扣在安全索或強固點上防止落水。", "zh": "安全帶與繫繩"}, {"cat": "航行與氣象", "en": "Lee Shore", "note": "風吹向的岸邊，船失去動力時會被推向它，十分危險。", "zh": "下風岸"}, {"cat": "航行與氣象", "en": "Cumulonimbus", "note": "高聳的雷雨雲，可能帶來陣風、風向突變、大雨與閃電。", "zh": "積雨雲"}, {"cat": "航行與氣象", "en": "Small Craft Advisory", "note": "美國氣象注意報，常見標準為持續風約十八至三十三節或危險海況，各區標準不同。", "zh": "小船注意報"}, {"cat": "航行與氣象", "en": "Gale Warning", "note": "依常用美國標準，持續風或頻繁陣風達三十四至四十七節的烈風警報。", "zh": "烈風警報"}, {"cat": "船藝操作", "en": "Heaving-To", "note": "讓前帆反受風、主帆放鬆並配合舵向，使船幾乎停住並緩慢前漂。", "zh": "頂風停船"}, {"cat": "船藝操作", "en": "Scope", "note": "放出的錨繩長度與船首滾輪到海床垂直距離的比值。", "zh": "錨繩長度比"}, {"cat": "船藝操作", "en": "Anchor Rode", "note": "連接錨與船的繩索、錨鏈或兩者組合。", "zh": "錨繩／錨鏈"}, {"cat": "船藝操作", "en": "Diver Down Flag", "note": "紅底白斜紋旗，警告附近有休閒潛水員在水中。", "zh": "潛水員旗"}, {"cat": "船藝操作", "en": "Alpha Flag", "note": "藍白燕尾國際信號旗，表示船隻正在進行潛水作業，應保持淨空。", "zh": "Alpha 潛水旗"}, {"cat": "安全與緊急狀況", "en": "Hypothermia", "note": "核心體溫危險下降，造成發抖、意識混亂，最終可能昏迷。", "zh": "失溫"}, {"cat": "船藝操作", "en": "Restricted Visibility", "note": "霧、霾、大雨等限制能見距離的狀況。", "zh": "能見度受限"}, {"cat": "船藝操作", "en": "Sound Signals", "note": "以汽笛或鐘發出的短聲與長聲，用於溝通操船意圖與霧中示位。", "zh": "聲號"}, {"cat": "船藝操作", "en": "Steaming Light", "note": "動力航行時顯示的白色桅燈，照射前方二百二十五度。", "zh": "機動燈"}, {"cat": "船藝操作", "en": "Anchor Light", "note": "錨泊時在最易見處顯示的一盞全周白燈。", "zh": "錨燈"}, {"cat": "船藝操作", "en": "Mooring Buoy", "note": "連接永久繫泊系統的浮標，船可繫在其上。", "zh": "繫泊浮標"}, {"cat": "船藝操作", "en": "Bridle", "note": "雙股繩索配置，把負荷分擔到兩個固定點。", "zh": "雙股繫繩"}, {"cat": "船藝操作", "en": "Winch Override", "note": "繩索在絞盤筒上互相騎壓卡死的故障。", "zh": "絞盤纏繞卡死"}, {"cat": "繩結", "en": "Sheet Bend", "note": "連接兩條繩索的結，尤其適用粗細不同的繩。", "zh": "接繩結"}, {"cat": "船藝操作", "en": "Reefing", "note": "強風時減少帆面積，通常降下並固定主帆的一部分。", "zh": "縮帆"}, {"cat": "船藝操作", "en": "Shake Out a Reef", "note": "解開縮帆，讓帆恢復完整面積。", "zh": "解開縮帆"}];
 (function(){
   const $=s=>document.querySelector(s);
-  const cats=["All",...new Set(TERMS103.map(t=>t.cat))];
-  let deck=TERMS103.slice(),idx=0,dirEnFirst=true,cat="All";
+  const cats=["全部",...new Set(TERMS103.map(t=>t.cat))];
+  let deck=TERMS103.slice(),idx=0,dirEnFirst=true,cat="全部";
   const card=$("#flashcard"),front=$("#flashFront"),back=$("#flashBack"),catBox=$("#cardCats");
   cats.forEach(c=>{
     const b=document.createElement("button");b.type="button";b.className="chipbtn"+(c===cat?" active":"");b.textContent=c;
     b.addEventListener("click",()=>{
       cat=c;catBox.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.textContent===c));
-      deck=cat==="All"?TERMS103.slice():TERMS103.filter(t=>t.cat===cat);idx=0;render();
+      deck=cat==="全部"?TERMS103.slice():TERMS103.filter(t=>t.cat===cat);idx=0;render();
     });
     catBox.appendChild(b);
   });
   function render(){
     const t=deck[idx];card.classList.remove("flipped");
-    const f=dirEnFirst?{main:t.en,sub:"What does it mean?"}:{main:t.zh,sub:"What is the English term?"};
+    const f=dirEnFirst?{main:t.en,sub:"想一想中文是什麼？"}:{main:t.zh,sub:"想一想英文是什麼？"};
     const bk=dirEnFirst?{main:t.zh,sub:t.en}:{main:t.en,sub:t.zh};
-    front.innerHTML='<span class="cat">'+t.cat+'</span><span class="term">'+f.main+'</span><span class="sub">'+f.sub+'</span><span class="tap">Tap to flip</span>';
+    front.innerHTML='<span class="cat">'+t.cat+'</span><span class="term">'+f.main+'</span><span class="sub">'+f.sub+'</span><span class="tap">點卡片翻面</span>';
     back.innerHTML='<span class="cat">'+t.cat+'</span><span class="term">'+bk.main+'</span><span class="sub">'+bk.sub+'</span><span class="sub">'+t.note+'</span>';
-    $("#flashProgress").textContent="Card "+(idx+1)+" / "+deck.length+" ("+cat+")";
+    const sp=$("#flashSpeak");if(sp){sp.innerHTML=window.__SPK_SVG||"";sp.dataset.speak=t.en;sp.setAttribute("aria-label","Pronounce "+t.en);}
+    $("#flashProgress").textContent="第 "+(idx+1)+" / "+deck.length+" 張（"+cat+"）";
   }
   card.addEventListener("click",()=>card.classList.toggle("flipped"));
   $("#flashNext").addEventListener("click",()=>{idx=(idx+1)%deck.length;render();});
@@ -218,6 +283,128 @@ const GUIDE103={"groups": [{"items": [{"en": "Locate and explain each item on a 
   update();
 })();
 
+
+const QUESTIONS103=[{"cat": "錨泊計算（Anchoring Scope）", "q": "你預計在漲潮最高水深 20 英尺的錨地過夜，你的船首導纜孔距離水面乾舷高度（Freeboard）為 4 英尺。若依平靜天候標準 7:1 錨鏈比（Scope），至少應放出多長的錨鏈／錨繩？", "options": ["140 英尺", "168 英尺", "112 英尺", "240 英尺"], "answer": 1, "why": "錨鏈計算必須使用「高潮水深＋船首乾舷高度」再乘以倍率：(20 + 4) × 7 ＝ 168 英尺。若漏算乾舷或低估漲潮高度，會使有效抓地角度變差導致走錨。"}, {"cat": "螺旋槳效應（Prop Walk）", "q": "一艘配備常見「右旋螺旋槳（順時針正轉）」的巡航帆船，在靜水中原地打「倒車（Reverse）」剛開始啟動時，船尾通常會明顯偏往哪一側？", "options": ["偏往右舷（Starboard）", "偏往左舷（Port）", "完全筆直後退不會偏移", "船尾會立即向下沉並自動轉入順風"], "answer": 1, "why": "右旋螺旋槳倒車時為逆時針旋轉，下葉片水壓較大產生向左的橫推力（Prop Walk），會將船尾拉向左舷（Port）、船首順勢擺向右舷。"}, {"cat": "輔助柴油引擎檢查", "q": "發動巡航船的船內柴油引擎後，駕駛者應立刻到船尾檢查哪一項現象，以確認引擎冷卻系統正常運作？", "options": ["確認舵輪會自動向左旋轉三圈", "確認排氣口有伴隨穩定的冷卻海水噴出", "確認主帆升帆索發出高頻震動", "確認船頭錨鏈自行下沉"], "answer": 1, "why": "啟動前須確認海底冷卻水閥（Raw-water Seacock）已開啟；發動後立即觀察排氣口排水，若乾燒無水排出，數十秒內就會損毀葉輪並導致引擎過熱。"}, {"cat": "IALA-B 浮標導航規則", "q": "在採用 IALA-B（美洲／日本／韓國適用，ASA 考試範圍）的水道中，當你從外海「進港（Returning）」時，應該讓什麼顏色與編號的浮標位於你的「右舷」？", "options": ["奇數、綠色圓柱浮標（Can）", "偶數、紅色三角錐浮標（Nun）", "黑白相間垂直條紋浮標", "任意顏色皆可，只要從中間經過"], "answer": 1, "why": "牢記口訣「Red Right Returning（紅右歸航）」：從外海進港時，紅色偶數三角錐浮標（Red Nun）應留在船隻右舷（Starboard），綠色奇數浮標在左舷。"}, {"cat": "海圖距離量測", "q": "在標準墨卡托海圖（Mercator Chart）上量測兩座燈塔之間的航海距離（海浬 nm）時，必須使用哪一側的刻度尺？", "options": ["圖幅上方或下方的「經度（Longitude）」刻度", "與目標位置同緯度的圖幅左右兩側「緯度（Latitude）」刻度（1′ ＝ 1 nm）", "隨意用手機比例尺估算即可", "海圖上水深數字的平均值"], "answer": 1, "why": "地球緯度每 1 分（1′）恆等於 1 海浬（1 nm）；而經度圈向高緯度會收斂，因此墨卡托海圖嚴禁使用上下經度刻度量距，務必使用左右同高度的緯度刻度。"}, {"cat": "羅經航向換算（TVMDC）", "q": "某航段在海圖上的真航向（True）為 090°，當地磁差（Variation）為 10° W，該航向下的船隻自差（Deviation）為 3° E。請問舵手應看磁羅經（Compass）保持幾度航行？", "options": ["077°", "097°", "103°", "083°"], "answer": 1, "why": "從真航向推算到羅經航向（T→V→M→D→C）遵循「西加東減（Add West, Subtract East）」：Magnetic ＝ 090° + 10°(W) ＝ 100°；Compass ＝ 100° - 3°(E) ＝ 097°。"}, {"cat": "潮汐十二分法（Rule of Twelfths）", "q": "若低潮水深 2 公尺、6 小時後高潮水深 8 公尺（總潮差 6 公尺）。依據潮汐「1-2-3-3-2-1」十二分法估算，在低潮過後第 2 小時結束時，總水深約為多少？", "options": ["3.5 公尺", "4.0 公尺", "5.0 公尺", "6.5 公尺"], "answer": 0, "why": "總潮差為 8 - 2 ＝ 6 公尺。第 1 小時上升 1/12 (0.5 m)，第 2 小時再上升 2/12 (1.0 m)，兩小時共上升 3/12 × 6 ＝ 1.5 m，加上底水深 2 m ＝ 3.5 公尺。"}, {"cat": "夜間航行燈號判讀", "q": "夜間航行時，你看見正前方海面同時出現「左紅、右綠」兩盞舷燈，但完全沒有上方白色桅燈，代表對方是什麼船隻且朝哪裡行駛？", "options": ["一艘純靠風力航行的帆船，正朝你的方向迎面駛來", "一艘大型動力貨輪正在遠離你而去", "一艘下錨停泊中的動力遊艇", "一艘正在進行拖帶作業的拖船"], "answer": 0, "why": "同時看見紅綠雙側舷燈代表對方船首正對著你（迎面駛來）；且上方沒有 225° 白色桅燈，表示這是一艘純靠風力航行的帆船（未開引擎）。"}, {"cat": "聲號與霧號規定", "q": "在能見度極差的大霧中，你聽見附近每隔約兩分鐘傳來「一長聲接兩短聲（－ • •）」的號角聲，且沒有引擎聲，最可能是下列何者？", "options": ["一艘航行中的動力遊艇", "一艘在霧中航行的帆船（或操縱受限／漁船等）", "一艘錨泊中長度超過 100 公尺的貨輪", "港口管理處要求你立刻靠岸"], "answer": 1, "why": "COLREGs 第 35 條：行進中的動力船鳴放「1 長聲」；航行中的帆船、失控船、操縱受限船、吃水受限船與從事捕魚船每兩分鐘鳴放「1 長聲＋2 短聲」。"}, {"cat": "強風穩性與減帆應變", "q": "風速突然增強至 24 節，船隻側傾超過 25° 且出現強烈迎風舵（Weather Helm）使航速下降。除了放開滑軌或縮主帆，還有哪項調帆能釋放上部風壓？", "options": ["將主帆收至中心線並死拉緊斜拉器消除扭轉", "略為增加主帆帆頂扭轉（Twist）並拉平帆腹（減少 Camber）", "立即在迎風航向升起不對稱球帆", "把方向舵完全固定在背風側"], "answer": 1, "why": "強風減力（Depowering）的核心是將帆面拉平（降低 Camber 減小阻力與側傾力）並適度增加帆頂扭轉（Twist），讓高處強風從帆頂順勢洩出。"}, {"cat": "VHF 無線電緊急分級", "q": "在海上發生引擎故障無法推進，雖然船體沒有進水、船員也沒有立即生命危險，但你正慢慢漂向礁石區需要拖帶協助，在 VHF 第 16 頻道應使用哪一級呼叫？", "options": ["MAYDAY（遇險呼叫）", "PAN-PAN（緊急呼叫）", "SECURITE（安全通告）", "不用呼叫，只開手電筒即可"], "answer": 1, "why": "PAN-PAN 用於「緊急（Urgency）但尚無立即沉沒或生命危險」之狀況（例如失去動力但目前漂流可控、輕傷醫療諮詢）；MAYDAY 則保留給迫切危及生命與船隻的遇險情況。"}, {"cat": "順風防止索與不對稱球帆", "q": "在側順風架設「防止索（Boom Preventer）」保護主帆桁不意外擺回後，若決定要進行順風換舷（Jibe），第一件事必須先做什麼？", "options": ["直接大力轉舵讓船尾過風", "先把防止索完全解開並收回安全處，再依序執行受控 Jibe", "在防止索仍扣住的情況下同時升起前帆與球帆", "加速開引擎直接往後退"], "answer": 1, "why": "若未先解開防止索就強制 Jibe，主帆桁過風後會被防止索死死拉在舊舷，造成主帆反向充風（Backwinded）進而壓倒船隻甚至折斷帆桁或桅桿。"}, {"cat": "船體排水與安全構造", "q": "巡航帆船駕駛艙設計為「自排水駕駛艙（Self-bailing Cockpit）」的主要目的為何？", "options": ["用來收集雨水作為飲用水", "駕駛艙地板高於水線，讓湧入的海水或雨水能經由排水孔（Scuppers）自然排出船外，不會淹進船艙", "讓船尾在順風時可以自動加速", "方便從駕駛艙直接更換龍骨"], "answer": 1, "why": "自排水駕駛艙高於水線且設有排水孔（Scuppers），即使海浪打入駕駛艙也能迅速排空，確保船體浮力與艙內乾燥。"}, {"cat": "靜態索具調整", "q": "用來微調支索與側支索（Stays & Shrouds）螺紋張力的五金配件稱為什麼？", "options": ["絞盤（Winch）", "鬆緊螺絲／花蘭螺絲（Turnbuckle）", "羊角（Cleat）", "斜拉器（Boom Vang）"], "answer": 1, "why": "Turnbuckle（鬆緊螺絲）裝設於支索下端與船體鍊板（Chainplate）之間，可旋轉調整鋼纜張力並以開口銷固定。"}, {"cat": "應急操舵裝置", "q": "在海上若主舵輪（Wheel Steering）的鋼纜或連桿突然斷裂失效，應立即使用哪一項應急裝備接上舵軸操控方向？", "options": ["撈鉤（Boathook）", "緊急舵柄（Emergency Tiller）", "備用前帆繚繩", "海錨（Drogue）"], "answer": 1, "why": "舵輪巡航帆船皆配有一支緊急舵柄（Emergency Tiller），可直接插入駕駛艙地板蓋下的舵軸頂端手動轉舵進港。"}, {"cat": "艙底空間（Bilge）", "q": "船體內部最低處、通常用來匯集滲水與冷凝水並安裝抽水幫浦的空間稱為什麼？", "options": ["艙底（Bilge）", "船尾儲藏艙（Lazarette）", "錨鏈艙（Anchor Locker）", "前艙（V-berth）"], "answer": 0, "why": "Bilge（艙底）是船殼內最低部位，航行前應檢查艙底積水狀況與自動／手動抽水幫浦（Bilge Pump）是否正常。"}, {"cat": "船內柴油引擎操作", "q": "將船內輔助柴油引擎由「前進檔（Forward）」切換至「倒車檔（Reverse）」時，最關鍵的護機操作步驟為何？", "options": ["趁高轉速時一口氣猛推過去", "在空檔（Neutral）暫停 1–2 秒，讓引擎回到怠速與螺旋槳減速後再入檔", "先拔掉鑰匙再換檔", "同時拉下熄火拉桿"], "answer": 1, "why": "直接高速換向會對變速箱（Transmission）與推進軸造成巨大衝擊；在空檔略停回怠速再換檔是標準操作。"}, {"cat": "柴油引擎熄火方式", "q": "多數船用輔助柴油引擎（Diesel Engine）與汽油引擎不同，停車熄火的正確方式通常為何？", "options": ["直接將電門鑰匙轉回 OFF 切斷火星塞點火", "拉動「切斷供油拉桿（Fuel Shut-off）」或按下熄火鈕切斷燃油供應", "把油門推到底讓它過載", "關閉航海儀器總開關"], "answer": 1, "why": "柴油引擎靠高壓壓縮自燃，沒有火星塞點火系統，因此必須透過切斷燃油供應（Fuel Shut-off）才能熄火；僅轉回鑰匙可能只斷電卻無法停機。"}, {"cat": "滅火器分級", "q": "針對船上柴油、汽油、機油或酒精爐等「可燃性液體火災」，必須使用哪一級別的滅火器？", "options": ["Type A（一般固體火災）", "Type B（可燃液體與油脂火災）", "清水加壓滅火筒", "僅用濕毛巾覆蓋即可"], "answer": 1, "why": "Type B 滅火器專用於油類與易燃液體火災（Type C 用於電氣火災），船上最常見為 ABC 乾粉或 B/C 泡沫／二氧化碳滅火器。"}, {"cat": "航行計畫（Float Plan）", "q": "出航進行沿岸巡航前，填寫「航行計畫（Float Plan）」並交給岸上可信賴聯絡人的最主要目的為何？", "options": ["向港口申請減免停泊費", "萬一逾期未歸或失聯時，讓搜救單位掌握船隻外觀、人數、預定航線與目的地", "用來計算航程中的潮汐高度", "作為購買免稅燃油的憑證"], "answer": 1, "why": "Float Plan 記錄船名、船型、人員名單、路線與預計返港時間，是海上遇險啟動搜救時最關鍵的第一手資訊（返港後務必記得通知銷案）。"}, {"cat": "夜間燈號照射角度", "q": "依國際避碰規則，動力船的「白色桅燈（Masthead Light）」與「白色船尾燈（Sternlight）」各自涵蓋多少度的水平照射弧度？", "options": ["桅燈 180°；船尾燈 180°", "桅燈 225°（正前向兩側各 112.5°）；船尾燈 135°（正後向兩側各 67.5°）", "桅燈 360°；船尾燈 90°", "兩者皆為 112.5°"], "answer": 1, "why": "前向 225° 桅燈（與兩側各 112.5° 紅綠舷燈吻合）加上後方 135° 船尾燈，正好構成完整的 360° 水平視野辨識。"}, {"cat": "特殊船隻燈號（NUC / RAM）", "q": "夜間在海上看見正前方垂直懸掛「上紅、下紅」兩盞 360° 全周紅燈（日間為兩顆黑球），代表該船隻處於什麼狀態？", "options": ["失控船（Not Under Command, NUC），因機械或舵機故障無法避讓", "正在高速追越的遊艇", "錨泊中的小型帆船", "正在進行拖網捕魚的漁船"], "answer": 0, "why": "口訣「Red over red, the captain is dead」代表失控船（NUC）；若為「紅－白－紅」三盞垂直燈號則為操縱受限船（RAM），兩者皆享有極高避讓優先權。"}, {"cat": "機動操船聲號（In Sight）", "q": "在彼此視線可及的水道中，聽見前方的動力船鳴放「五聲以上連續短促號角（•••••）」，代表什麼意思？", "options": ["我正在向左舷轉向", "我正在打倒車", "危險警告／疑惑訊號：我不明白你的意圖，或認為你的行動不足以避免碰撞", "歡迎從我右舷超越"], "answer": 2, "why": "COLREGs 第 34 條：1 短聲＝向右轉、2 短聲＝向左轉、3 短聲＝倒車推進、5 短聲以上＝危險／疑惑警告訊號。"}, {"cat": "錨泊船燈號與霧號", "q": "一艘長度小於 50 公尺的帆船在夜間下錨停泊時，必須點亮什麼燈號？", "options": ["同時點亮紅綠舷燈與船尾燈", "在最易見處點亮一盞 360° 全周白燈（All-round White Light）", "點亮上紅下白兩盞燈", "熄滅所有燈光以免耗電"], "answer": 1, "why": "長度未滿 50 公尺的錨泊船須展示一盞 360° 全周白燈（通常於桅頂），且不得再開啟紅綠舷燈以免誤導他船以為你在航行。"}, {"cat": "IALA-B 合流浮標（Preferred Channel）", "q": "在航道分叉處看見一座「綠紅綠」水平相間條紋的浮標（最上方色帶為綠色），當你從外海進港想走「主要優先航道」時，應如何通過此浮標？", "options": ["視為綠色浮標，進港時保持在自己的「左舷」", "視為紅色浮標，進港時保持在自己的「右舷」", "直接撞過去即可", "代表禁止進入的危險礁石"], "answer": 0, "why": "合流／分道浮標（Preferred Channel Buoy）看「最上層色帶」的顏色：頂部為綠色就當作綠標（進港放左舷）以進入主航道；頂部為紅色就當作紅標（進港放右舷）。"}, {"cat": "非側面管制浮標（Regulatory Markers）", "q": "在沿岸水域看見白色圓柱浮標上印有橘色「空心菱形內部打叉（Crossed Diamond）」，代表什麼警告？", "options": ["限速 5 節慢行區", "禁航區／禁止船隻進入（Exclusion Area，如游泳區、水壩或軍事管制區）", "前方有加油站與碼頭補給", "適合下錨過夜的避風港"], "answer": 1, "why": "白底橘框標誌中：菱形打叉＝禁止進入（Keep Out）；空心菱形＝危險區（岩石、淺灘）；圓形＝速度或無浪管制；方形＝資訊指引。"}, {"cat": "航位推算（Dead Reckoning）", "q": "進行海圖航位推算（DR）時，若你的帆船維持穩定船速 6 節航行了 40 分鐘，這段期間共航行了多少海浬？", "options": ["2.4 海浬", "4.0 海浬", "4.5 海浬", "6.0 海浬"], "answer": 1, "why": "距離 ＝ 速度 × 時間（D = S × T）：6 節 × (40 / 60 小時) ＝ 4.0 海浬（記憶口訣：60 D Street，60 × 距離 ＝ 速度 × 分鐘數）。"}, {"cat": "羅經航向反推（CDMVT）", "q": "舵手實際看磁羅經（Compass）保持 205° 航行，已知該航向自差（Deviation）為 3° E、當地磁差（Variation）為 8° W，換算成海圖真航向（True）應為幾度？", "options": ["200°", "210°", "194°", "216°"], "answer": 0, "why": "從羅經反推回真航向（C→D→M→V→T）遵循「東加西減」：Magnetic ＝ 205° + 3°(E) ＝ 208°；True ＝ 208° − 8°(W) ＝ 200°。"}, {"cat": "重風操船與舵效（Weather Helm）", "q": "強風下主帆過大產生過強的「迎風舵（Excessive Weather Helm）」，不僅讓舵輪變重，還會造成什麼負面影響？", "options": ["船首自動落風且船速加快", "舵角大幅偏轉產生嚴重水阻煞車，甚至可能導致船身失控轉入航海禁區（Rounding Up）", "龍骨會自動縮進船底", "前帆會自動轉換成不對稱球帆"], "answer": 1, "why": "微幅（3°–5°）迎風舵有助龍骨產生升力，但過度迎風舵迫使舵手長期打大舵角對抗，會大幅增加阻力、降速，陣風來時更可能失舵打橫（Broach / Round Up）。"}, {"cat": "不對稱球帆操作順序", "q": "準備從中艙艙口升起不對稱球帆（Asymmetric Spinnaker）時，三個帆角的正確操作順序為何？", "options": ["Clew → Head → Tack", "Tack（先拉出固定於船首）→ Head（升至桅頂）→ Clew（最後放出充帆）", "Head → Clew → Tack", "三個角同時拉緊"], "answer": 1, "why": "先固定 Tack 並升起 Head，最後才放 Clew 讓球帆充風展開；收帆時則相反，先釋放 Clew 或 Tack 卸除風力再降帆收回中艙。"}, {"cat": "夜間燈號", "q": "晚上只看到前方有一顆孤立的「白燈」且沒有紅燈或綠燈，最可能的狀況是？", "options": ["對方船尾朝向你（你正在從後方追越它），或是一艘錨泊船", "一艘大型貨輪迎面衝過來", "該船正在左轉"], "answer": 0, "why": "尾燈（135° 白燈）與錨泊環照白燈都是單一白燈，代表你正從對方後方接近（追越船需讓路）或對方停泊中。"}, {"cat": "海洋氣象", "q": "天氣晴朗的午後，海面上吹起從海洋吹向陸地的涼風，這種風稱為什麼？", "options": ["陸風（Land Breeze）", "海風（Sea Breeze）", "焚風"], "answer": 1, "why": "白天陸地吸熱快、熱空氣上升，使較涼爽的海洋空氣補向陸地，形成「向岸吹的海風（Sea Breeze）」。"}];
+(function(){
+  const box=document.getElementById("quizCard103");let idx=0,score=0,answered=false;
+  function render(){
+    answered=false;
+    if(idx>=QUESTIONS103.length){
+      box.innerHTML='<div class="progress" style="text-align:left">測驗完成：'+score+' / '+QUESTIONS103.length+' 題答對</div><p>'+(score>=QUESTIONS103.length*0.8?"達到認證練習的八成水準，錯題解析再看一次。":"建議先翻 Standard Guide 與閃卡，再重測。")+'</p><button type="button" class="bigbtn" id="q103Restart">重新測驗</button>';
+      document.getElementById("q103Restart").addEventListener("click",()=>{idx=0;score=0;render();});
+      return;
+    }
+    const q=QUESTIONS103[idx];
+    box.innerHTML='<div class="progress" style="text-align:left;margin:0 0 6px">第 '+(idx+1)+' / '+QUESTIONS103.length+' 題　目前答對 '+score+' 題　·　'+q.cat+'</div><div class="quiz-q">'+q.q+'</div><div class="quiz-opts"></div><div class="feedback" id="q103Fb"></div>';
+    const opts=box.querySelector(".quiz-opts");
+    q.options.forEach((op,i)=>{
+      const b=document.createElement("button");b.type="button";b.textContent="ABCD"[i]+"．"+op;
+      b.addEventListener("click",()=>{
+        if(answered)return;answered=true;
+        const correct=i===q.answer;if(correct)score++;
+        opts.querySelectorAll("button").forEach((x,j)=>{x.disabled=true;if(j===q.answer)x.classList.add("correct");else if(j===i)x.classList.add("wrong");});
+        const fb=document.getElementById("q103Fb");
+        fb.innerHTML="<strong>"+(correct?"答對了。":"答錯了，正解是 "+"ABCD"[q.answer]+"。")+"</strong> "+q.why+'<div style="margin-top:10px"><button type="button" class="bigbtn" id="q103Next">'+(idx===QUESTIONS103.length-1?"看結果":"下一題")+"</button></div>";
+        fb.classList.add("show");
+        document.getElementById("q103Next").addEventListener("click",()=>{idx++;render();});
+      });
+      opts.appendChild(b);
+    });
+  }
+  render();
+})();
+(function(){
+  const $=id=>document.getElementById(id);
+  function scope(){const d=+$("scDepth").value,f=+$("scFree").value,r=+$("scRatio").value;
+    $("scDepthOut").textContent=d+" ft";$("scFreeOut").textContent=f+" ft";
+    const total=(d+f)*r;
+    $("scResult").innerHTML="建議放出錨繩總長：<strong>"+total+" ft</strong>（約 "+(total*0.3048).toFixed(1)+" m）<br>算式：（"+d+" 水深 + "+f+" 乾舷）× "+r+" = "+total+" ft";}
+  ["scDepth","scFree","scRatio"].forEach(id=>$(id).addEventListener("input",scope));scope();
+  const fmt=v=>v===0?"0°":Math.abs(v)+"° "+(v>0?"W":"E");
+  const wrap=v=>((v%360)+360)%360;
+  function tv(){const t=+$("tvTrue").value,v=+$("tvVar").value,d=+$("tvDev").value;
+    $("tvTrueOut").textContent=String(t).padStart(3,"0")+"°";
+    $("tvVarOut").textContent=fmt(v);$("tvDevOut").textContent=fmt(-d);
+    const mag=wrap(t+v),comp=wrap(mag+d);
+    $("tvResult").innerHTML="磁航向：<b>"+String(mag).padStart(3,"0")+"°</b> → 羅經航向：<strong>"+String(comp).padStart(3,"0")+"°</strong><br>口訣 True → Compass「西加東減」。";}
+  ["tvTrue","tvVar","tvDev"].forEach(id=>$(id).addEventListener("input",tv));tv();
+  function lights(){const type=$("ltType").value,asp=$("ltAspect").value;const sky=$("ltSky");sky.innerHTML="";
+    const dot=(x,y,c)=>{const i=document.createElement("i");i.style.left=x+"%";i.style.top=y+"%";i.style.background=c;i.style.color=c;sky.appendChild(i);};
+    let msg="";
+    if(type==="anchor"){dot(50,35,"#fff");msg="一盞全周白燈：錨泊船（小於 50 公尺）。";}
+    else if(asp==="bow"){dot(42,55,"#ff5e6c");dot(58,55,"#2ee6a6");if(type==="power")dot(50,28,"#fff");
+      msg=type==="power"?"紅綠舷燈＋上方白桅燈：動力船正對你駛來，雙方各向右轉。":"只有紅綠舷燈、無白桅燈：帆船正對你駛來，依受風舷規則避讓。";}
+    else if(asp==="port"){dot(50,55,"#ff5e6c");if(type==="power")dot(50,28,"#fff");msg="只看到紅燈：你看見對方左舷。";}
+    else if(asp==="stbd"){dot(50,55,"#2ee6a6");if(type==="power")dot(50,28,"#fff");msg="只看到綠燈：你看見對方右舷。";}
+    else{dot(50,50,"#fff");msg="只看到一盞白燈在船尾高度：你正追越對方，追越船讓路。";}
+    $("ltResult").textContent=msg;}
+  ["ltType","ltAspect"].forEach(id=>$(id).addEventListener("change",lights));lights();
+})();
+
+/* ---------- Pronunciation (Web Speech API) ---------- */
+(function(){
+  const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+  window.__SPK_SVG=SPK;
+  function toast(msg){
+    document.querySelector('.speak-toast')?.remove();
+    const d=document.createElement('div');d.className='speak-toast';d.textContent=msg;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),3200);
+  }
+  window.speakTerm=function(text){
+    const clean=String(text||'').replace(/\([^)]*\)/g,' ').replace(/\//g,' or ').replace(/\s+/g,' ').trim();
+    if(!clean)return;
+    if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
+      toast('此裝置不支援語音朗讀（No speech support on this device）');return;
+    }
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(clean);
+      u.lang='en-US';u.rate=0.9;
+      const voices=speechSynthesis.getVoices()||[];
+      const v=voices.find(x=>/^en[-_]US/i.test(x.lang))||voices.find(x=>/^en/i.test(x.lang));
+      if(v)u.voice=v;
+      else if(voices.length)toast('未找到英文語音，將以預設語音朗讀');
+      speechSynthesis.speak(u);
+    }catch(e){toast('語音朗讀失敗（Speech failed）');}
+  };
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('[data-speak]');
+    if(!el)return;
+    e.preventDefault();e.stopPropagation();
+    window.speakTerm(el.getAttribute('data-speak'));
+  },true);
+  // Mark known terms in guide body + notes with tappable pronunciation.
+  window.markSpeakTerms=function(terms){
+    const clean=[...new Set(terms.flatMap(t=>String(t).split('/').map(x=>x.replace(/\([^)]*\)/g,'').trim()))
+      .filter(t=>t.length>=4&&/^[A-Za-z][A-Za-z\- ]*$/.test(t)))]
+      .sort((a,b)=>b.length-a.length);
+    if(!clean.length)return;
+    const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const re=new RegExp('\\b('+clean.map(esc).join('|')+')\\b','gi');
+    document.querySelectorAll('.guide-item .gbody>p:not(.gzh), .chapter .body p, .chapter .body li').forEach(p=>{
+      if(p.dataset.speakMarked)return;p.dataset.speakMarked='1';
+      const seen=new Set();
+      p.innerHTML=p.innerHTML.replace(re,(m)=>{
+        const key=m.toLowerCase();if(seen.has(key))return m;seen.add(key);
+        return '<span class="term-speak" role="button" tabindex="0" aria-label="Pronounce '+m+'" data-speak="'+m.replace(/"/g,'&quot;')+'">'+m+SPK+'</span>';
+      });
+    });
+  };
+})();
+
+window.__flashSpeakTerms=()=>TERMS103;
+
+if(window.markSpeakTerms)window.markSpeakTerms(TERMS103.map(t=>t.en));
+
+// Guide title pronunciation buttons (post-render)
+document.querySelectorAll('.guide-item h4').forEach(h=>{
+  if(h.querySelector('.speak-btn'))return;
+  const title=h.textContent.trim();
+  const b=document.createElement('button');
+  b.type='button';b.className='speak-btn';b.innerHTML=window.__SPK_SVG||'';
+  b.dataset.speak=title;b.setAttribute('aria-label','Pronounce: '+title);
+  h.appendChild(b);
+});
 </script>
 </body>
 </html>

@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23081622'/%3E%3Cpath d='M31 10v34H12zm4 7 18 27H35zM10 48h45l-9 8H19z' fill='%2338d6f5'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=3.1.1">
+  <link rel="stylesheet" href="styles.css?v=3.2.0">
   <script type="importmap">
     {
       "imports": {
@@ -61,6 +61,12 @@
             <button id="voyageExitBtn" class="voyage-exit-btn" type="button">結束</button>
           </div>
         </div>
+        <div class="voyage-real-row" id="voyageRealRow" hidden>
+          <span><small>剩餘</small><b id="voyageRemain">--</b><em>NM</em></span>
+          <span><small>對地船速</small><b id="voyageSog">--</b><em>kn</em></span>
+          <span><small>洋流</small><b id="voyageCurrent">--</b></span>
+          <span><small>預估抵達</small><b id="voyageEta">--</b></span>
+        </div>
         <div id="voyageAlert" class="voyage-alert" hidden aria-live="polite"></div>
       </div>
 
@@ -70,20 +76,6 @@
       <div class="nogo-recovery-pill" id="noGoRecoveryPill" hidden role="status" aria-live="polite">
         <span class="nogo-pill-text">船首正對來風會失速（進入航海禁區）</span>
         <button id="noGoRecoverBtn" class="nogo-recover-btn" type="button">落風脫困 46°</button>
-      </div>
-
-      <!-- RC Pool Relay & Captain's Lab Quick Bar -->
-      <div class="captain-lab-bar" id="captainLabBar" hidden aria-label="船長實驗室快速切換">
-        <span class="captain-lab-label">船長實驗室</span>
-        <div class="captain-lab-pills">
-          <button id="captainLabA" class="captain-lab-pill" data-lab="A" type="button" title="比較不同起跑位置對搶風與繞標的影響">A 起跑位</button>
-          <button id="captainLabB" class="captain-lab-pill" data-lab="B" type="button" title="固定帆角 45°，專心練習舵向控制">B 定角控舵</button>
-          <button id="captainLabC" class="captain-lab-pill" data-lab="C" type="button" title="觀察大幅轉舵造成的減速與煞車效應">C 舵的煞車</button>
-          <button id="captainLabD" class="captain-lab-pill" data-lab="D" type="button" title="對比急轉直角與圓弧繞標的船速維持">D 直角 vs 圓弧</button>
-          <button id="captainLabE" class="captain-lab-pill" data-lab="E" type="button" title="比較貼邊立即復活與退後助跑的出彎效率">E 貼邊 vs 助跑</button>
-          <button id="captainLabRelayBtn" class="captain-lab-pill rc-relay-launch" type="button" title="綜合運用實驗 A–E，挑戰水池逆時針 5 圈繞標計時賽">5圈計時賽</button>
-        </div>
-        <button id="captainLabMoreBtn" class="captain-lab-more" type="button" title="查看實驗室說明">說明</button>
       </div>
 
       <!-- iPad / Touch Dual-Stick Controller Overlay -->
@@ -189,9 +181,8 @@
       <div class="top-right">
         <a class="top-action" href="../" title="回 ASA 帆船課程入口">ASA 入口</a>
         <a class="top-action" href="../asa101/" title="ASA 101 課程互動程式">ASA 101</a>
-        <button id="captainLabBtn" class="top-action" type="button" title="開啟船長實驗室 A–E 與水池 5 圈繞標計時賽">實驗室</button>
-        <button id="openVoyage" class="top-action voyage-btn" type="button">遠航挑戰 <span>6 航線</span></button>
-        <button id="openAcademy" class="top-action accent" type="button">航海課程 <span>認證測驗</span></button>
+        <button id="openVoyage" class="top-action voyage-btn" type="button">遠航挑戰 <span>9 航線</span></button>
+        <a class="top-action accent" href="../asa101/#quiz" title="ASA 101 認證測驗（54 題）">認證測驗</a>
         <button id="toggleSound" class="top-action active" type="button" aria-pressed="true" title="開啟／靜音互動音效">音效</button>
         <button id="toggleAmbient" class="top-action active" type="button" aria-pressed="true" title="切換風聲／水聲／拍帆動態環境音">環境音</button>
         <button id="aboutModel" class="top-action" type="button" title="模型說明與教學依據">模型說明</button>
@@ -307,21 +298,7 @@
       <div class="coach-card" id="coachCard">
         <span id="situationLabel">調帆重點</span>
         <p id="situationTip">逐步放帆，讓氣流順著帆面通過。</p>
-        <button id="coachBeginnerBtn" class="coach-beginner-btn" type="button">新手必看：第 1 課 ↗</button>
-      </div>
-
-      <div class="mission-card" id="lessonMissionCard" hidden aria-label="目前跟練任務小抄">
-        <div class="mission-head">
-          <span id="missionBadge" class="mission-badge">任務 01</span>
-          <button id="closeMissionCard" type="button" aria-label="關閉任務小抄">×</button>
-        </div>
-        <strong id="missionTitle">認識船體、左右舷與受風側</strong>
-        <ol id="missionSteps" class="mission-steps"></ol>
-        <div id="missionStatus" class="mission-status" aria-live="polite"></div>
-        <div class="mission-actions">
-          <button id="missionMarkDone" class="mission-btn" type="button">✓ 標記學會</button>
-          <button id="missionNextBtn" class="mission-btn next" type="button">下一單元 →</button>
-        </div>
+        <a class="coach-beginner-btn" href="../asa101/">新手必看：ASA 101 課程 ↗</a>
       </div>
 
       <div class="voyage-chart-card" id="voyageChartCard">
@@ -665,8 +642,7 @@
         </div>
         <p class="sheet-label">課程與挑戰</p>
         <div class="sheet-grid">
-          <button type="button" data-proxy="openAcademy">航海課程</button>
-          <button type="button" data-proxy="captainLabBtn">實驗室</button>
+          <a href="../asa101/#quiz">認證測驗</a>
           <button type="button" data-proxy="openVoyage">遠航挑戰</button>
           <a href="../asa101/">ASA 101</a>
           <a href="../">ASA 入口</a>
@@ -700,38 +676,6 @@
       <div id="riggingMobile"></div>
     </div>
 
-    <!-- Slide-Over Academy, Courses & Quiz Drawer -->
-    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-    <aside class="lessons-drawer" id="lessonsDrawer" aria-label="航海互動課程與認證測驗" aria-hidden="true">
-      <div class="drawer-header">
-        <div>
-          <span class="block-label">航海互動學院</span>
-          <h2>航海課程與認證測驗</h2>
-        </div>
-        <button id="closeLessons" class="drawer-close" type="button" aria-label="關閉航行學院">×</button>
-      </div>
-
-      <div class="drawer-tabs" role="tablist" aria-label="學院分頁">
-        <button class="dtab-btn active" role="tab" aria-selected="true" data-dtab="asa101" type="button">基礎龍骨帆船</button>
-        <button class="dtab-btn" role="tab" aria-selected="false" data-dtab="asa103" type="button">基礎沿岸巡航</button>
-        <button class="dtab-btn" role="tab" aria-selected="false" data-dtab="quiz" type="button">認證測驗</button>
-      </div>
-
-      <div class="academy-en-summary" id="academyEnSummary" hidden></div>
-      <div class="drawer-body" id="academyBody">
-        <section class="dpane active" id="drawer-pane-asa101" role="tabpanel">
-          <div id="asa101List"></div>
-        </section>
-
-        <section class="dpane" id="drawer-pane-asa103" role="tabpanel" hidden>
-          <div id="asa103List"></div>
-        </section>
-
-        <section class="dpane" id="drawer-pane-quiz" role="tabpanel" hidden>
-          <div id="quizContainer"></div>
-        </section>
-      </div>
-    </aside>
   </div>
 
   <!-- About Modal -->
@@ -780,67 +724,9 @@
     <p id="glossaryBody"></p>
   </div>
 
-  <!-- Captain's Lab A-E Modal -->
-  <dialog id="captainLabModal" aria-labelledby="captainLabModalTitle">
-    <button class="dialog-close" id="closeCaptainLabModal" aria-label="關閉" type="button">×</button>
-    <span class="block-label">CAPTAIN'S LAB · 船長實驗室 A–E</span>
-    <h2 id="captainLabModalTitle">船長實驗室 · 操控與繞標探究</h2>
-    <p class="captain-lab-intro">選擇一項實驗情境，直接套用對應的風場、船位與帆具設定，在 3D 海面或繞標池中觀察差異。</p>
-    <div id="captainLabList" class="captain-lab-list">
-      <div class="captain-lab-card featured">
-        <div>
-          <span class="lab-code">FINAL CHALLENGE · 綜合實戰</span>
-          <h3>水池綜合挑戰：5 圈繞標計時賽</h3>
-          <p>綜合運用實驗 A–E 所學的起跑選位、控舵與圓弧繞標技巧，在方形水池內逆時針繞中央浮標完成 5 圈計時挑戰。</p>
-        </div>
-        <button class="captain-lab-launch rc-relay-launch" type="button">開始 5 圈計時賽</button>
-      </div>
-      <div class="captain-lab-card">
-        <div>
-          <span class="lab-code">LAB A</span>
-          <h3>起跑位選擇</h3>
-          <p>比較不同起跑位置與初始航向，觀察誰能最快進入順暢受風區並搶占內線。</p>
-        </div>
-        <button class="captain-lab-launch" data-lab="A" type="button">啟動實驗 A</button>
-      </div>
-      <div class="captain-lab-card">
-        <div>
-          <span class="lab-code">LAB B</span>
-          <h3>懶人定角 45° 只控舵</h3>
-          <p>將帆角固定在 45°，只靠左右轉舵繞標，體會單純控舵在各風向上的速度極限。</p>
-        </div>
-        <button class="captain-lab-launch" data-lab="B" type="button">啟動實驗 B</button>
-      </div>
-      <div class="captain-lab-card">
-        <div>
-          <span class="lab-code">LAB C</span>
-          <h3>舵的煞車效應</h3>
-          <p>體會急打大舵角時船尾產生的橫向水阻如何像煞車一樣消耗船速。</p>
-        </div>
-        <button class="captain-lab-launch" data-lab="C" type="button">啟動實驗 C</button>
-      </div>
-      <div class="captain-lab-card">
-        <div>
-          <span class="lab-code">LAB D</span>
-          <h3>直角轉彎 vs 圓弧繞標</h3>
-          <p>對比急轉直角與平順圓弧繞標，觀察何者能保留動能並更快通過浮標。</p>
-        </div>
-        <button class="captain-lab-launch" data-lab="D" type="button">啟動實驗 D</button>
-      </div>
-      <div class="captain-lab-card">
-        <div>
-          <span class="lab-code">LAB E</span>
-          <h3>貼邊復活 vs 退後助跑</h3>
-          <p>當碰觸池壁或界線時，比較「貼邊立即復活」與「退後預留助跑空間」的出彎加速差異。</p>
-        </div>
-        <button class="captain-lab-launch" data-lab="E" type="button">啟動實驗 E</button>
-      </div>
-    </div>
-  </dialog>
-
-  <div class="version-badge" id="versionBadge">v3.1.1</div>
-  <script src="i18n.js?v=3.1.1"></script>
-  <script type="module" src="app.js?v=3.1.1"></script>
+  <div class="version-badge" id="versionBadge">v3.2.0</div>
+  <script src="i18n.js?v=3.2.0"></script>
+  <script type="module" src="app.js?v=3.2.0"></script>
   <script>
     setTimeout(function () {
       if (window.__sailingAppReady) return;

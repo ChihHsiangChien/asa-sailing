@@ -1006,7 +1006,7 @@ export function createVessel(heelGroup) {
   let rigHighlightKey = null;
   // Highlight overlay: a 1px THREE.Line colour change is invisible on a
   // phone (and several lines are already yellow/orange), so the operated
-  // line gets a thick pulsing tube + glow + name label, drawn through the
+  // line gets a slim pulsing tube + glow + name label, drawn through the
   // sail (depthTest off) so it reads at a glance in any view.
   const RIG_LABELS = {
     mainHalyard: ['主帆升帆索', 'Main Halyard'], mainsheet: ['主帆繚繩', 'Mainsheet'],
@@ -1025,8 +1025,8 @@ export function createVessel(heelGroup) {
   const rigHiGlowMat = new THREE.MeshBasicMaterial({ color: '#ff7a00', depthTest: false, transparent: true, opacity: 0.35 });
   const rigHiSegs = [];
   for (let i = 0; i < 4; i++) {
-    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 1, 10, 1, true), rigHiGlowMat);
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 10, 1, true), rigHiCoreMat);
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 1, 10, 1, true), rigHiGlowMat);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 10, 1, true), rigHiCoreMat);
     glow.renderOrder = 998; core.renderOrder = 999;
     glow.frustumCulled = core.frustumCulled = false;
     rigHiGroup.add(glow, core);
@@ -1036,7 +1036,7 @@ export function createVessel(heelGroup) {
   rigHiLabelCanvas.width = 640; rigHiLabelCanvas.height = 112;
   const rigHiLabelTex = new THREE.CanvasTexture(rigHiLabelCanvas);
   const rigHiLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: rigHiLabelTex, depthTest: false, transparent: true }));
-  rigHiLabel.scale.set(4.4, 0.77, 1);
+  rigHiLabel.scale.set(3.6, 0.63, 1);
   rigHiLabel.renderOrder = 1000;
   rigHiLabel.frustumCulled = false;
   rigHiGroup.add(rigHiLabel);
@@ -1072,7 +1072,7 @@ export function createVessel(heelGroup) {
     const pts = rigLinePoints(rigHighlightKey);
     if (pts.length < 2) { rigHiGroup.visible = false; return; }
     rigHiGroup.visible = true;
-    const pulse = 1 + 0.38 * Math.sin(performance.now() / 150);
+    const pulse = 1 + 0.15 * Math.sin(performance.now() / 220);
     let longest = 0; let labelAt = null;
     rigHiSegs.forEach((seg, i) => {
       if (i >= pts.length - 1) { seg.glow.visible = seg.core.visible = false; return; }
@@ -1089,7 +1089,7 @@ export function createVessel(heelGroup) {
       if (len > longest) { longest = len; labelAt = _hiMid.clone(); }
     });
     if (labelAt) rigHiLabel.position.set(labelAt.x, clamp(labelAt.y + 0.85, 3.4, 4.8), labelAt.z);
-    rigHiGlowMat.opacity = 0.28 + 0.16 * Math.sin(performance.now() / 150);
+    rigHiGlowMat.opacity = 0.2 + 0.07 * Math.sin(performance.now() / 220);
   }
   function setRigHighlight(key) {
     rigHighlightKey = key;

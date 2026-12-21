@@ -215,6 +215,100 @@ export const VOYAGE_ROUTES = {
       gustShift: -18,
       label: '暴風颮線區 (28 kt) · 建議立即縮帆！'
     }
+  },
+  keelung_okinawa: {
+    id: 'keelung_okinawa',
+    code: 'ROUTE 07 · 真實航線',
+    title: '基隆 → 沖繩那霸',
+    subtitle: 'Keelung to Naha, Okinawa',
+    difficulty: '遠洋 · 黑潮與東北季風',
+    distanceNm: 330,
+    windFrom: 45,
+    windSpeed: 18,
+    startHeading: 92,
+    parSec: 260,
+    skills: ['借黑潮北上順流', '東北季風頂風取捨', '夜航與進港導航'],
+    summary: '真實航線縮放模型：基隆外海出發，經彭佳嶼、黑潮軸心、與那國水道、慶良間群島到那霸，實際約 330 海里。東北季風迎面，航向東北是頂風段；關鍵決策是切入黑潮（北上約 2 節）借流加速並修正偏航，同時避開釣魚台迴避區，後段進入夜航。教學縮放模型，非導航用途。',
+    realWorld: {
+      fromZh: '基隆外海', toZh: '沖繩那霸', fromEn: 'Off Keelung', toEn: 'Naha, Okinawa',
+      realNm: 330, scaleNmPerUnit: 0.594,
+      noteZh: '特殊之處：黑潮北上約 2 節是免費推力，但也會把船推偏航線；東北季風讓東北航向變頂風，借流與搶風要一起算。',
+      noteEn: 'What makes it special: the Kuroshio adds about 2 kn of northward push but also sets you off track, while the NE monsoon turns the NE course into a beat.',
+      decisionZh: '決策：早切入黑潮軸心借流，航向預留偏流修正角；夜航段降速保舵效。',
+      decisionEn: 'Decision: cut into the Kuroshio axis early, crab into the set, and slow down at night to keep steerage.'
+    },
+    waypoints: [
+      { id: 'WP1', label: '彭佳嶼外海', labelEn: 'Off Pengjia Islet', x: 55, z: -70, radius: 30 },
+      { id: 'WP2', label: '黑潮軸心', labelEn: 'Kuroshio axis', x: 150, z: -150, radius: 34 },
+      { id: 'WP3', label: '與那國水道', labelEn: 'Yonaguni Channel', x: 260, z: -215, radius: 34 },
+      { id: 'WP4', label: '慶良間群島', labelEn: 'Kerama Islands', x: 380, z: -265, radius: 32 },
+      { id: 'FIN', label: '那霸港', labelEn: 'Naha Port', x: 470, z: -300, radius: 34, isFinish: true }
+    ],
+    islands: [
+      { name: '彭佳嶼', nameEn: 'Pengjia Islet', x: 18, z: -105, r: 15, lighthouse: true },
+      { name: '釣魚台迴避區', nameEn: 'Diaoyutai avoidance area', x: 195, z: -95, r: 27 },
+      { name: '慶良間礁區', nameEn: 'Kerama reefs', x: 405, z: -225, r: 20 }
+    ],
+    coast: [
+      { labelZh: '台灣北部', labelEn: 'Northern Taiwan', points: [[-110, 70], [-35, 28], [12, 48], [38, 100], [-8, 165], [-95, 150]] },
+      { labelZh: '沖繩本島', labelEn: 'Okinawa Island', points: [[425, -365], [525, -392], [592, -338], [545, -282], [458, -272]] }
+    ],
+    currents: [
+      { x: 120, z: -115, r: 135, dirDeg: 40, speedKn: 2.0, labelZh: '黑潮北上 2.0 kn', labelEn: 'Kuroshio northward 2.0 kn' },
+      { x: 285, z: -225, r: 155, dirDeg: 55, speedKn: 1.8, labelZh: '黑潮北上 1.8 kn', labelEn: 'Kuroshio northward 1.8 kn' },
+      { x: 425, z: -285, r: 115, dirDeg: 70, speedKn: 1.2, labelZh: '黑潮邊緣 1.2 kn', labelEn: 'Kuroshio edge 1.2 kn' }
+    ],
+    windPhases: [
+      { afterWp: 2, windFrom: 60, windSpeed: 15, labelZh: '東北季風稍緩，風向轉東北東', labelEn: 'Monsoon eases, wind veers ENE' },
+      { afterWp: 3, windFrom: 75, windSpeed: 12, labelZh: '入夜：風速下降，靠燈塔與海圖進港', labelEn: 'Nightfall: wind drops, navigate by lights and chart' }
+    ],
+    nightAfterWp: 3
+  },
+  anping_penghu: {
+    id: 'anping_penghu',
+    code: 'ROUTE 08 · 真實航線',
+    title: '安平 → 澎湖馬公',
+    subtitle: 'Anping to Magong, Penghu',
+    difficulty: '海峽 · 季風與水道流',
+    distanceNm: 48,
+    windFrom: 45,
+    windSpeed: 20,
+    startHeading: 320,
+    parSec: 170,
+    skills: ['澎湖水道搶流', '東北季風側風控傾', '淺礁漁網避讓'],
+    summary: '真實航線縮放模型：台南安平出發，橫越台灣海峽，經澎湖水道、跨海大橋地標到馬公，實際約 48 海里。冬季東北季風強勁，海峽表層流偏南先逆流，進澎湖水道後北向背景流約 2 節順流加速；退潮時水道流轉弱轉南，搶流時機決定快慢。教學縮放模型，非導航用途。',
+    realWorld: {
+      fromZh: '台南安平', toZh: '澎湖馬公', fromEn: 'Anping, Tainan', toEn: 'Magong, Penghu',
+      realNm: 48, scaleNmPerUnit: 0.162,
+      noteZh: '特殊之處：同一趟先逆海峽南向流、再順澎湖水道北向流，流向翻轉；東北季風 20 節側風壓傾，縮帆與搶流要同時決策。',
+      noteEn: 'What makes it special: you first fight the southward strait flow, then ride the northward Penghu Channel current, in a 20 kn NE monsoon beam wind.',
+      decisionZh: '決策：提早西切進水道搶北向流，退潮前通過水道；側傾過大先縮帆再搶流。',
+      decisionEn: 'Decision: cut west into the channel early to catch the northward flow before the ebb, and reef before chasing current if heel builds.'
+    },
+    waypoints: [
+      { id: 'WP1', label: '澎湖水道南口', labelEn: 'Penghu Channel south entrance', x: -55, z: -85, radius: 28 },
+      { id: 'WP2', label: '澎湖水道北段', labelEn: 'Penghu Channel north reach', x: -105, z: -165, radius: 28 },
+      { id: 'WP3', label: '跨海大橋地標', labelEn: 'Penghu Great Bridge landmark', x: -150, z: -215, radius: 28 },
+      { id: 'FIN', label: '馬公港', labelEn: 'Magong Port', x: -178, z: -248, radius: 30, isFinish: true }
+    ],
+    islands: [
+      { name: '漁網區', nameEn: 'Fishing net area', x: -72, z: -118, r: 17 },
+      { name: '淺礁區', nameEn: 'Shallow reef', x: -132, z: -188, r: 15 },
+      { name: '澎湖島礁', nameEn: 'Penghu islets', x: -205, z: -205, r: 18, lighthouse: true }
+    ],
+    coast: [
+      { labelZh: '台灣本島', labelEn: 'Taiwan', points: [[55, 85], [98, -35], [72, -185], [125, -305], [200, -285], [175, 70]] },
+      { labelZh: '澎湖群島', labelEn: 'Penghu Islands', points: [[-268, -178], [-212, -198], [-192, -262], [-235, -305], [-292, -262]] }
+    ],
+    currents: [
+      { x: -15, z: -35, r: 85, dirDeg: 185, speedKn: 0.7, labelZh: '海峽南向流 0.7 kn', labelEn: 'Strait southward flow 0.7 kn', untilWp: 1 },
+      { x: -82, z: -132, r: 95, dirDeg: 352, speedKn: 1.9, labelZh: '澎湖水道北向流 1.9 kn', labelEn: 'Penghu Channel northward 1.9 kn', untilWp: 2 },
+      { x: -118, z: -185, r: 85, dirDeg: 178, speedKn: 0.6, labelZh: '退潮轉南流 0.6 kn', labelEn: 'Ebb flow turns south 0.6 kn', afterWp: 2 }
+    ],
+    windPhases: [
+      { afterWp: 1, windFrom: 52, windSpeed: 22, labelZh: '水道口季風加速，陣風增強', labelEn: 'Monsoon accelerates through the channel' },
+      { afterWp: 2, windFrom: 40, windSpeed: 16, labelZh: '接近澎湖，風勢稍緩', labelEn: 'Wind eases near Penghu' }
+    ]
   }
 };
 
@@ -225,203 +319,22 @@ export const VOYAGE_ROUTE_LIST = [
   VOYAGE_ROUTES.coastal_squall,
   VOYAGE_ROUTES.downwind_spinnaker,
   VOYAGE_ROUTES.double_front_slalom,
-  VOYAGE_ROUTES.gale_endurance
+  VOYAGE_ROUTES.gale_endurance,
+  VOYAGE_ROUTES.keelung_okinawa,
+  VOYAGE_ROUTES.anping_penghu
 ];
-
-// Standalone RC Pool Relay route (separate from open-water 遠航挑戰 routes)
-export const RC_POOL_ROUTE = {
-  id: 'rc_pool_relay',
-  code: 'POOL · 接力賽',
-  title: '遙控帆船繞標接力賽',
-  subtitle: 'RC Pool Relay · 5-Lap CCW Challenge',
-  difficulty: '競技 · 方形水池 5 圈計時',
-  distanceNm: 1.6,
-  windFrom: 345,
-  windSpeed: 12,
-  startHeading: 310,
-  startPos: { x: 38, z: -34 },
-  parSec: 110,
-  isPoolArena: true,
-  poolHalfSize: 70,
-  centerBuoyRadius: 9,
-  totalLaps: 5,
-  maxSingleTurnDeg: 105,
-  skills: ['四象限逆時針繞標', '貼壁與中心標避讓', '圓弧控舵防轉向過度'],
-  summary: '在標準方形水池中進行 5 圈逆時針 (Q1→Q2→Q3→Q4) 繞標計時賽！固定來自 Q1/Q2 的單向風，觸碰池壁、中央浮標或單次轉向過度 (>90°) 將受罰並退回前一象限安全入口。',
-  waypoints: [
-    { id: 'Q2', label: 'Q2 西北象限標', x: -36, z: -36, radius: 28, quadrant: 1 },
-    { id: 'Q3', label: 'Q3 西南象限標', x: -36, z: 36, radius: 28, quadrant: 2 },
-    { id: 'Q4', label: 'Q4 東南象限標', x: 36, z: 36, radius: 28, quadrant: 3 },
-    { id: 'Q1', label: 'Q1 起終點門', x: 36, z: -36, radius: 28, quadrant: 0, isFinish: true }
-  ],
-  islands: []
-};
-
-export const POOL_ROUTES = {
-  rc_pool_relay: RC_POOL_ROUTE
-};
-
-// =============================================================================
-// 船長實驗室 A–E (Captain's Labs Presets for Pool & Maneuver Experiments)
-// =============================================================================
-export const CAPTAIN_LABS = [
-  {
-    id: 'lab_a',
-    code: 'LAB A',
-    title: '起跑位選擇（上風 vs 下風）',
-    subtitle: 'Windward vs Leeward Start',
-    description: '單船對比「上風有利端」與「下風落後端」兩種起跑位置：觀察哪一側能搶先取得乾淨風道並以最短時間繞過 Q2 第一標。',
-    routeId: 'rc_pool_relay',
-    startPos: { x: 48, z: -20 },
-    startHeading: 320,
-    windFrom: 345,
-    windSpeed: 12,
-    autoTrim: true,
-    fixedMain: null,
-    fixedJib: null,
-    sailLocked: false,
-    resetMode: 'backed_up',
-    rudderBrakeDemo: false,
-    roundingGuide: null,
-    variants: [
-      {
-        id: 'windward',
-        label: '上風有利端',
-        startPos: { x: 48, z: -20 },
-        startHeading: 320,
-        tip: '實驗 A [上風有利端]：從 Q1 上風側起跑，高度佔優，可順暢切過 Q2 第一標！（再點一次 LAB A 切換「下風端」對比）'
-      },
-      {
-        id: 'leeward',
-        label: '下風落後端',
-        startPos: { x: 24, z: -48 },
-        startHeading: 300,
-        tip: '實驗 A [下風落後端]：從貼近中心標的下風側起跑，空間受限且易撞標，體會起跑選位的劣勢！（再點一次 LAB A 切回「上風端」）'
-      }
-    ],
-    tip: '實驗 A [上風有利端]：從 Q1 上風側起跑，高度佔優，可順暢切過 Q2 第一標！（再點一次 LAB A 切換「下風端」對比）'
-  },
-  {
-    id: 'lab_b',
-    code: 'LAB B',
-    title: '懶人定角 45° 只控舵',
-    subtitle: 'Fixed 45° Sail, Steering Only',
-    description: '將主帆與前帆固定在 45° 萬用折衷角，關閉自動調帆，專心練習只靠舵柄完成四象限繞標。',
-    routeId: 'rc_pool_relay',
-    startPos: { x: 38, z: -34 },
-    startHeading: 305,
-    windFrom: 345,
-    windSpeed: 12,
-    autoTrim: false,
-    fixedMain: 45,
-    fixedJib: 45,
-    sailLocked: true,
-    resetMode: 'backed_up',
-    rudderBrakeDemo: false,
-    roundingGuide: null,
-    tip: '實驗 B：帆角已鎖定在 45°！雙手專注控舵，體會單靠航向變化也能完成整圈繞標。'
-  },
-  {
-    id: 'lab_c',
-    code: 'LAB C',
-    title: '舵的煞車效應',
-    subtitle: 'Rudder Braking Test',
-    description: '在高速橫風航行時比較「猛打滿舵」與「小幅修舵」的船速變化，觀察大舵角造成的顯著減速阻力。',
-    routeId: 'rc_pool_relay',
-    startPos: { x: 42, z: -42 },
-    startHeading: 265,
-    windFrom: 345,
-    windSpeed: 14,
-    autoTrim: true,
-    fixedMain: null,
-    fixedJib: null,
-    sailLocked: false,
-    resetMode: 'backed_up',
-    rudderBrakeDemo: true,
-    roundingGuide: null,
-    tip: '實驗 C：觀察船速表！連續大角度壓舵會像踩煞車一樣拖慢船速，微調舵角才能保住動能。'
-  },
-  {
-    id: 'lab_d',
-    code: 'LAB D',
-    title: '直角轉彎 vs 圓弧繞標',
-    subtitle: 'Square vs Arc Rounding',
-    description: '對比急轉 90° 的直角折線與順暢的大圓弧繞標軌跡，體會圓弧過彎如何兼顧速度並避免轉向過度罰則。',
-    routeId: 'rc_pool_relay',
-    startPos: { x: 44, z: -18 },
-    startHeading: 350,
-    windFrom: 345,
-    windSpeed: 12,
-    autoTrim: true,
-    fixedMain: null,
-    fixedJib: null,
-    sailLocked: false,
-    resetMode: 'backed_up',
-    rudderBrakeDemo: false,
-    roundingGuide: 'arc',
-    tip: '實驗 D：提早用大圓弧繞過中央浮標！急轉超過 90° 不只掉速，還會觸發水池過舵罰則。'
-  },
-  {
-    id: 'lab_e',
-    code: 'LAB E',
-    title: '貼邊復活 vs 退後助跑',
-    subtitle: 'Boundary vs Backed-Up Reset',
-    description: '刻意靠近池壁或浮標觸發重置，切換比較「退後助跑」與「貼邊復活」兩種重置位置對重新加速的影響。',
-    routeId: 'rc_pool_relay',
-    startPos: { x: 56, z: -56 },
-    startHeading: 315,
-    windFrom: 345,
-    windSpeed: 12,
-    autoTrim: true,
-    fixedMain: null,
-    fixedJib: null,
-    sailLocked: false,
-    resetMode: 'backed_up',
-    rudderBrakeDemo: false,
-    roundingGuide: null,
-    variants: [
-      {
-        id: 'backed_up',
-        label: '退後助跑模式',
-        startPos: { x: 56, z: -56 },
-        startHeading: 315,
-        resetMode: 'backed_up',
-        tip: '實驗 E [退後助跑]：觸壁後會退回前一象限安全通道，保留充足助跑空間！（再點一次 LAB E 切換「貼邊復活」）'
-      },
-      {
-        id: 'boundary',
-        label: '貼邊復活模式',
-        startPos: { x: 56, z: -56 },
-        startHeading: 315,
-        resetMode: 'boundary',
-        tip: '實驗 E [貼邊復活]：觸壁後在牆角附近復活，角度受限且容易再次觸壁！（再點一次 LAB E 切回「退後助跑」）'
-      }
-    ],
-    tip: '實驗 E [退後助跑]：觸壁後會退回前一象限安全通道，保留充足助跑空間！（再點一次 LAB E 切換「貼邊復活」）'
-  }
-];
-
-export const CAPTAIN_LAB_MAP = Object.fromEntries(CAPTAIN_LABS.map((lab) => [lab.id, lab]));
-
-if (typeof window !== 'undefined') {
-  window.CAPTAIN_LABS = CAPTAIN_LABS;
-  window.CAPTAIN_LAB_MAP = CAPTAIN_LAB_MAP;
-  window.RC_POOL_ROUTE = RC_POOL_ROUTE;
-  window.POOL_ROUTES = POOL_ROUTES;
-}
 
 export function getVoyageRoute(routeId) {
-  return VOYAGE_ROUTES[routeId] || POOL_ROUTES[routeId] || null;
+  return VOYAGE_ROUTES[routeId] || null;
 }
 
 export function createVoyageSession(routeId, options = {}) {
-  const route = VOYAGE_ROUTES[routeId] || POOL_ROUTES[routeId] || VOYAGE_ROUTES.upwind_beat;
+  const route = VOYAGE_ROUTES[routeId] || VOYAGE_ROUTES.upwind_beat;
   const startX = options.startPos?.x ?? route.startPos?.x ?? 0;
   const startZ = options.startPos?.z ?? route.startPos?.z ?? 0;
   const session = {
     routeId: route.id,
     route,
-    labId: options.labId || null,
     active: true,
     finished: false,
     x: startX,
@@ -434,6 +347,9 @@ export function createVoyageSession(routeId, options = {}) {
     groundingCooldown: 0,
     inSquall: false,
     windShiftTriggered: false,
+    windPhaseIdx: -1,
+    currentKey: null,
+    night: false,
     peakSpeed: 0,
     peakHeel: 0,
     tacksCount: 0,
@@ -442,37 +358,20 @@ export function createVoyageSession(routeId, options = {}) {
     lastTrailX: startX,
     lastTrailZ: startZ
   };
-  if (route.isPoolArena) {
-    session.rcPool = {
-      lap: 1,
-      totalLaps: route.totalLaps || 5,
-      quadrant: 0,
-      penalties: 0,
-      resetMode: options.resetMode || 'backed_up',
-      lastHeading: options.startHeading ?? route.startHeading ?? 310,
-      maneuverTurnAccum: 0,
-      lastTurnSign: 0,
-      straightTimer: 0,
-      penaltyCooldown: 0
-    };
-  }
   return session;
 }
 
-const RC_POOL_SAFE_ENTRIES = {
-  backed_up: [
-    { x: 40, z: -20, heading: 315, label: 'Q1 安全助跑點' },
-    { x: -20, z: -40, heading: 225, label: 'Q2 安全助跑點' },
-    { x: -40, z: 20, heading: 135, label: 'Q3 安全助跑點' },
-    { x: 20, z: 40, heading: 45, label: 'Q4 安全助跑點' }
-  ],
-  boundary: [
-    { x: 56, z: -56, heading: 300, label: 'Q1 貼邊復活點' },
-    { x: -56, z: -56, heading: 210, label: 'Q2 貼邊復活點' },
-    { x: -56, z: 56, heading: 120, label: 'Q3 貼邊復活點' },
-    { x: 56, z: 56, heading: 30, label: 'Q4 貼邊復活點' }
-  ]
-};
+export function remainingNm(session) {
+  const route = session.route;
+  if (!route.realWorld) return null;
+  let units = 0;
+  let px = session.x; let pz = session.z;
+  for (let i = session.wpIndex; i < route.waypoints.length; i++) {
+    units += Math.hypot(route.waypoints[i].x - px, route.waypoints[i].z - pz);
+    px = route.waypoints[i].x; pz = route.waypoints[i].z;
+  }
+  return units * route.realWorld.scaleNmPerUnit;
+}
 
 export function computeVoyageStars(session) {
   if (!session || !session.finished) return 0;
@@ -517,6 +416,35 @@ export function stepVoyagePhysics(session, state, dt) {
   session.x += fwdX * dUnits;
   session.z += fwdZ * dUnits;
   session.distanceUnits += dUnits;
+
+  // Ocean current set & drift (real-world routes): vector added to track.
+  let current = null;
+  if (route.currents) {
+    for (const c of route.currents) {
+      if (c.afterWp != null && session.wpIndex < c.afterWp) continue;
+      if (c.untilWp != null && session.wpIndex >= c.untilWp) continue;
+      const d = Math.hypot(session.x - c.x, session.z - c.z);
+      if (d < c.r) {
+        const fall = 1 - 0.45 * (d / c.r);
+        const kn = c.speedKn * fall;
+        if (!current || kn > current.speedKn) current = { ...c, speedKn: kn };
+      }
+    }
+  }
+  let sogKn = Math.max(0, state.speed);
+  if (current) {
+    const cRad = current.dirDeg * DEG2RAD;
+    const drift = current.speedKn * VISUAL_SPEED_SCALE * effectiveDt;
+    session.x += Math.sin(cRad) * drift;
+    session.z += -Math.cos(cRad) * drift;
+    const vx = Math.sin(hRad) * state.speed + Math.sin(cRad) * current.speedKn;
+    const vz = -Math.cos(hRad) * state.speed - Math.cos(cRad) * current.speedKn;
+    sogKn = Math.hypot(vx, vz);
+  }
+  const currentEntered = current && session.currentKey !== current.labelEn ? current : null;
+  session.currentKey = current ? current.labelEn : null;
+  session.current = current;
+  session.sogKn = sogKn;
 
   // Record telemetry stats & detect tack/gybe flips
   if (state.speed > session.peakSpeed) session.peakSpeed = state.speed;
@@ -568,100 +496,8 @@ export function stepVoyagePhysics(session, state, dt) {
   // Check waypoint rounding (and 5-lap RC pool quadrant progression)
   let roundedWp = null;
   let windShiftNow = false;
-  let lapCompleted = false;
-  let penaltyNotice = null;
-  let labFeedback = null;
 
-  if (route.isPoolArena && session.rcPool) {
-    const rc = session.rcPool;
-    if (rc.penaltyCooldown > 0) {
-      rc.penaltyCooldown = Math.max(0, rc.penaltyCooldown - dt);
-    }
-
-    // Track single-maneuver turn accumulation for >90° oversteer rule
-    const dHeading = wrap180(state.heading - rc.lastHeading);
-    rc.lastHeading = state.heading;
-    const turnRate = Math.abs(dHeading) / Math.max(effectiveDt, 0.001);
-    if (Math.abs(dHeading) > 0.15 && turnRate > 4) {
-      const sign = Math.sign(dHeading);
-      if (rc.lastTurnSign !== 0 && sign !== rc.lastTurnSign) {
-        rc.maneuverTurnAccum = 0;
-      }
-      rc.lastTurnSign = sign;
-      rc.maneuverTurnAccum += Math.abs(dHeading);
-      rc.straightTimer = 0;
-    } else {
-      rc.straightTimer += effectiveDt;
-      if (rc.straightTimer >= 0.55) {
-        rc.maneuverTurnAccum = 0;
-        rc.lastTurnSign = 0;
-      }
-    }
-
-    // Check pool arena rule violations: wall hit, center buoy hit, or >90° oversteer
-    const half = route.poolHalfSize || 70;
-    const wallMargin = 5.5;
-    const centerBuoyMin = (route.centerBuoyRadius || 9) + 5;
-    const maxTurn = route.maxSingleTurnDeg || 105;
-
-    let violation = null;
-    if (Math.abs(session.x) >= half - wallMargin || Math.abs(session.z) >= half - wallMargin) {
-      violation = { reason: 'wall', label: '觸碰水池邊壁！' };
-    } else if (Math.hypot(session.x, session.z) <= centerBuoyMin) {
-      violation = { reason: 'center_buoy', label: '碰撞中央圓柱浮標！' };
-    } else if (rc.maneuverTurnAccum > maxTurn) {
-      violation = { reason: 'oversteer', label: '單次轉向過度 (>90°)！' };
-    }
-
-    if (violation && rc.penaltyCooldown <= 0) {
-      rc.penalties += 1;
-      session.groundings += 1;
-      rc.penaltyCooldown = 2.0;
-      rc.maneuverTurnAccum = 0;
-      rc.lastTurnSign = 0;
-      const modeList = RC_POOL_SAFE_ENTRIES[rc.resetMode] || RC_POOL_SAFE_ENTRIES.backed_up;
-      const entry = modeList[session.wpIndex % modeList.length];
-      session.x = entry.x;
-      session.z = entry.z;
-      rc.lastHeading = entry.heading;
-      penaltyNotice = {
-        reason: violation.reason,
-        message: `犯規：${violation.label} 已重置至${entry.label}（罰則 +1）`,
-        resetX: entry.x,
-        resetZ: entry.z,
-        resetHeading: entry.heading,
-        penalties: rc.penalties
-      };
-    }
-
-    // Check quadrant waypoint rounding (Q2 -> Q3 -> Q4 -> Q1)
-    const targetWp = route.waypoints[session.wpIndex];
-    if (targetWp && !penaltyNotice) {
-      const dWp = Math.hypot(targetWp.x - session.x, targetWp.z - session.z);
-      if (dWp <= targetWp.radius) {
-        roundedWp = targetWp;
-        rc.quadrant = targetWp.quadrant;
-        if (session.labId === 'lab_a' && rc.lap === 1 && session.wpIndex === 0) {
-          session.labFirstBuoySec = session.elapsedSec;
-          labFeedback = `LAB A 抵達第一標 Q2 耗時 ${session.elapsedSec.toFixed(1)}s（船速 ${state.speed.toFixed(1)} kn）`;
-        } else if (session.labId === 'lab_d') {
-          labFeedback = `LAB D 過標 ${targetWp.id} 保持船速 ${state.speed.toFixed(1)} kn（單次轉角 ${Math.round(rc.maneuverTurnAccum)}°）`;
-        }
-        session.wpIndex += 1;
-        if (session.wpIndex >= route.waypoints.length) {
-          if (rc.lap < rc.totalLaps) {
-            rc.lap += 1;
-            session.wpIndex = 0;
-            lapCompleted = true;
-          } else {
-            lapCompleted = true;
-            session.finished = true;
-            session.active = false;
-          }
-        }
-      }
-    }
-  } else {
+  {
     let targetWp = route.waypoints[session.wpIndex];
     if (targetWp) {
       const dWp = Math.hypot(targetWp.x - session.x, targetWp.z - session.z);
@@ -699,6 +535,20 @@ export function stepVoyagePhysics(session, state, dt) {
   const squallEntered = insideSquall && !session.inSquall;
   session.inSquall = insideSquall;
 
+  // Real-route wind phases (monsoon easing / nightfall) by waypoint progress.
+  let windPhaseNow = null;
+  if (route.windPhases) {
+    route.windPhases.forEach((ph, i) => {
+      if (session.wpIndex >= ph.afterWp) {
+        targetWindFrom = ph.windFrom;
+        targetWindSpeed = ph.windSpeed;
+        if (session.windPhaseIdx < i) { session.windPhaseIdx = i; windPhaseNow = ph; }
+      }
+    });
+  }
+  const nightNow = route.nightAfterWp != null && session.wpIndex >= route.nightAfterWp && !session.night;
+  if (route.nightAfterWp != null) session.night = session.wpIndex >= route.nightAfterWp;
+
   const activeWp = route.waypoints[Math.min(session.wpIndex, route.waypoints.length - 1)];
   const bdx = activeWp.x - session.x;
   const bdz = activeWp.z - session.z;
@@ -707,12 +557,6 @@ export function stepVoyagePhysics(session, state, dt) {
     dUnits,
     roundedWp,
     grounded,
-    penaltyNotice,
-    labFeedback,
-    lapCompleted,
-    lapNumber: session.rcPool ? session.rcPool.lap : null,
-    totalLaps: session.rcPool ? session.rcPool.totalLaps : null,
-    quadrant: session.rcPool ? session.rcPool.quadrant : null,
     finished: session.finished,
     inSquall: insideSquall,
     squallEntered,
@@ -720,13 +564,21 @@ export function stepVoyagePhysics(session, state, dt) {
     targetWindFrom,
     targetWindSpeed,
     distToWpNm: Math.hypot(bdx, bdz) / UNITS_PER_NM,
-    bearingDeg: wrap360(Math.atan2(bdx, -bdz) * 180 / Math.PI)
+    bearingDeg: wrap360(Math.atan2(bdx, -bdz) * 180 / Math.PI),
+    current,
+    currentEntered,
+    sogKn,
+    windPhaseNow,
+    nightNow,
+    night: session.night,
+    remainingNm: remainingNm(session),
+    etaHours: sogKn > 0.5 ? remainingNm(session) / sogKn : null
   };
 
   if (session.finished) {
     result.summaryStats = {
       elapsedSec: session.elapsedSec,
-      distanceNm: session.distanceUnits / UNITS_PER_NM,
+      distanceNm: route.realWorld ? route.realWorld.realNm : session.distanceUnits / UNITS_PER_NM,
       groundings: session.groundings,
       peakSpeed: session.peakSpeed,
       peakHeel: session.peakHeel,
@@ -743,95 +595,11 @@ export function stepVoyagePhysics(session, state, dt) {
 // =============================================================================
 export function buildVoyageWorld(THREE, routeOrId) {
   const route = typeof routeOrId === 'string'
-    ? (VOYAGE_ROUTES[routeOrId] || POOL_ROUTES[routeOrId] || VOYAGE_ROUTES.upwind_beat)
+    ? (VOYAGE_ROUTES[routeOrId] || VOYAGE_ROUTES.upwind_beat)
     : routeOrId;
   const group = new THREE.Group();
   group.name = 'voyageWorld';
   const markMeshes = [];
-
-  // RC Pool Arena: square pool walls, quadrant dividers, and central cylindrical buoy
-  if (route.isPoolArena) {
-    const half = route.poolHalfSize || 70;
-    const span = half * 2;
-    const wallThick = 1.8;
-    const wallHeight = 2.6;
-    const wallMat = new THREE.MeshStandardMaterial({
-      color: 0x1d4d6b,
-      roughness: 0.45,
-      metalness: 0.25
-    });
-    const wallTrimMat = new THREE.MeshBasicMaterial({
-      color: 0x38d6f5,
-      transparent: true,
-      opacity: 0.72
-    });
-    const nsWallGeo = new THREE.BoxGeometry(span + wallThick, wallHeight, wallThick);
-    const ewWallGeo = new THREE.BoxGeometry(wallThick, wallHeight, span + wallThick);
-    const nsTrimGeo = new THREE.BoxGeometry(span + wallThick, 0.22, 0.35);
-    const ewTrimGeo = new THREE.BoxGeometry(0.35, 0.22, span + wallThick);
-
-    [
-      { x: 0, z: -half, geo: nsWallGeo, trim: nsTrimGeo },
-      { x: 0, z: half, geo: nsWallGeo, trim: nsTrimGeo },
-      { x: -half, z: 0, geo: ewWallGeo, trim: ewTrimGeo },
-      { x: half, z: 0, geo: ewWallGeo, trim: ewTrimGeo }
-    ].forEach((w) => {
-      const wall = new THREE.Mesh(w.geo, wallMat);
-      wall.position.set(w.x, wallHeight * 0.35, w.z);
-      const trim = new THREE.Mesh(w.trim, wallTrimMat);
-      trim.position.set(w.x, wallHeight * 0.85 + 0.12, w.z);
-      group.add(wall, trim);
-    });
-
-    // Quadrant divider lines (Q1 / Q2 / Q3 / Q4) on the water surface
-    const divMat = new THREE.MeshBasicMaterial({
-      color: 0x6ce5ff,
-      transparent: true,
-      opacity: 0.28
-    });
-    const xLine = new THREE.Mesh(new THREE.BoxGeometry(span - 2, 0.08, 0.35), divMat);
-    xLine.position.y = 0.08;
-    const zLine = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, span - 2), divMat);
-    zLine.position.y = 0.08;
-    group.add(xLine, zLine);
-
-    // Central cylindrical buoy + hazard halo
-    const cR = route.centerBuoyRadius || 9;
-    const centerCyl = new THREE.Mesh(
-      new THREE.CylinderGeometry(cR * 0.75, cR * 0.82, 5.2, 24),
-      new THREE.MeshStandardMaterial({ color: 0xff5e6c, roughness: 0.38, metalness: 0.15 })
-    );
-    centerCyl.position.y = 2.2;
-    const centerCap = new THREE.Mesh(
-      new THREE.CylinderGeometry(cR * 0.78, cR * 0.78, 0.9, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf4f9fc, roughness: 0.4 })
-    );
-    centerCap.position.y = 4.5;
-    const centerRing = new THREE.Mesh(
-      new THREE.RingGeometry(cR + 3.5, cR + 5.0, 42),
-      new THREE.MeshBasicMaterial({ color: 0xff5e6c, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
-    );
-    centerRing.rotation.x = -Math.PI / 2;
-    centerRing.position.y = 0.16;
-
-    // Ideal smooth arc rounding guide ring around center buoy (R = 36)
-    const arcGuideRing = new THREE.Mesh(
-      new THREE.RingGeometry(35.3, 36.2, 64),
-      new THREE.MeshBasicMaterial({ color: 0x2ee6a6, side: THREE.DoubleSide, transparent: true, opacity: 0.22 })
-    );
-    arcGuideRing.rotation.x = -Math.PI / 2;
-    arcGuideRing.position.y = 0.12;
-
-    // Q1 Start Line bar (from (20, -54) to (54, -20))
-    const startLine = new THREE.Mesh(
-      new THREE.BoxGeometry(48, 0.14, 0.7),
-      new THREE.MeshBasicMaterial({ color: 0x2ee6a6, transparent: true, opacity: 0.65 })
-    );
-    startLine.position.set(37, 0.15, -37);
-    startLine.rotation.y = Math.PI / 4;
-
-    group.add(centerCyl, centerCap, centerRing, arcGuideRing, startLine);
-  }
 
   // Navigational buoys & finish marks
   const bodyGeo = new THREE.CylinderGeometry(1.15, 1.55, 2.2, 16);
@@ -951,6 +719,59 @@ export function buildVoyageWorld(THREE, routeOrId) {
 
     group.add(islGroup);
   });
+
+  // Real-route coastlines (hand-drawn simplified land polygons)
+  if (route.coast) {
+    const landMat = new THREE.MeshStandardMaterial({ color: 0x4a6b4f, roughness: 0.95, flatShading: true });
+    const shoreMat = new THREE.MeshBasicMaterial({ color: 0xc2ab7a, transparent: true, opacity: 0.85 });
+    route.coast.forEach((c) => {
+      const shape = new THREE.Shape();
+      c.points.forEach(([x, z], i) => { if (i === 0) shape.moveTo(x, -z); else shape.lineTo(x, -z); });
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 3.2, bevelEnabled: false });
+      const land = new THREE.Mesh(geo, landMat);
+      land.rotation.x = -Math.PI / 2;
+      land.position.y = 3.2;
+      group.add(land);
+      const pts = c.points.map(([x, z]) => new THREE.Vector3(x, 0.35, z));
+      pts.push(pts[0].clone());
+      const shore = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: 0xe8d9ae, transparent: true, opacity: 0.9 })
+      );
+      group.add(shore);
+      void shoreMat;
+    });
+  }
+
+  // Ocean current arrows lying on the water, pointing with the set.
+  if (route.currents) {
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0x38d6f5, transparent: true, opacity: 0.75 });
+    route.currents.forEach((c) => {
+      const dir = c.dirDeg * DEG2RAD;
+      const ux = Math.sin(dir); const uz = -Math.cos(dir);
+      for (let k = -1; k <= 1; k++) {
+        const cx = c.x + (-uz) * k * c.r * 0.42;
+        const cz = c.z + ux * k * c.r * 0.42;
+        const len = 16 + c.speedKn * 7;
+        const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.25, len), arrowMat);
+        shaft.position.set(cx, 0.3, cz);
+        shaft.rotation.y = -dir;
+        const head = new THREE.Mesh(new THREE.ConeGeometry(2.6, 6, 10), arrowMat);
+        head.position.set(cx + ux * (len / 2 + 3), 0.3, cz + uz * (len / 2 + 3));
+        head.rotation.set(Math.PI / 2, 0, 0);
+        head.rotateY(-dir);
+        group.add(shaft, head);
+      }
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(c.r - 1.2, c.r, 56),
+        new THREE.MeshBasicMaterial({ color: 0x38d6f5, side: THREE.DoubleSide, transparent: true, opacity: 0.16 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(c.x, 0.15, c.z);
+      group.add(ring);
+    });
+  }
 
   // Optional visible squall storm cell & boundary ring on the sea
   if (route.squall) {

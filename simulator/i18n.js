@@ -1,7 +1,7 @@
 // Language purity: each mode shows one language only. Dynamic rigging,
 // warnings and advice render in the selected language in app.js; static
-// chrome is translated here. The academy drawer swaps to an English
-// summary in English mode instead of leaving Chinese paragraphs.
+// chrome is translated here. Course and quiz content lives on the
+// ASA 101/103 sites; the simulator only links to it.
 (function () {
   const DICT = [
     // Rigging console (bilingual labels collapse to English)
@@ -43,8 +43,8 @@
     ['駕駛艙第一人稱', 'Cockpit view'], ['立體', 'Orbit'], ['俯視', 'Top'], ['龍骨', 'Keel'],
     ['駕駛艙', 'Cockpit'], ['構造標籤', 'Labels'], ['構造', 'Labels'], ['浮標', 'Marks'],
     ['真風', 'True wind'], ['視風', 'Apparent'], ['帆力', 'Sail force'], ['氣流壓差', 'Airflow'],
-    ['ASA 入口', 'ASA Home'], ['實驗室', 'Lab'], ['遠航挑戰', 'Voyage'], ['6 航線', '6 routes'],
-    ['航海課程', 'Academy'], ['認證測驗', 'Cert. quiz'], ['音效', 'Sound'], ['環境音', 'Ambient'],
+    ['ASA 入口', 'ASA Home'], ['遠航挑戰', 'Voyage'], ['9 航線', '9 routes'],
+    ['認證測驗', 'Cert. quiz'], ['音效', 'Sound'], ['環境音', 'Ambient'],
     ['模型說明', 'About'], ['回 ASA 帆船課程入口', 'Back to ASA course home'],
     ['ASA 101 課程互動程式', 'ASA 101 interactive course'],
     // Points of sail / metrics
@@ -133,8 +133,8 @@
      'The red/green telltales are your wind eyes. Trim with the Main/Jib buttons below (press and hold), or turn on Auto trim in More.'],
     ['用畫面下方「左舵 / 右舵」或鍵盤 ← / → 轉向。如果不小心頂風失速，畫面會跳出「落風脫困 46°」按鈕一鍵救回！',
      'Steer with Port/Stbd helm or ← / → keys. If you stall head-to-wind, tap the Bear-away 46° rescue.'],
-    ['想直接體驗航行可點「更多 → 遠航挑戰 → ROUTE 00 新手試航」，或進「航海課程」邊看 3D 邊闖關。',
-     'Try More → Voyage → ROUTE 00, or open the Academy to learn in 3D.'],
+    ['想直接體驗航行可點「更多 → 遠航挑戰 → ROUTE 00 新手試航」；課程與認證測驗在 ASA 101 網站。',
+     'Try More → Voyage → ROUTE 00. Courses and the certification quiz live on the ASA 101 site.'],
     ['看懂風向線（Telltales）', 'Reading telltales'], ['舵柄轉向與落風脫困', 'Steering & stall recovery'],
     ['新手試航與第 1 課', 'First sail & Lesson 1'],
     // Maneuvers / alerts / misc dynamic
@@ -149,42 +149,25 @@
     ['實戰換舷完成！可按 ← / → 左右鍵微調對準下一座浮標。', 'Maneuver complete. Fine-tune with ← / →.'],
     ['換舷示範完成！現在可切換手動或觀察新舷受風狀態。', 'Demo complete. Try manual trim on the new tack.'],
     ['已中止換舷示範，回到自由操控。', 'Demo stopped; free control restored.'],
-    ['搶風轉向：平滑靠攏 46° 最佳迎風角…', 'Heading up to 46°…'],
-    ['目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'Lab B: sail angle locked at 45°.'],
-    ['目前為實驗 B（定角 45° 控舵），帆角已鎖定，請專心練習轉舵！', 'Lab B: sails locked; focus on steering.'],
-    ['自由航跡圖 · CHARTPLOTTER', 'Free-sail chart · CHARTPLOTTER'], ['清除航跡', 'Clear track'],
+    ['搶風轉向：平滑靠攏 46° 最佳迎風角…', 'Heading up to 46°…'],    ['自由航跡圖 · CHARTPLOTTER', 'Free-sail chart · CHARTPLOTTER'], ['清除航跡', 'Clear track'],
     ['即時顯示自由探索航跡與練習浮標；使用 ← / → 左右鍵轉舵或拖曳雷達調整來風。',
      'Live track and practice marks. Steer with ← / → or drag the radar.'],
     ['← / → 左右鍵可連續轉舵；Tack 讓船首過風，Jibe 先收主帆再過風。',
      'Hold ← / → to steer. Tack: bow through wind. Gybe: sheet in first.'],
-    ['新手必看：第 1 課 ↗', 'Start: Lesson 1 ↗'], ['認識船體、左右舷與受風側', 'Hull, port/starboard, windward side'],
-    ['✓ 標記學會', '✓ Mark learned'], ['✓ 已學會', '✓ Learned'], ['下一單元 →', 'Next unit →'],
-    // Voyage / lab / academy titles (content stays Chinese, labelled)
+    ['新手必看：ASA 101 課程 ↗', 'Start: ASA 101 course'],    // Voyage titles
     ['遠航挑戰 · 長距離沿海航線', 'Voyage Challenge · Coastal passages'],
     ['PASSAGE COMPLETE · 航程總結', 'PASSAGE COMPLETE'], ['抵達終點港', 'Destination reached'],
-    ['距離', 'Dist'], ['方位', 'Brg'], ['用時', 'Time'], ['觸礁', 'Groundings'], ['結束', 'Exit'],
-    ["CAPTAIN'S LAB · 船長實驗室 A–E", "CAPTAIN'S LAB A–E"],
-    ['船長實驗室 · 操控與繞標探究', "Captain's Lab · handling & mark rounding"],
-    ['船長實驗室', "Captain's Lab"], ['說明', 'About'],
-    ['SAILING ACADEMY · 航海互動學院', 'SAILING ACADEMY'],
-    ['航海課程與認證測驗', 'Sailing courses & certification quizzes'],
-    ['基礎龍骨帆船', 'Keelboat Sailing 1 (ASA 101)'], ['基礎沿岸巡航', 'Coastal Cruising (ASA 103)'],
+    ['距離', 'Dist'], ['方位', 'Brg'], ['用時', 'Time'], ['觸礁', 'Groundings'], ['結束', 'Exit'],    ['基礎龍骨帆船', 'Keelboat Sailing 1 (ASA 101)'], ['基礎沿岸巡航', 'Coastal Cruising (ASA 103)'],
     ['把帆、風與船體穩性看清楚。', 'See sails, wind and stability clearly.'],
-    ['術語說明', 'Glossary'], ['關閉說明', 'Close'],
-    ['A 起跑位', 'A Start position'], ['B 定角控舵', 'B Fixed-angle helm'],
-    ['C 舵的煞車', 'C Rudder brake'], ['D 直角 vs 圓弧', 'D Square vs arc'],
-    ['E 貼邊 vs 助跑', 'E Edge vs run-up'], ['5圈計時賽', '5-lap time trial'],
+    ['術語說明', 'Glossary'], ['關閉說明', 'Close'], 
     // Attributes / aria
     ['3D 帆船場景，拖曳旋轉視角，滾輪縮放', '3D sailing scene; drag to orbit, scroll to zoom'],
-    ['遠航挑戰導航條', 'Voyage navigation bar'], ['航行時間倍率', 'Time warp'],
-    ['重新航行本路線', 'Restart route'], ['船長實驗室快速切換', "Captain's Lab quick switch"],
-    ['雙搖桿觸控控制器', 'Dual-stick touch controller'],
+    ['遠航挑戰導航條', 'Voyage navigation bar'], ['剩餘', 'Remaining'], ['對地船速', 'SOG'], ['洋流', 'Current'], ['預估抵達', 'ETA'], ['航行時間倍率', 'Time warp'],
+    ['重新航行本路線', 'Restart route'],    ['雙搖桿觸控控制器', 'Dual-stick touch controller'],
     ['左搖桿：控制收帆與放帆', 'Left stick: sheet in/out'], ['右搖桿：控制左舵與右舵', 'Right stick: helm'],
     ['精簡頂欄', 'Compact top bar'], ['光華號 重新整理', 'Guanghua — reload'],
     ['3D 視圖選項', '3D views'], ['顯示／隱藏一般模式海面參照浮標', 'Toggle practice marks'],
-    ['3D 向量圖層', 'Vector layers'], ['顯示／隱藏帆面氣流壓差與機翼升力', 'Toggle airflow / lift'],
-    ['開啟船長實驗室 A–E 與水池 5 圈繞標計時賽', "Open Captain's Lab A–E and 5-lap trial"],
-    ['開啟／靜音互動音效', 'Toggle sound'], ['切換風聲／水聲／拍帆動態環境音', 'Toggle ambient audio'],
+    ['3D 向量圖層', 'Vector layers'], ['顯示／隱藏帆面氣流壓差與機翼升力', 'Toggle airflow / lift'],    ['開啟／靜音互動音效', 'Toggle sound'], ['切換風聲／水聲／拍帆動態環境音', 'Toggle ambient audio'],
     ['模型說明與教學依據', 'About this model'], ['收合頂部工具列', 'Collapse top bar'],
     ['戰術風向雷達與航行儀表', 'Wind radar and instruments'],
     ['展開風向雷達與儀表', 'Expand radar'], ['收合左側面板', 'Collapse left panel'],
@@ -208,18 +191,12 @@
     ['收緊前帆（長按連續）', 'Sheet jib in (hold)'], ['放出前帆（長按連續）', 'Ease jib (hold)'],
     ['左舵（長按連續轉舵）', 'Port helm (hold)'], ['右舵（長按連續轉舵）', 'Starboard helm (hold)'],
     ['更多控制與選單', 'More controls and menu'], ['關閉選單', 'Close menu'],
-    ['Rigging Console 索具操控台', 'Rigging Console'], ['關閉索具操控台', 'Close rigging console'],
-    ['航海互動課程與認證測驗', 'Sailing academy and quizzes'], ['關閉航行學院', 'Close academy'],
-    ['學院分頁', 'Academy tabs'], ['拖曳雷達圓盤調整相對來風', 'Drag radar to set wind'],
-    ['拖曳船首方向觀察受風面切換', 'Drag heading to see tack change'],
+    ['Rigging Console 索具操控台', 'Rigging Console'], ['關閉索具操控台', 'Close rigging console'],    ['拖曳船首方向觀察受風面切換', 'Drag heading to see tack change'],
     ['比較不同起跑位置對搶風與繞標的影響', 'Compare start positions'],
     ['固定帆角 45°，專心練習舵向控制', 'Sails fixed at 45°; steering only'],
     ['觀察大幅轉舵造成的減速與煞車效應', 'Rudder drag braking effect'],
     ['對比急轉直角與圓弧繞標的船速維持', 'Square vs arc mark rounding'],
-    ['比較貼邊立即復活與退後助跑的出彎效率', 'Edge restart vs run-up'],
-    ['綜合運用實驗 A–E，挑戰水池逆時針 5 圈繞標計時賽', 'Labs A–E combined: 5-lap trial'],
-    ['查看實驗室說明', 'Lab notes'],
-    ['目前第', 'currently Reef '], ['段。選', '. Choose'], ['繼續縮帆，或', 'to reef further, or'], ['解開。', 'to shake out.'],
+    ['比較貼邊立即復活與退後助跑的出彎效率', 'Edge restart vs run-up'],    ['目前第', 'currently Reef '], ['段。選', '. Choose'], ['繼續縮帆，或', 'to reef further, or'], ['解開。', 'to shake out.'],
     ['中艙艙口 · 出帆／收帆', 'Companionway hatch · launch/douse'],
     ['01 Tack · 前下角', '01 Tack'], ['02 Head · 帆頭', '02 Head'], ['03 Clew · 後下角', '03 Clew'],
     ['逐步放出主帆與前帆，讓氣流順著帆面通過。側傾過大時先放帆或縮帆減力。', 'Ease main and jib gradually; keep flow attached. Reef if heel is excessive.'],
@@ -235,9 +212,7 @@
     ['兩側風向線大致平順向後延伸。以小幅度調整持續觀察即可。', 'Both telltales streaming aft. Small adjustments only.'],
     ['閒置側前帆繚繩也拉緊，前帆被扭曲。放鬆 lazy sheet，只用受力側調帆。', 'Lazy sheet is on: ease it, trim with the working sheet only.'],
     ['01 風況', '01 Wind'], ['02 調帆', '02 Trim'], ['03 索具', '03 Rigging'], ['04 球帆', '04 Spinnaker'], ['控制分頁', 'Console tabs'],
-    ['索具操控台', 'Rigging Console'], ['基礎龍骨帆船', 'Keelboat Basics'], ['基礎沿岸巡航', 'Coastal Cruising'],
-    ['航海課程與認證測驗', 'Sailing Courses and Certification Quiz'], ['航海互動學院', 'Sailing Academy'],
-    ['真風來向', 'True wind from'], ['船首航向', 'Heading'], ['真風風速', 'True wind speed'],
+    ['索具操控台', 'Rigging Console'], ['基礎龍骨帆船', 'Keelboat Basics'], ['基礎沿岸巡航', 'Coastal Cruising'],    ['真風來向', 'True wind from'], ['船首航向', 'Heading'], ['真風風速', 'True wind speed'],
     ['主帆帆桁角', 'Main boom angle'], ['前帆開角', 'Jib angle'], ['球帆繚繩', 'Kite sheet'],
     ['帆頂扭轉', 'Twist'], ['帆腹深度', 'Camber'], ['主帆滑軌偏移', 'Traveler offset'],
     ['建議帆角', 'Suggested trim'], ['依即時視風', 'by apparent wind'],
@@ -248,9 +223,7 @@
     ['可直接在左側雷達盤拖曳風向箭頭，或在 3D 海面拖曳旋轉視角、滾輪縮放。', 'Drag the wind arrow on the radar, or drag the 3D sea to orbit and scroll to zoom.'],
     ['正在初始化航海儀表與 3D 船體', 'Loading instruments and the 3D boat'],
     ['光華號模型就緒', 'Boat model ready'], ['拖曳旋轉 · 滾輪縮放', 'Drag to orbit · scroll to zoom'],
-    ['視風角', 'AWA'], ['視風速', 'AWS'], ['自由航跡圖', 'Track chart'], ['任務 01', 'NOTE 01'],
-    ['認證練習', 'Certification practice'], ['評量結果', 'Assessment result'], ['推力', 'Thrust'],
-    ['橫向力', 'Side force'], ['合力', 'Total force'],
+    ['視風角', 'AWA'], ['視風速', 'AWS'], ['自由航跡圖', 'Track chart'], ['任務 01', 'NOTE 01'],    ['橫向力', 'Side force'], ['合力', 'Total force'],
     ['第一段縮帆', 'Reef 1'], ['第二段縮帆', 'Reef 2'], ['受力側', 'Working'], ['閒置側', 'Lazy'],
     ['放鬆 ↑', 'Ease ↑'], ['拉緊 ↓', 'Pull ↓'], ['主帆面積', 'Main area'], ['側傾', 'Heel'], ['船速', 'Boat speed'],
     ['全帆', 'Full sail'], ['第一段', 'Reef 1'], ['第二段', 'Reef 2'],
@@ -266,15 +239,12 @@
     ['ASYMMETRIC SPINNAKER', '不對稱球帆'], ['INSIDE / OUTSIDE JIBE', '內繞與外繞換舷'],
     ['SAIL SHAPE & REEF', '帆形與縮帆'], ['RIGGING CONSOLE', '索具操控台'],
     ['WIND RADAR', '風向雷達'], ['CHARTPLOTTER', '海圖儀'], ['ABOUT THIS SIMULATOR', '關於本模擬器'],
-    ['COASTAL PASSAGE CHALLENGE', '沿岸遠航挑戰'], ["CAPTAIN'S LAB · 船長實驗室 A–E", '船長實驗室'],
-    ['FINAL CHALLENGE · 綜合實戰', '綜合實戰'], ['PASSAGE COMPLETE · 航程總結', '航程總結'],
+    ['COASTAL PASSAGE CHALLENGE', '沿岸遠航挑戰'],    ['FINAL CHALLENGE · 綜合實戰', '綜合實戰'], ['PASSAGE COMPLETE · 航程總結', '航程總結'],
     ['KHJH · Hsinchu', '光華國中 · 新竹'], ['ROUTE 01', '航線 01'],
     ['Tack', '迎風換舷'], ['Jibe', '順風換舷'], ['Gybe', '順風換舷'],
     ['LEVEL 01 INTERACTIVE COURSE', '第一級互動課程'],
     ['Basic Keelboat Sailing', '基礎龍骨帆船'], ['Hull, Rigging & Sail Anatomy', '船體、索具與帆面構造'],
-    ['LEVEL 02 INTERACTIVE COURSE', '第二級互動課程'], ['Coastal Cruising', '沿岸巡航'],
-    ['LAB A', '實驗甲'], ['LAB B', '實驗乙'], ['LAB C', '實驗丙'], ['LAB D', '實驗丁'], ['LAB E', '實驗戊'],
-  ].sort((a, b) => b[0].length - a[0].length);
+    ['LEVEL 02 INTERACTIVE COURSE', '第二級互動課程'], ['Coastal Cruising', '沿岸巡航'],  ].sort((a, b) => b[0].length - a[0].length);
   function translateZh(s) {
     if (!s) return s;
     let out = s;
@@ -359,28 +329,6 @@
   });
 
 
-  const ACADEMY_EN = `
-    <h3>ASA 101 · Keelboat Sailing 1</h3>
-    <p><strong>Boat parts and safety.</strong> Bow, stern, port, starboard, mast, boom, keel and rudder; life jackets, man-overboard basics and danger areas around the boom.</p>
-    <p><strong>Points of sail.</strong> No-go zone, close hauled, close reach, beam reach, broad reach and running; true wind versus apparent wind.</p>
-    <p><strong>Sail trim.</strong> Sheets, halyards, vang, outhaul, cunningham and traveler; telltales show attached flow, luffing and stall.</p>
-    <p><strong>Maneuvers.</strong> Tacking turns the bow through the wind; gybing turns the stern through the wind with the mainsheet controlled first.</p>
-    <p><strong>Reefing.</strong> Head up, ease the sheet and vang, lower the halyard to the reef point, secure the tack, tension the clew line, then re-trim.</p>
-    <p><strong>Knots.</strong> Figure-eight stopper, bowline, cleat hitch and round turn with two half hitches.</p>
-    <h3>ASA 103 · Coastal Cruising</h3>
-    <p><strong>Seamanship.</strong> Weather checks, float plans, anchoring, docking under power, navigation rules and lights.</p>
-    <p><strong>Systems.</strong> Engine checks, batteries, bilge, through-hulls, sails and rigging inspection before departure.</p>
-    <p><strong>Emergencies.</strong> Man overboard recovery, grounding, rig failure and calling for assistance.</p>
-    <h3>Practice in the simulator</h3>
-    <ul>
-      <li>Hoist the main only head-to-wind with the sheet and vang eased.</li>
-      <li>Trim until both jib telltales stream aft together.</li>
-      <li>Reef before heel becomes excessive, then check speed and balance.</li>
-      <li>Keep the lazy jib sheet eased so the two sheets never fight.</li>
-    </ul>
-    <p>Use the rigging console tab to practise every line, then the voyage routes to apply the skills.</p>`;
-
-
   const DIALOG_EN = {
     aboutDialog: `<span class="block-label">ABOUT THIS SIMULATOR</span>
       <h2>See the sails, wind and stability clearly.</h2>
@@ -392,23 +340,12 @@
         <li><a href="https://www.rya.org.uk/training/do-you-know-your-points-of-sail/" target="_blank" rel="noopener">RYA points of sail</a></li>
         <li><a href="https://americansailing.com/articles/danger-areas-on-a-boat/" target="_blank" rel="noopener">American Sailing danger areas</a></li>
       </ul>`,
-    captainLabModal: `<span class="block-label">CAPTAIN'S LAB</span>
-      <h2>Helm and mark-rounding experiments</h2>
-      <p>Pick an experiment. The wind, boat position and sails are set up for you.</p>
-      <div class="captain-lab-list">
-        <div class="captain-lab-card featured"><div><h3>Five-lap mark race</h3><p>Combine every experiment in a timed anticlockwise course.</p></div><button class="captain-lab-launch" type="button" data-en-relay>Start race</button></div>
-        <div class="captain-lab-card"><div><h3>A · Start position</h3><p>Compare start positions and first headings.</p></div><button class="captain-lab-launch" type="button" data-en-lab="A">Start A</button></div>
-        <div class="captain-lab-card"><div><h3>B · Fixed sail angle</h3><p>Sails locked at 45 degrees; steer only.</p></div><button class="captain-lab-launch" type="button" data-en-lab="B">Start B</button></div>
-        <div class="captain-lab-card"><div><h3>C · Rudder brake</h3><p>Feel how big rudder angles slow the boat.</p></div><button class="captain-lab-launch" type="button" data-en-lab="C">Start C</button></div>
-        <div class="captain-lab-card"><div><h3>D · Square versus arc</h3><p>Compare a sharp turn with a smooth rounding.</p></div><button class="captain-lab-launch" type="button" data-en-lab="D">Start D</button></div>
-        <div class="captain-lab-card"><div><h3>E · Wall recovery</h3><p>Restart at the wall or back off for a run-up.</p></div><button class="captain-lab-launch" type="button" data-en-lab="E">Start E</button></div>
-      </div>`,
     voyageDialog: `<span class="block-label">COASTAL PASSAGE CHALLENGE</span>
       <h2>Coastal passage routes</h2>
-      <p>Sail the 3D marks, reefs and squalls with the chartplotter, helm buttons and time warp.</p>
-      <div class="captain-lab-list">
-        ${['Beginner practice', 'Upwind beat', 'Island slalom', 'Squall and wind shift', 'Coastal cruise', 'Heavy weather', 'Master passage'].map((name, i) =>
-          `<div class="captain-lab-card"><div><h3>Route ${i} · ${name}</h3></div><button class="captain-lab-launch" type="button" data-en-route="${i}">Set sail</button></div>`).join('')}
+      <p>Sail the 3D marks, reefs and squalls with the chartplotter, helm buttons and time warp. Routes 7 and 8 are scaled real passages with ocean currents, monsoon phases and night sailing. Teaching model only, not for navigation.</p>
+      <div class="voyage-en-list">
+        ${['Beginner practice', 'Upwind beat', 'Island slalom', 'Squall and wind shift', 'Coastal cruise', 'Heavy weather', 'Master passage', 'Keelung to Naha, Okinawa (330 NM, Kuroshio)', 'Anping to Magong, Penghu (48 NM, channel current)'].map((name, i) =>
+          `<div class="voyage-en-card"><div><h3>Route ${i} · ${name}</h3></div><button class="voyage-en-btn" type="button" data-en-route="${i}">Set sail</button></div>`).join('')}
       </div>`,
   };
   function swapDialogs() {
@@ -422,12 +359,6 @@
           summary.className = 'dialog-en-summary';
           summary.innerHTML = html;
           dlg.appendChild(summary);
-          summary.querySelectorAll('[data-en-lab]').forEach((btn) => btn.addEventListener('click', () => {
-            dlg.querySelector(`.captain-lab-launch[data-lab="${btn.dataset.enLab}"]`)?.click();
-          }));
-          summary.querySelector('[data-en-relay]')?.addEventListener('click', () => {
-            dlg.querySelector('.rc-relay-launch')?.click();
-          });
           summary.querySelectorAll('[data-en-route]').forEach((btn) => btn.addEventListener('click', () => {
             document.querySelectorAll('#voyageRouteList .voyage-go-btn')[Number(btn.dataset.enRoute)]?.click();
           }));
@@ -463,13 +394,6 @@
       const url = new URL(location.href);
       if (lang === 'en') url.searchParams.set('lang', 'en'); else url.searchParams.delete('lang');
       history.replaceState(null, '', url);
-    }
-    const summary = document.getElementById('academyEnSummary');
-    const academyBody = document.getElementById('academyBody');
-    if (summary && academyBody) {
-      if (lang === 'en' && !summary.innerHTML) summary.innerHTML = ACADEMY_EN;
-      summary.hidden = lang !== 'en';
-      academyBody.hidden = lang === 'en';
     }
     swapDialogs();
     applyAll(document.body);

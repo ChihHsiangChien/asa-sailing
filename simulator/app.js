@@ -13,17 +13,13 @@ import {
   computeHoistPose,
   computeDousePose,
   SPIN_HATCH,
-} from './sailing-physics.js?v=3.1.1';
-import { evaluateLessonGoal } from './sailing-notes.js?v=3.1.1';
-import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js?v=3.1.1';
-import { createVessel } from './vessel-builder.js?v=3.1.1';
-import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.1.1';
+} from './sailing-physics.js?v=3.2.0';
+import { createVessel } from './vessel-builder.js?v=3.2.0';
+import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.2.0';
 import {
   UNITS_PER_NM,
   VOYAGE_ROUTES,
   VOYAGE_ROUTE_LIST,
-  CAPTAIN_LABS,
-  CAPTAIN_LAB_MAP,
   createVoyageSession,
   stepVoyagePhysics,
   buildVoyageWorld,
@@ -32,7 +28,7 @@ import {
   PRACTICE_MARK_SPAN,
   buildPracticeSeaMarks,
   wrapRelativeOffset,
-} from './voyage-challenge.js?v=3.1.1';
+} from './voyage-challenge.js?v=3.2.0';
 
 const $ = (id) => document.getElementById(id);
 
@@ -83,7 +79,6 @@ let showLabels = false;
 let showAirflow = false;
 let noGoDuration = 0;
 let dualStickOpen = false;
-let activeLab = null;
 let simTimeScale = 1;
 let showSeaMarks = true;
 let practiceWorldX = 0;
@@ -502,10 +497,6 @@ $('expandTopBar')?.addEventListener('click', () => {
 
 // Operable mini controls when right console is collapsed
 $('miniAutoBtn').addEventListener('click', () => {
-  if (activeLab?.sailLocked) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
-    return;
-  }
   soundFX.click();
   state.auto = !state.auto;
   maneuver = null;
@@ -528,10 +519,6 @@ $('miniWindUp').addEventListener('click', () => {
 });
 
 function nudgeMiniSail(key, delta) {
-  if (activeLab?.sailLocked) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
-    return;
-  }
   soundFX.click();
   state.auto = false;
   maneuver = null;
@@ -897,10 +884,6 @@ function flashRigWarning(warning) {
 }
 
 function applyRigLine(key, target) {
-  if (activeLab?.sailLocked && (key === 'mainsheet' || key === 'jibSheetPort' || key === 'jibSheetStbd')) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
-    return;
-  }
   cancelManeuver();
   if (key === 'mainsheet' || key === 'jibSheetPort' || key === 'jibSheetStbd' || key === 'traveler') setAuto(false);
   const result = attemptLine(state, derived, key, target);
@@ -1105,66 +1088,6 @@ if ((window.innerWidth >= 701 && window.innerWidth <= 1024) || window.innerWidth
   setLeftPodCollapsed(true);
 }
 
-let colregsAnimId = null;
-function stopColregsAnim() {
-  if (colregsAnimId !== null) {
-    cancelAnimationFrame(colregsAnimId);
-    colregsAnimId = null;
-  }
-}
-
-function setDrawerTab(tab) {
-  stopColregsAnim();
-  document.querySelectorAll('.drawer-tabs .dtab-btn').forEach((btn) => {
-    const match = btn.dataset.dtab === tab;
-    btn.classList.toggle('active', match);
-    btn.setAttribute('aria-selected', String(match));
-  });
-  document.querySelectorAll('.drawer-body .dpane').forEach((pane) => {
-    const match = pane.id === `drawer-pane-${tab}`;
-    pane.classList.toggle('active', match);
-    pane.hidden = !match;
-  });
-}
-
-document.querySelectorAll('.drawer-tabs .dtab-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    soundFX.click();
-    setDrawerTab(btn.dataset.dtab);
-  });
-});
-
-function openDrawer(initialTab = 'asa101') {
-  resetTransientInput();
-  setDrawerTab(initialTab);
-  $('drawerBackdrop').hidden = false;
-  $('lessonsDrawer').classList.add('open');
-  $('lessonsDrawer').setAttribute('aria-hidden', 'false');
-  $('openAcademy')?.classList.add('active');
-  $('openAcademy')?.setAttribute('aria-expanded', 'true');
-}
-
-function closeDrawer() {
-  stopColregsAnim();
-  $('drawerBackdrop').hidden = true;
-  $('lessonsDrawer').classList.remove('open');
-  $('lessonsDrawer').setAttribute('aria-hidden', 'true');
-  $('openAcademy')?.classList.remove('active');
-  $('openAcademy')?.setAttribute('aria-expanded', 'false');
-}
-
-$('openAcademy').addEventListener('click', () => {
-  soundFX.click();
-  openDrawer('asa101');
-});
-$('closeLessons').addEventListener('click', closeDrawer);
-$('drawerBackdrop').addEventListener('click', closeDrawer);
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && $('lessonsDrawer').classList.contains('open')) {
-    closeDrawer();
-  }
-});
-
 // ============================================================================
 // UI State Helpers & Event Bindings
 // ============================================================================
@@ -1186,10 +1109,6 @@ function cancelManeuver() {
 }
 
 function setParameter(key, value) {
-  if (activeLab?.sailLocked && (key === 'main' || key === 'jib')) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定，請專心練習轉舵！', 'info', 2600);
-    return;
-  }
   cancelManeuver();
   state[key] = value;
   if (key === 'jib') syncWorkingJibSheet();
@@ -1261,29 +1180,17 @@ document.querySelectorAll('.presets button').forEach((btn) => {
 });
 
 $('autoTrim').onclick = () => {
-  if (activeLab?.sailLocked) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
-    return;
-  }
   soundFX.click();
   forceDeform = true;
   setAuto(true);
   updateReadouts();
 };
 $('manualTrim').onclick = () => {
-  if (activeLab?.sailLocked) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
-    return;
-  }
   soundFX.click();
   setAuto(false);
   updateReadouts();
 };
 $('alignTrim').onclick = () => {
-  if (activeLab?.sailLocked) {
-    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
-    return;
-  }
   soundFX.click();
   forceDeform = true;
   state.main = Math.round(clamp(derived.ideal.main - state.traveller, 0, 85));
@@ -1545,7 +1452,6 @@ function startManeuver(kind) {
       : -fromSide * ((180 - absTwa) + (180 - targetAbs));
   spinStartSide = fromSide;
   spinStartClew = getRestClew(fromSide, state.spinSheet);
-  lastManeuverKind = kind;
   followStern = false;
   cameraTween = null;
 
@@ -1584,7 +1490,6 @@ function startVoyageManeuver(kind) {
     return;
   }
   soundFX.click();
-  lastManeuverKind = kind === 'headup' ? null : kind;
   followStern = false;
   cameraTween = null;
   maneuver = {
@@ -1735,923 +1640,8 @@ function applyPreset(preset) {
   const nextView = preset.view || 'orbit';
   const sameView = nextView === activeViewMode && (nextView === 'orbit' || nextView === 'top') && followStern;
   setView(nextView, sameView);
-  closeDrawer();
 }
 
-let activeMissionUnit = null;
-let lastManeuverKind = null;
-let missionAutoAwarded = false;
-
-function refreshCourseUI(courseKey) {
-  const containerId = courseKey === 'asa101' ? 'asa101List' : 'asa103List';
-  if (typeof renderCoursePanel === 'function') {
-    renderCoursePanel(courseKey, containerId);
-  }
-}
-
-function updateLessonMission() {
-  if (!activeMissionUnit) return;
-  const { courseKey, unit } = activeMissionUnit;
-  const ctx = {
-    showApparent,
-    showForces,
-    showLabels,
-    hullView,
-    lastManeuverKind,
-    voyageActive: !!(typeof voyageSession !== 'undefined' && voyageSession && voyageSession.active),
-  };
-  const evalRes = evaluateLessonGoal(unit.missionId || unit.id, state, derived, ctx);
-  const statusEl = $('missionStatus');
-  if (statusEl) {
-    statusEl.textContent = evalRes.statusText;
-    statusEl.classList.toggle('done', evalRes.done);
-  }
-  if (evalRes.done && !missionAutoAwarded) {
-    missionAutoAwarded = true;
-    markUnitDone(unit.id);
-    soundFX.success();
-    refreshCourseUI(courseKey);
-  }
-  const markBtn = $('missionMarkDone');
-  if (markBtn) {
-    const isDone = loadDoneUnits().has(unit.id);
-    markBtn.textContent = isDone ? '✓ 已學會' : '✓ 標記學會';
-    markBtn.classList.toggle('done', isDone);
-  }
-}
-
-function findNextMissionUnit(courseKey, unitIndex) {
-  const units = ASA_COURSES[courseKey]?.units || [];
-  for (let i = unitIndex + 1; i < units.length; i += 1) {
-    if (units[i].preset) return { courseKey, unitIndex: i, unit: units[i] };
-  }
-  if (courseKey === 'asa101') {
-    const u103 = ASA_COURSES.asa103?.units || [];
-    for (let i = 0; i < u103.length; i += 1) {
-      if (u103[i].preset) return { courseKey: 'asa103', unitIndex: i, unit: u103[i] };
-    }
-  }
-  return null;
-}
-
-function activateUnitMission(courseKey, unitIndex) {
-  const course = ASA_COURSES[courseKey];
-  const unit = course?.units?.[unitIndex];
-  if (!unit) return;
-  activeMissionUnit = { courseKey, unitIndex, unit };
-  lastManeuverKind = null;
-  missionAutoAwarded = loadDoneUnits().has(unit.id);
-  $('missionBadge').textContent = `${course.code} · ${unit.code}`;
-  $('missionTitle').textContent = unit.title;
-  const steps = unit.steps?.length ? unit.steps : [unit.summary];
-  $('missionSteps').innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
-
-  const nextTarget = findNextMissionUnit(courseKey, unitIndex);
-  const nextBtn = $('missionNextBtn');
-  if (nextTarget) {
-    nextBtn.hidden = false;
-    nextBtn.textContent = `下一單元 (${ASA_COURSES[nextTarget.courseKey].code} ${nextTarget.unit.code}) →`;
-  } else {
-    nextBtn.hidden = true;
-  }
-
-  if (typeof voyageSession === 'undefined' || !voyageSession || !voyageSession.active) {
-    $('coachCard').hidden = true;
-    $('lessonMissionCard').hidden = false;
-  }
-  updateLessonMission();
-}
-
-function closeLessonMission() {
-  activeMissionUnit = null;
-  lastManeuverKind = null;
-  $('lessonMissionCard').hidden = true;
-  if (typeof voyageSession === 'undefined' || !voyageSession || !voyageSession.active) {
-    $('coachCard').hidden = false;
-  }
-}
-
-$('closeMissionCard').addEventListener('click', () => {
-  soundFX.click();
-  closeLessonMission();
-});
-
-$('missionMarkDone').addEventListener('click', () => {
-  if (!activeMissionUnit) return;
-  soundFX.success();
-  const { courseKey, unit } = activeMissionUnit;
-  const doneSet = loadDoneUnits();
-  const nextDone = !doneSet.has(unit.id);
-  setUnitDone(unit.id, nextDone);
-  missionAutoAwarded = nextDone;
-  updateLessonMission();
-  refreshCourseUI(courseKey);
-});
-
-$('missionNextBtn').addEventListener('click', () => {
-  if (!activeMissionUnit) return;
-  const nextTarget = findNextMissionUnit(activeMissionUnit.courseKey, activeMissionUnit.unitIndex);
-  if (nextTarget) {
-    courseActiveUnit[nextTarget.courseKey] = nextTarget.unitIndex;
-    refreshCourseUI(nextTarget.courseKey);
-    applyPreset(nextTarget.unit.preset);
-    if (nextTarget.unit.missionId) {
-      activateUnitMission(nextTarget.courseKey, nextTarget.unitIndex);
-    } else {
-      closeLessonMission();
-    }
-  }
-});
-
-const DONE_STORAGE_KEY = 'zephyr45_asa_done';
-const courseActiveUnit = { asa101: 0, asa103: 0 };
-
-function loadDoneUnits() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(DONE_STORAGE_KEY) || '[]'));
-  } catch {
-    return new Set();
-  }
-}
-
-function setUnitDone(unitId, isDone = true) {
-  try {
-    const done = loadDoneUnits();
-    if (isDone) done.add(unitId);
-    else done.delete(unitId);
-    localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify([...done]));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function markUnitDone(unitId) {
-  setUnitDone(unitId, true);
-}
-
-function mountMiniLab(tool, host) {
-  if (!tool || !host) return;
-  if (tool === 'scope') {
-    host.innerHTML = `
-      <div class="mini-lab">
-        <div class="mini-lab-head">
-          <strong>⚓ 錨鏈 Scope 即時計算機</strong>
-          <span>INTERACTIVE LAB</span>
-        </div>
-        <div class="lab-grid">
-          <label class="lab-field">漲潮水深 (ft) <b id="labDepthOut">20 ft</b>
-            <input id="labDepth" type="range" min="6" max="50" value="20">
-          </label>
-          <label class="lab-field">船首乾舷 (ft) <b id="labFreeOut">4 ft</b>
-            <input id="labFree" type="range" min="2" max="10" value="4">
-          </label>
-          <label class="lab-field">海況倍率
-            <select id="labRatio">
-              <option value="5">5:1（短暫晝泊）</option>
-              <option value="7" selected>7:1（標準過夜）</option>
-              <option value="10">10:1（強風惡浪）</option>
-            </select>
-          </label>
-        </div>
-        <div class="lab-result" id="labScopeResult"></div>
-      </div>
-    `;
-    const updateScope = () => {
-      const d = Number($('labDepth').value);
-      const f = Number($('labFree').value);
-      const r = Number($('labRatio').value);
-      $('labDepthOut').textContent = `${d} ft`;
-      $('labFreeOut').textContent = `${f} ft`;
-      const total = (d + f) * r;
-      $('labScopeResult').innerHTML = `建議放出總長度：<strong>${total} ft</strong>（約 ${(total * 0.3048).toFixed(1)} m）<br><span style="color:var(--muted)">算式：(${d} 水深 + ${f} 乾舷) × ${r} ＝ ${total} ft</span>`;
-    };
-    ['labDepth', 'labFree', 'labRatio'].forEach((id) => $(id).addEventListener('input', updateScope));
-    updateScope();
-  } else if (tool === 'tvmdc') {
-    host.innerHTML = `
-      <div class="mini-lab">
-        <div class="mini-lab-head">
-          <strong>🧭 TVMDC 羅經航向換算器</strong>
-          <span>INTERACTIVE LAB</span>
-        </div>
-        <div class="lab-grid">
-          <label class="lab-field">真航向 <b id="labTrueOut">090°</b>
-            <input id="labTrue" type="range" min="0" max="359" value="90">
-          </label>
-          <label class="lab-field">磁差 Variation <b id="labVarOut">10° W</b>
-            <input id="labVar" type="range" min="-20" max="20" value="10">
-          </label>
-          <label class="lab-field">自差 <b id="labDevOut">3° E</b>
-            <input id="labDev" type="range" min="-15" max="15" value="-3">
-          </label>
-        </div>
-        <div class="lab-result" id="labTvmdcResult"></div>
-      </div>
-    `;
-    const fmtEW = (v) => (v === 0 ? '0°' : v > 0 ? `${v}° W` : `${Math.abs(v)}° E`);
-    const updateTvmdc = () => {
-      const t = Number($('labTrue').value);
-      const v = Number($('labVar').value); // + means W (+), - means E (-)
-      const d = Number($('labDev').value);
-      $('labTrueOut').textContent = `${String(t).padStart(3, '0')}°`;
-      $('labVarOut').textContent = fmtEW(v);
-      $('labDevOut').textContent = fmtEW(d);
-      const mag = wrap360(t + v);
-      const comp = wrap360(mag + d);
-      $('labTvmdcResult').innerHTML = `磁航向 Magnetic：<b>${String(mag).padStart(3, '0')}°</b> → 羅經航向 Compass：<strong>${String(comp).padStart(3, '0')}°</strong><br><span style="color:var(--muted)">口訣 T→C「西加東減」：${t}° ${v >= 0 ? '+' : '−'} ${Math.abs(v)}° → ${mag}° ${d >= 0 ? '+' : '−'} ${Math.abs(d)}°</span>`;
-    };
-    ['labTrue', 'labVar', 'labDev'].forEach((id) => $(id).addEventListener('input', updateTvmdc));
-    updateTvmdc();
-  } else if (tool === 'lights') {
-    host.innerHTML = `
-      <div class="mini-lab">
-        <div class="mini-lab-head">
-          <strong>💡 夜航燈號互動模擬器</strong>
-          <span>INTERACTIVE LAB</span>
-        </div>
-        <div class="lab-grid" style="grid-template-columns:1fr 1fr;">
-          <label class="lab-field">對方船隻狀態
-            <select id="labVesselType">
-              <option value="sail">純靠風力航行的帆船</option>
-              <option value="motor">動力船 / 開引擎帆船</option>
-            </select>
-          </label>
-          <label class="lab-field">你看到的方位
-            <select id="labAspect">
-              <option value="bow">正對船首迎面而來</option>
-              <option value="port">看到對方左舷側</option>
-              <option value="stbd">看到對方右舷側</option>
-              <option value="stern">從後方追越看到船尾</option>
-            </select>
-          </label>
-        </div>
-        <div class="night-sky-sim" id="labSky"><div class="night-horizon"></div></div>
-        <div class="lab-result" id="labLightsDesc"></div>
-      </div>
-    `;
-    const updateLights = () => {
-      const type = $('labVesselType').value;
-      const aspect = $('labAspect').value;
-      const sky = $('labSky');
-      let dots = '<div class="night-horizon"></div>';
-      let msg = '';
-      if (aspect === 'stern') {
-        dots += '<i class="light-dot stern"></i>';
-        msg = '只見單一白色尾燈（135°）：你正從對方後方追越，不論船種均須讓路！';
-      } else {
-        if (type === 'motor') dots += '<i class="light-dot white"></i>';
-        if (aspect === 'bow') {
-          dots += '<i class="light-dot green"></i><i class="light-dot red"></i>';
-          msg = `${type === 'motor' ? '上方白桅燈＋下方左綠右紅' : '僅見左綠右紅（無白桅燈）'}：對方正對你迎面駛來！`;
-        } else if (aspect === 'port') {
-          dots += '<i class="light-dot red"></i>';
-          msg = `${type === 'motor' ? '上方白桅燈＋下方紅燈' : '單見紅燈（無白桅燈）'}：你看到對方左舷，對方的船首正朝你的左方航行。`;
-        } else {
-          dots += '<i class="light-dot green"></i>';
-          msg = `${type === 'motor' ? '上方白桅燈＋下方綠燈' : '單見綠燈（無白桅燈）'}：你看到對方右舷，對方的船首正朝你的右方航行。`;
-        }
-      }
-      sky.innerHTML = dots;
-      $('labLightsDesc').textContent = msg;
-    };
-    ['labVesselType', 'labAspect'].forEach((id) => $(id).addEventListener('change', updateLights));
-    updateLights();
-  } else if (tool === 'colregs') {
-    let activeIdx = 0;
-
-    const buildBoatSvg = (cfg, roleColor) => {
-      if (cfg.type === 'cargo') {
-        return `
-          <rect x="-12" y="-32" width="24" height="64" rx="6" fill="#2c4459" stroke="${roleColor}" stroke-width="2.2"/>
-          <rect x="-8" y="14" width="16" height="10" rx="2" fill="#edf6fb"/>
-          <rect x="-7" y="-20" width="14" height="28" rx="2" fill="#d97b48"/>
-        `;
-      }
-      if (cfg.type === 'power') {
-        return `
-          <path d="M0 -22 Q10 -4 8 18 L-8 18 Q-10 -4 0 -22Z" fill="#1b4363" stroke="${roleColor}" stroke-width="2.2"/>
-          <rect x="-4" y="-4" width="8" height="10" rx="2" fill="#edf6fb"/>
-          <path d="M-4 18 L-4 22 M4 18 L4 22" stroke="#38d6f5" stroke-width="2"/>
-        `;
-      }
-      const boomX = cfg.boom * 13;
-      return `
-        <path d="M0 -22 Q9 -4 8 18 L-8 18 Q-9 -4 0 -22Z" fill="#173854" stroke="${roleColor}" stroke-width="2.2"/>
-        <line x1="0" y1="-4" x2="${boomX}" y2="15" stroke="#ffb443" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="0" cy="-4" r="2.2" fill="#edf6fb"/>
-      `;
-    };
-
-    const renderScenario = (playNow = false) => {
-      stopColregsAnim();
-      const sc = COLREGS_SCENARIOS[activeIdx];
-      let guessed = false;
-
-      const ptsA = [];
-      const ptsB = [];
-      for (let i = 0; i <= 20; i++) {
-        const pA = sc.pathA(i / 20);
-        const pB = sc.pathB(i / 20);
-        ptsA.push(`${pA.x.toFixed(1)},${pA.y.toFixed(1)}`);
-        ptsB.push(`${pB.x.toFixed(1)},${pB.y.toFixed(1)}`);
-      }
-      const pA0 = sc.pathA(0);
-      const pB0 = sc.pathB(0);
-
-      let overlayMarkup = '';
-      if (sc.wind) {
-        overlayMarkup += `<text x="240" y="16" text-anchor="middle" fill="#38d6f5" font-size="10.5">▼ 真風從上方吹來 TRUE WIND ▼</text>`;
-      }
-      if (sc.overlay === 'channel') {
-        overlayMarkup += `
-          <line x1="15" y1="68" x2="465" y2="68" stroke="#2ee6a6" stroke-width="1.4" stroke-dasharray="6 4"/>
-          <line x1="15" y1="148" x2="465" y2="148" stroke="#ff5e6c" stroke-width="1.4" stroke-dasharray="6 4"/>
-          <text x="22" y="62" fill="#2ee6a6" font-size="9.5">狹窄水道邊界</text>
-        `;
-      } else if (sc.overlay === 'stern-sector') {
-        overlayMarkup += `
-          <g id="colregsSector" transform="translate(${pB0.x},${pB0.y})">
-            <path d="M0 0 L-80 -54 A96 96 0 0 0 -80 54 Z" fill="rgba(255,180,67,0.16)" stroke="#ffb443" stroke-dasharray="3 2"/>
-            <text x="-74" y="-36" fill="#ffb443" font-size="9.5">135° 追越扇區</text>
-          </g>
-        `;
-      }
-
-      const colorA = sc.answer === 'A' || sc.answer === 'both' ? '#ff5e6c' : '#2ee6a6';
-      const colorB = sc.answer === 'B' || sc.answer === 'both' ? '#ff5e6c' : '#2ee6a6';
-
-      host.innerHTML = `
-        <div class="mini-lab">
-          <div class="mini-lab-head">
-            <strong>⚓ COLREGs 避碰互動沙盤（選擇情境並判斷誰讓路）</strong>
-            <span>${sc.ruleRef}</span>
-          </div>
-          <div class="colregs-pills">
-            ${COLREGS_SCENARIOS.map(
-              (item, idx) => `<button class="colregs-pill ${idx === activeIdx ? 'active' : ''}" type="button" data-cidx="${idx}">${item.label}</button>`
-            ).join('')}
-          </div>
-          <p style="margin:0 0 8px;font-size:12.5px;font-weight:600;color:#fff;">${sc.title}</p>
-          <svg class="colregs-stage" viewBox="0 0 480 220" role="img" aria-label="${sc.title}">
-            ${overlayMarkup}
-            <polyline points="${ptsA.join(' ')}" fill="none" stroke="${colorA}" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.65"/>
-            <polyline points="${ptsB.join(' ')}" fill="none" stroke="${colorB}" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.65"/>
-            <g id="colregsBoatA" transform="translate(${pA0.x},${pA0.y}) rotate(${pA0.deg})">${buildBoatSvg(sc.boatA, '#38d6f5')}</g>
-            <g id="colregsBoatB" transform="translate(${pB0.x},${pB0.y}) rotate(${pB0.deg})">${buildBoatSvg(sc.boatB, '#ffb443')}</g>
-            <text id="colregsTagA" x="${pA0.x}" y="${Math.min(212, pA0.y + 30)}" text-anchor="middle" fill="#38d6f5" font-size="10" font-weight="bold">${sc.boatA.tag}</text>
-            <text id="colregsTagB" x="${pB0.x}" y="${Math.min(212, pB0.y + 30)}" text-anchor="middle" fill="#ffb443" font-size="10" font-weight="bold">${sc.boatB.tag}</text>
-          </svg>
-          <div class="colregs-actions">
-            <button class="colregs-guess" type="button" data-guess="A">船 A 讓路</button>
-            <button class="colregs-guess" type="button" data-guess="B">船 B 讓路</button>
-            <button class="colregs-guess" type="button" data-guess="both">兩船皆向右避讓</button>
-            <button class="lesson-btn" id="colregsPlayBtn" type="button" style="margin-left:auto;">▶ 播放避讓動畫</button>
-          </div>
-          <div class="colregs-verdict" id="colregsVerdict">
-            <strong style="color:var(--cyan);">請先判斷：此情境中哪一艘船是讓路船（Give-way Vessel）？</strong>
-            <span style="color:var(--muted);">點選上方按鈕或直接播放避讓動畫觀察實際走線。</span>
-          </div>
-        </div>
-      `;
-
-      const setPoseAt = (t) => {
-        const pA = sc.pathA(t);
-        const pB = sc.pathB(t);
-        const gA = host.querySelector('#colregsBoatA');
-        const gB = host.querySelector('#colregsBoatB');
-        const tA = host.querySelector('#colregsTagA');
-        const tB = host.querySelector('#colregsTagB');
-        if (!gA || !gB) return;
-        gA.setAttribute('transform', `translate(${pA.x.toFixed(1)},${pA.y.toFixed(1)}) rotate(${pA.deg.toFixed(1)})`);
-        gB.setAttribute('transform', `translate(${pB.x.toFixed(1)},${pB.y.toFixed(1)}) rotate(${pB.deg.toFixed(1)})`);
-        tA.setAttribute('x', pA.x.toFixed(1));
-        tA.setAttribute('y', Math.min(212, pA.y + 30).toFixed(1));
-        tB.setAttribute('x', pB.x.toFixed(1));
-        tB.setAttribute('y', Math.min(212, pB.y + 30).toFixed(1));
-        const sec = host.querySelector('#colregsSector');
-        if (sec) sec.setAttribute('transform', `translate(${pB.x.toFixed(1)},${pB.y.toFixed(1)})`);
-      };
-
-      const playAvoidance = () => {
-        stopColregsAnim();
-        if (reducedMotion) {
-          setPoseAt(1);
-          return;
-        }
-        const start = performance.now();
-        const duration = 3000;
-        const step = (now) => {
-          const t = clamp((now - start) / duration, 0, 1);
-          setPoseAt(t);
-          if (t < 1) {
-            colregsAnimId = requestAnimationFrame(step);
-          } else {
-            colregsAnimId = null;
-          }
-        };
-        colregsAnimId = requestAnimationFrame(step);
-      };
-
-      const revealVerdict = (correct) => {
-        const v = host.querySelector('#colregsVerdict');
-        if (!v) return;
-        const badgeColor = correct === null ? 'var(--amber)' : correct ? 'var(--stbd)' : 'var(--port)';
-        const headline =
-          correct === null
-            ? `避讓示範（${sc.ruleRef}）`
-            : correct
-            ? `✓ 判斷正確！（${sc.ruleRef}）`
-            : `✗ 再留意規則：（${sc.ruleRef}）`;
-        v.innerHTML = `<strong style="color:${badgeColor};">${headline}</strong><span>${sc.summary}</span>`;
-      };
-
-      host.querySelectorAll('[data-cidx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          soundFX.click();
-          activeIdx = Number(btn.dataset.cidx);
-          renderScenario(false);
-        });
-      });
-
-      host.querySelectorAll('[data-guess]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (guessed) return;
-          guessed = true;
-          const choice = btn.dataset.guess;
-          const isRight = choice === sc.answer;
-          host.querySelectorAll('[data-guess]').forEach((b) => {
-            b.disabled = true;
-            if (b.dataset.guess === sc.answer) b.classList.add('ok');
-            else if (b.dataset.guess === choice) b.classList.add('no');
-          });
-          if (isRight) soundFX.success();
-          else soundFX.error();
-          revealVerdict(isRight);
-          playAvoidance();
-        });
-      });
-
-      host.querySelector('#colregsPlayBtn').addEventListener('click', () => {
-        soundFX.click();
-        revealVerdict(null);
-        playAvoidance();
-      });
-
-      if (playNow) playAvoidance();
-    };
-
-    renderScenario(false);
-  }
-}
-
-function renderCoursePanel(courseKey, containerId) {
-  stopColregsAnim();
-  const course = ASA_COURSES[courseKey];
-  const container = $(containerId);
-  const doneSet = loadDoneUnits();
-  const doneCount = course.units.filter((u) => doneSet.has(u.id)).length;
-  const idx = clamp(courseActiveUnit[courseKey] || 0, 0, course.units.length - 1);
-  const unit = course.units[idx];
-
-  container.innerHTML = `
-    <div class="asa-hero">
-      <div>
-        <span class="block-label">${course.code} INTERACTIVE COURSE</span>
-        <h3>${course.title}</h3>
-        <p>${course.subtitle}</p>
-      </div>
-      <button class="asa-quiz-cta" type="button" data-start-quiz="${courseKey}">前往 ${course.code} 認證測驗 →</button>
-    </div>
-
-    <div class="course-progress-wrap">
-      <div class="course-progress-top">
-        <span>學習進度（共 ${course.units.length} 章）</span>
-        <b>已完成 ${doneCount} / ${course.units.length}</b>
-      </div>
-      <div class="course-progress-bar"><i style="width:${(doneCount / course.units.length) * 100}%"></i></div>
-      <div class="chapter-pills">
-        ${course.units
-          .map(
-            (u, i) => `
-          <button class="chapter-pill ${i === idx ? 'active' : ''} ${doneSet.has(u.id) ? 'done' : ''}" type="button" data-unit-idx="${i}">
-            <span>${u.shortLabel || u.code}</span>
-          </button>
-        `
-          )
-          .join('')}
-      </div>
-    </div>
-
-    <article class="unit-reader">
-      <div class="asa-unit-head">
-        <span>${unit.code} · 第 ${idx + 1} / ${course.units.length} 單元</span>
-        <small>${unit.enTitle}</small>
-      </div>
-      <h4 style="margin:0;font-size:18px;font-family:var(--display);">${unit.title}</h4>
-
-      <div class="unit-visual-box">${renderUnitIllustration(unit.id)}</div>
-
-      ${
-        unit.analogy
-          ? `<div class="lesson-analogy"><b>白話比喻</b>${unit.analogy}</div>`
-          : ''
-      }
-
-      <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.65;">${unit.summary}</p>
-
-      ${
-        unit.beginnerTip
-          ? `<div class="beginner-tip"><strong>💡 初學者重點口訣／避坑指南</strong>${unit.beginnerTip}</div>`
-          : ''
-      }
-
-      <ul class="asa-points" style="margin:0;">${unit.keyPoints.map((pt) => `<li>${pt}</li>`).join('')}</ul>
-
-      ${
-        unit.steps?.length
-          ? `<ol class="lesson-steps">${unit.steps.map((s) => `<li>${s}</li>`).join('')}</ol>`
-          : ''
-      }
-
-      <div id="miniLabHost"></div>
-
-      <div class="term-chips" style="margin:0;">
-        ${unit.terms.map(([en, zh]) => `<span class="term-chip"><b>${en}</b>${zh}</span>`).join('')}
-      </div>
-
-      ${
-        unit.miniCheck
-          ? `
-        <div class="mini-check" id="miniCheckBox">
-          <span>QUICK CHECK · 隨堂小試</span>
-          <h5>${unit.miniCheck.q}</h5>
-          <div class="mini-check-opts">
-            ${unit.miniCheck.opts
-              .map((o, oi) => `<button class="mini-check-opt" type="button" data-mc="${oi}">${o}</button>`)
-              .join('')}
-          </div>
-          <p class="mini-check-why" id="miniCheckWhy" hidden></p>
-        </div>
-      `
-          : ''
-      }
-
-      <div class="unit-footer-nav">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${idx > 0 ? '<button class="quiz-back-link" id="unitPrevBtn" type="button">← 上一單元</button>' : ''}
-          ${unit.preset ? `<button class="lesson-btn" id="unit3dBtn" type="button">${unit.missionId ? '在 3D 模型中跟練 ↗' : '在 3D 模型中演練 ↗'}</button>` : ''}
-          ${(unit.actions || []).map((a) => `<button class="lesson-sub-btn" data-unit-action="${a.id}" type="button">${a.label}</button>`).join('')}
-        </div>
-        <button class="quiz-start-btn" id="unitNextBtn" type="button">
-          ${idx + 1 < course.units.length ? '標記完成・下一單元 →' : '完成課程・挑戰測驗 →'}
-        </button>
-      </div>
-    </article>
-  `;
-
-  container.querySelector('[data-start-quiz]').addEventListener('click', () => {
-    soundFX.click();
-    setDrawerTab('quiz');
-    startQuiz(courseKey);
-  });
-
-  container.querySelectorAll('[data-unit-idx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      soundFX.click();
-      courseActiveUnit[courseKey] = Number(btn.dataset.unitIdx);
-      renderCoursePanel(courseKey, containerId);
-      $('drawer-pane-' + courseKey).scrollTop = 0;
-    });
-  });
-
-  if (unit.interactiveTool) {
-    mountMiniLab(unit.interactiveTool, container.querySelector('#miniLabHost'));
-  }
-
-  if (unit.miniCheck) {
-    let mcAnswered = false;
-    container.querySelectorAll('[data-mc]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (mcAnswered) return;
-        mcAnswered = true;
-        const chosen = Number(btn.dataset.mc);
-        const correct = unit.miniCheck.ans;
-        container.querySelectorAll('[data-mc]').forEach((b, bi) => {
-          b.disabled = true;
-          if (bi === correct) b.classList.add('ok');
-          else if (bi === chosen) b.classList.add('no');
-        });
-        if (chosen === correct) {
-          soundFX.success();
-          markUnitDone(unit.id);
-        } else {
-          soundFX.error();
-        }
-        const why = container.querySelector('#miniCheckWhy');
-        why.hidden = false;
-        why.textContent = `${chosen === correct ? '✓ 答對！' : '✗ 再留意：'}${unit.miniCheck.why}`;
-      });
-    });
-  }
-
-  const prevBtn = container.querySelector('#unitPrevBtn');
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      soundFX.click();
-      courseActiveUnit[courseKey] = idx - 1;
-      renderCoursePanel(courseKey, containerId);
-    });
-  }
-
-  const simBtn = container.querySelector('#unit3dBtn');
-  if (simBtn && unit.preset) {
-    simBtn.addEventListener('click', () => {
-      if (unit.missionId) {
-        applyPreset(unit.preset);
-        activateUnitMission(courseKey, idx);
-      } else {
-        markUnitDone(unit.id);
-        applyPreset(unit.preset);
-      }
-    });
-  }
-
-  container.querySelectorAll('[data-unit-action]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      soundFX.click();
-      if (btn.dataset.unitAction === 'voyage') {
-        closeDrawer();
-        openVoyagePicker();
-      }
-    });
-  });
-
-  container.querySelector('#unitNextBtn').addEventListener('click', () => {
-    soundFX.success();
-    markUnitDone(unit.id);
-    if (idx + 1 < course.units.length) {
-      courseActiveUnit[courseKey] = idx + 1;
-      renderCoursePanel(courseKey, containerId);
-    } else {
-      setDrawerTab('quiz');
-      startQuiz(courseKey);
-    }
-  });
-}
-
-renderCoursePanel('asa101', 'asa101List');
-renderCoursePanel('asa103', 'asa103List');
-
-// Quiz Engine State & Renderer
-const QUIZ_STORAGE_KEY = 'zephyr45_asa_best';
-let quizSession = null;
-
-function loadBestScores() {
-  try {
-    return JSON.parse(localStorage.getItem(QUIZ_STORAGE_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-function saveBestScore(track, pct) {
-  try {
-    const scores = loadBestScores();
-    if (!scores[track] || pct > scores[track]) {
-      scores[track] = pct;
-      localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(scores));
-    }
-  } catch {
-    // Ignore storage errors in restricted modes
-  }
-}
-
-function renderQuizLobby() {
-  quizSession = null;
-  const best = loadBestScores();
-  const tracks = [
-    {
-      key: 'asa101',
-      code: '基礎龍骨 · 30 題',
-      title: '基礎龍骨帆船模擬測驗',
-      desc: '依真實考綱編寫：涵蓋索具、PFD 安全裝備、七大航向、失速脫困、調帆、換舷口令、COLREGs、MOB 與繩結。',
-    },
-    {
-      key: 'asa103',
-      code: '沿岸巡航 · 30 題',
-      title: '基礎沿岸巡航模擬測驗',
-      desc: '依真實考綱編寫：涵蓋自排水駕駛艙、緊急舵柄、柴油引擎、滅火分級、IALA-B 浮標、TVMDC、潮汐、燈號與霧號。',
-    },
-    {
-      key: 'combined',
-      code: '全階綜合 · 30 題',
-      title: '綜合巡航實力模擬考試',
-      desc: '從 60 題全真模擬題庫隨機抽取 30 題，以 80% 及格標準全面檢驗完整航海知識。',
-    },
-  ];
-
-  $('quizContainer').innerHTML = `
-    <div class="quiz-wrap">
-      <div class="quiz-lobby-intro">
-        <span class="block-label">認證練習</span>
-        <h3>航海知識模擬測驗（及格標準 80%）</h3>
-        <p>每題均附完整中文解析，部分題目可直接切換至 3D 帆船場景對照驗證。選擇測驗卷立即開始：</p>
-      </div>
-      <div class="quiz-tracks">
-        ${tracks
-          .map(
-            (t) => `
-          <div class="quiz-track-card">
-            <div>
-              <span class="block-label">${t.code}</span>
-              <h4>${t.title}</h4>
-              <p>${t.desc}</p>
-              ${best[t.key] !== undefined ? `<span class="best-badge">最高紀錄：${best[t.key]}%</span>` : ''}
-            </div>
-            <button class="quiz-start-btn" type="button" data-track="${t.key}">開始測驗 →</button>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-    </div>
-  `;
-
-  $('quizContainer').querySelectorAll('[data-track]').forEach((btn) => {
-    btn.addEventListener('click', () => startQuiz(btn.dataset.track));
-  });
-}
-
-function startQuiz(track, customQuestions = null) {
-  let questions;
-  if (customQuestions) {
-    questions = customQuestions;
-  } else if (track === 'asa101') {
-    questions = [...ASA_QUIZ_BANKS.asa101].sort(() => Math.random() - 0.5);
-  } else if (track === 'asa103') {
-    questions = [...ASA_QUIZ_BANKS.asa103].sort(() => Math.random() - 0.5);
-  } else {
-    const pool = [...ASA_QUIZ_BANKS.asa101, ...ASA_QUIZ_BANKS.asa103].sort(() => Math.random() - 0.5);
-    questions = pool.slice(0, 30);
-  }
-  quizSession = {
-    track,
-    questions,
-    index: 0,
-    answers: [],
-    selected: null,
-  };
-  renderQuizQuestion();
-}
-
-function renderQuizQuestion() {
-  const s = quizSession;
-  const q = s.questions[s.index];
-  const letters = ['A', 'B', 'C', 'D'];
-  const answered = s.selected !== null;
-  const pct = ((s.index + (answered ? 1 : 0)) / s.questions.length) * 100;
-
-  $('quizContainer').innerHTML = `
-    <div class="quiz-wrap">
-      <div class="quiz-header">
-        <span class="quiz-badge">${q.level} · ${q.topic}</span>
-        <span class="quiz-count">第 ${s.index + 1} / ${s.questions.length} 題</span>
-      </div>
-      <div class="quiz-progress"><i style="width:${pct.toFixed(1)}%"></i></div>
-      ${q.diagram ? `<div class="quiz-diagram-box">${renderQuizDiagram(q.diagram)}</div>` : ''}
-      <p class="quiz-prompt">${q.prompt}</p>
-      <div class="quiz-options">
-        ${q.options
-          .map((opt, idx) => {
-            let cls = 'quiz-opt';
-            if (answered) {
-              if (idx === q.answer) cls += ' correct';
-              else if (idx === s.selected) cls += ' wrong';
-              else cls += ' dimmed';
-            }
-            return `<button class="${cls}" type="button" data-opt="${idx}" ${answered ? 'disabled' : ''}><b>${letters[idx]}</b><span>${opt}</span></button>`;
-          })
-          .join('')}
-      </div>
-      ${
-        answered
-          ? `
-        <div class="quiz-explain">
-          <strong style="color:${s.selected === q.answer ? 'var(--stbd)' : 'var(--port)'}">
-            ${s.selected === q.answer ? '✓ 回答正確！' : `✗ 正確答案為 ${letters[q.answer]}`}
-          </strong>
-          <p>${q.explanation}</p>
-        </div>
-      `
-          : ''
-      }
-      <div class="quiz-nav">
-        <button class="quiz-back-link" id="quizExitBtn" type="button">← 返回測驗選單</button>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${q.preset ? '<button class="lesson-btn" id="quiz3dBtn" type="button">在 3D 模型查看此情境 ↗</button>' : ''}
-          ${
-            answered
-              ? `<button class="quiz-start-btn" id="quizNextBtn" type="button">${
-                  s.index + 1 < s.questions.length ? '下一題 →' : '查看成績單 →'
-                }</button>`
-              : ''
-          }
-        </div>
-      </div>
-    </div>
-  `;
-
-  $('quizContainer').querySelectorAll('[data-opt]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (s.selected !== null) return;
-      s.selected = Number(btn.dataset.opt);
-      s.answers[s.index] = s.selected;
-      if (s.selected === q.answer) soundFX.success();
-      else soundFX.error();
-      renderQuizQuestion();
-    });
-  });
-
-  $('quizExitBtn').addEventListener('click', renderQuizLobby);
-  if (q.preset && $('quiz3dBtn')) {
-    $('quiz3dBtn').addEventListener('click', () => applyPreset(q.preset));
-  }
-  if (answered && $('quizNextBtn')) {
-    $('quizNextBtn').addEventListener('click', () => {
-      if (s.index + 1 < s.questions.length) {
-        s.index += 1;
-        s.selected = null;
-        renderQuizQuestion();
-      } else {
-        renderQuizReport();
-      }
-    });
-  }
-}
-
-function renderQuizReport() {
-  const s = quizSession;
-  const total = s.questions.length;
-  const correct = s.questions.filter((q, idx) => s.answers[idx] === q.answer).length;
-  const pct = Math.round((correct / total) * 100);
-  const passed = pct >= 80;
-  if (!s.isRetry) saveBestScore(s.track, pct);
-
-  const missed = s.questions
-    .map((q, idx) => ({ q, chosen: s.answers[idx] }))
-    .filter((item) => item.chosen !== item.q.answer);
-  const letters = ['A', 'B', 'C', 'D'];
-
-  $('quizContainer').innerHTML = `
-    <div class="quiz-wrap">
-      <div class="quiz-report-head">
-        <span class="block-label">評量結果</span>
-        <div class="score-badge ${passed ? 'pass' : 'fail'}">${pct}%</div>
-        <h3>${passed ? '恭喜通過模擬測驗標準（≥ 80%）！' : '尚未達 80% 標準，建議複習錯題後再戰！'}</h3>
-        <p style="margin:4px 0 0;color:var(--muted);font-size:12.5px;">答對 ${correct} / ${total} 題</p>
-      </div>
-
-      ${
-        missed.length > 0
-          ? `
-        <h4 style="margin:0 0 10px;font-size:14px;">錯題解析複習（${missed.length} 題）</h4>
-        <div class="missed-list">
-          ${missed
-            .map(
-              ({ q, chosen }) => `
-            <div class="missed-item">
-              <h5>[${q.level}] ${q.prompt}</h5>
-              <p>您的選擇：<span style="color:var(--port)">${letters[chosen]} · ${q.options[chosen]}</span></p>
-              <p>正確答案：<span style="color:var(--stbd)">${letters[q.answer]} · ${q.options[q.answer]}</span></p>
-              <p style="color:var(--text);margin-top:6px;">${q.explanation}</p>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      `
-          : '<p style="text-align:center;color:var(--stbd);margin:14px 0 18px;">滿分全對！您已完全掌握本單元重點。</p>'
-      }
-
-      <div class="quiz-report-actions">
-        ${missed.length > 0 ? '<button class="asa-quiz-cta" id="retryMissedBtn" type="button">只重練錯題</button>' : ''}
-        <button class="quiz-start-btn" id="retryAllBtn" type="button">重測本卷</button>
-        <button class="quiz-back-link" id="backLobbyBtn" type="button">返回測驗選單</button>
-      </div>
-    </div>
-  `;
-
-  if (missed.length > 0 && $('retryMissedBtn')) {
-    $('retryMissedBtn').addEventListener('click', () => {
-      startQuiz(s.track, missed.map((m) => m.q));
-      quizSession.isRetry = true;
-    });
-  }
-  $('retryAllBtn').addEventListener('click', () => startQuiz(s.track));
-  $('backLobbyBtn').addEventListener('click', renderQuizLobby);
-}
-
-renderQuizLobby();
 
 // ============================================================================
 // Three.js Scene, Sunlit Cobalt Ocean Shader & Navigation Guides
@@ -3361,9 +2351,7 @@ function updateReadouts() {
   }
 
   if ($('rcLeftReadout')) {
-    $('rcLeftReadout').textContent = activeLab?.sailLocked
-      ? `${Math.round(state.main)}° ${L('鎖定', 'locked')}`
-      : `${Math.round(state.main)}°`;
+    $('rcLeftReadout').textContent = `${Math.round(state.main)}°`;
   }
   if ($('rcRightReadout')) {
     const rDeg = Math.round(state.rudderAngle || 0);
@@ -3371,19 +2359,59 @@ function updateReadouts() {
     $('rcRightReadout').textContent =
       brakePct > 4 ? `${rDeg > 0 ? '+' : ''}${rDeg}° · 煞車 -${brakePct}%` : `${rDeg > 0 ? '+' : ''}${rDeg}°`;
   }
-  if (activeLab?.rudderBrakeDemo && voyageSession?.active && !maneuver) {
-    const rDeg = Math.round(state.rudderAngle || 0);
-    const brakePct = Math.round(derived.rudderBrakePct || 0);
-    $('maneuverNote').textContent =
-      brakePct > 4
-        ? `實驗 C 煞車監測：舵角 ${rDeg > 0 ? '+' : ''}${rDeg}° · 煞車阻力 -${brakePct}% · 船速 ${state.speed.toFixed(1)} kn`
-        : `實驗 C 煞車監測：舵角 ${rDeg > 0 ? '+' : ''}${rDeg}° · 無顯著煞車阻力 · 船速 ${state.speed.toFixed(1)} kn`;
+  updateRiggingUI();
+}
+
+const projVec = new THREE.Vector3();
+function updateLabels(spinCorners) {
+  labelNodes.forEach(({ el, pos }, i) => {
+    const isUnderWater = i === 4 || i === 5;
+    const isJibBlocked = i === 1 && (state.spinnaker || state.spinHoist > 0.01);
+    if (!showLabels || (!hullView && isUnderWater) || isJibBlocked) {
+      el.hidden = true;
+      return;
+    }
+    projVec.copy(pos);
+    heelGroup.localToWorld(projVec);
+    projVec.project(camera);
+    const inFront = projVec.z > -1 && projVec.z < 1;
+    el.hidden = !inFront;
+    if (inFront) {
+      el.style.left = `${(projVec.x * 0.5 + 0.5) * wrap.clientWidth}px`;
+      el.style.top = `${(-projVec.y * 0.5 + 0.5) * wrap.clientHeight}px`;
+    }
+  });
+
+  const movingSpin = state.spinHoist > 0 && state.spinHoist < 1;
+  if (movingSpin) {
+    projVec.set(SPIN_HATCH[0], SPIN_HATCH[1] + 0.4, SPIN_HATCH[2]);
+    heelGroup.localToWorld(projVec).project(camera);
+    const visible = projVec.z > -1 && projVec.z < 1;
+    spinHatchLabel.hidden = !visible;
+    if (visible) {
+      spinHatchLabel.style.left = `${(projVec.x * 0.5 + 0.5) * wrap.clientWidth}px`;
+      spinHatchLabel.style.top = `${(-projVec.y * 0.5 + 0.5) * wrap.clientHeight}px`;
+    }
+  } else {
+    spinHatchLabel.hidden = true;
   }
 
-  if (typeof updateLessonMission === 'function') {
-    updateLessonMission();
-  }
-  updateRiggingUI();
+  const showCorners = state.spinHoist > 0 && (movingSpin || showLabels);
+  spinCornerNodes.forEach((el, i) => {
+    if (!showCorners || !spinCorners) {
+      el.hidden = true;
+      return;
+    }
+    const c = spinCorners[i];
+    projVec.set(c[0], c[1] + 0.35, c[2]);
+    heelGroup.localToWorld(projVec).project(camera);
+    const visible = projVec.z > -1 && projVec.z < 1;
+    el.hidden = !visible;
+    if (visible) {
+      el.style.left = `${(projVec.x * 0.5 + 0.5) * wrap.clientWidth}px`;
+      el.style.top = `${(-projVec.y * 0.5 + 0.5) * wrap.clientHeight}px`;
+    }
+  });
 }
 
 // ============================================================================
@@ -3479,58 +2507,6 @@ function updateVectors(dt) {
     }
     traceGeo.attributes.position.needsUpdate = true;
   }
-}
-
-const projVec = new THREE.Vector3();
-function updateLabels(spinCorners) {
-  labelNodes.forEach(({ el, pos }, i) => {
-    const isUnderWater = i === 4 || i === 5;
-    const isJibBlocked = i === 1 && (state.spinnaker || state.spinHoist > 0.01);
-    if (!showLabels || (!hullView && isUnderWater) || isJibBlocked) {
-      el.hidden = true;
-      return;
-    }
-    projVec.copy(pos);
-    heelGroup.localToWorld(projVec);
-    projVec.project(camera);
-    const inFront = projVec.z > -1 && projVec.z < 1;
-    el.hidden = !inFront;
-    if (inFront) {
-      el.style.left = `${(projVec.x * 0.5 + 0.5) * wrap.clientWidth}px`;
-      el.style.top = `${(-projVec.y * 0.5 + 0.5) * wrap.clientHeight}px`;
-    }
-  });
-
-  const movingSpin = state.spinHoist > 0 && state.spinHoist < 1;
-  if (movingSpin) {
-    projVec.set(SPIN_HATCH[0], SPIN_HATCH[1] + 0.4, SPIN_HATCH[2]);
-    heelGroup.localToWorld(projVec).project(camera);
-    const visible = projVec.z > -1 && projVec.z < 1;
-    spinHatchLabel.hidden = !visible;
-    if (visible) {
-      spinHatchLabel.style.left = `${(projVec.x * 0.5 + 0.5) * wrap.clientWidth}px`;
-      spinHatchLabel.style.top = `${(-projVec.y * 0.5 + 0.5) * wrap.clientHeight}px`;
-    }
-  } else {
-    spinHatchLabel.hidden = true;
-  }
-
-  const showCorners = state.spinHoist > 0 && (movingSpin || showLabels);
-  spinCornerNodes.forEach((el, i) => {
-    if (!showCorners || !spinCorners) {
-      el.hidden = true;
-      return;
-    }
-    const c = spinCorners[i];
-    projVec.set(c[0], c[1] + 0.35, c[2]);
-    heelGroup.localToWorld(projVec).project(camera);
-    const visible = projVec.z > -1 && projVec.z < 1;
-    el.hidden = !visible;
-    if (visible) {
-      el.style.left = `${(projVec.x * 0.5 + 0.5) * wrap.clientWidth}px`;
-      el.style.top = `${(-projVec.y * 0.5 + 0.5) * wrap.clientHeight}px`;
-    }
-  });
 }
 
 function frame(now) {
@@ -3948,20 +2924,34 @@ function showVoyageAlert(msg, kind = 'info', durationMs = 4200) {
   }, durationMs);
 }
 
-function updateVoyageHudReadouts(distNm, bearingDeg) {
+function updateVoyageHudReadouts(distNm, bearingDeg, vStep = null) {
   if (!voyageSession) return;
   const route = voyageSession.route;
   const wp = route.waypoints[Math.min(voyageSession.wpIndex, route.waypoints.length - 1)];
   $('voyageRouteBadge').textContent = route.code;
-  $('voyageWpLabel').textContent = voyageSession.rcPool
-    ? `第 ${voyageSession.rcPool.lap}/${voyageSession.rcPool.totalLaps} 圈 · ${wp.id}`
-    : `${wp.id} · ${wp.label}`;
+  $('voyageWpLabel').textContent = `${wp.id} · ${wp.label}`;
   $('voyageDist').textContent = distNm.toFixed(2);
   $('voyageBrg').textContent = `${String(Math.round(bearingDeg)).padStart(3, '0')}°`;
   $('voyageTime').textContent = formatVoyageClock(voyageSession.elapsedSec);
-  $('voyageGroundings').textContent = String(
-    voyageSession.rcPool ? voyageSession.rcPool.penalties : voyageSession.groundings
-  );
+  $('voyageGroundings').textContent = String(voyageSession.groundings);
+  const realRow = $('voyageRealRow');
+  if (realRow) {
+    const isReal = !!route.realWorld;
+    realRow.hidden = !isReal;
+    if (isReal) {
+      const en = simLang() === 'en';
+      const remain = vStep?.remainingNm;
+      $('voyageRemain').textContent = remain != null ? remain.toFixed(0) : route.realWorld.realNm;
+      $('voyageSog').textContent = vStep?.sogKn != null ? vStep.sogKn.toFixed(1) : '--';
+      $('voyageCurrent').textContent = vStep?.current
+        ? `${en ? vStep.current.labelEn : vStep.current.labelZh}`
+        : (en ? 'None' : '無');
+      $('voyageEta').textContent = vStep?.etaHours != null
+        ? `${vStep.etaHours.toFixed(1)} h`
+        : '--';
+      if (vStep?.night) $('voyageWpLabel').textContent += en ? ' · Night' : ' · 夜航';
+    }
+  }
 }
 
 function renderFreeChart() {
@@ -4056,6 +3046,10 @@ function renderVoyageChart() {
     minZ = Math.min(minZ, wp.z - wp.radius - 10);
     maxZ = Math.max(maxZ, wp.z + wp.radius + 10);
   });
+  (route.coast || []).forEach((c) => c.points.forEach(([x, z]) => {
+    minX = Math.min(minX, x - 8); maxX = Math.max(maxX, x + 8);
+    minZ = Math.min(minZ, z - 8); maxZ = Math.max(maxZ, z + 8);
+  }));
   route.islands.forEach((isl) => {
     minX = Math.min(minX, isl.x - isl.r - 12);
     maxX = Math.max(maxX, isl.x + isl.r + 12);
@@ -4086,6 +3080,28 @@ function renderVoyageChart() {
   }
   for (let gz = 40; gz < H; gz += 40) {
     parts.push(`<line x1="0" y1="${gz}" x2="${W}" y2="${gz}" stroke="rgba(56,214,245,0.08)" stroke-width="0.8"/>`);
+  }
+
+  // Real-route coastlines, current arrows and place labels
+  if (route.coast) {
+    route.coast.forEach((c) => {
+      const pts = c.points.map(([x, z]) => `${px(x)},${pz(z)}`).join(' ');
+      parts.push(`<polygon points="${pts}" fill="rgba(74,107,79,0.75)" stroke="#c2ab7a" stroke-width="1.2"/>`);
+      const cx = c.points.reduce((a, p) => a + p[0], 0) / c.points.length;
+      const cz = c.points.reduce((a, p) => a + p[1], 0) / c.points.length;
+      parts.push(`<text x="${px(cx)}" y="${pz(cz)}" fill="#e8f4f8" font-size="9" font-weight="700" text-anchor="middle">${simLang() === 'en' ? c.labelEn : c.labelZh}</text>`);
+    });
+  }
+  if (route.currents) {
+    route.currents.forEach((c) => {
+      const rad = c.dirDeg * DEG2RAD;
+      const ux = Math.sin(rad); const uz = -Math.cos(rad);
+      const x1 = Number(px(c.x - ux * c.r * 0.55)); const y1 = Number(pz(c.z - uz * c.r * 0.55));
+      const x2 = Number(px(c.x + ux * c.r * 0.55)); const y2 = Number(pz(c.z + uz * c.r * 0.55));
+      parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38d6f5" stroke-width="2.4" stroke-opacity="0.8"/>`);
+      parts.push(`<circle cx="${x2}" cy="${y2}" r="3" fill="#38d6f5"/>`);
+      parts.push(`<text x="${px(c.x)}" y="${Number(pz(c.z)) - 4}" fill="#38d6f5" font-size="8.5" font-weight="700" text-anchor="middle">${simLang() === 'en' ? c.labelEn : c.labelZh}</text>`);
+    });
   }
 
   // Squall warning zone
@@ -4238,10 +3254,20 @@ function stepVoyageFrame(dt) {
 
   if (vStep.roundedWp) {
     soundFX.success();
-    showVoyageAlert(`✓ 通過 ${vStep.roundedWp.id} · ${vStep.roundedWp.label}`, 'good', 3800);
+    showVoyageAlert(`✓ ${vStep.roundedWp.id} · ${simLang() === 'en' && vStep.roundedWp.labelEn ? vStep.roundedWp.labelEn : vStep.roundedWp.label}`, 'good', 3800);
   }
   if (vStep.windShiftNow && voyageSession.route.windShift) {
     showVoyageAlert(`🌬️ ${voyageSession.route.windShift.label}`, 'info', 5500);
+  }
+  if (vStep.currentEntered) {
+    showVoyageAlert(simLang() === 'en' ? `Current: ${vStep.currentEntered.labelEn}` : `進入洋流：${vStep.currentEntered.labelZh}`, 'info', 4200);
+  }
+  if (vStep.windPhaseNow) {
+    showVoyageAlert(simLang() === 'en' ? vStep.windPhaseNow.labelEn : vStep.windPhaseNow.labelZh, 'info', 5000);
+  }
+  if (vStep.nightNow) {
+    scene.background.set('#16283d');
+    scene.fog.color.set('#16283d');
   }
   if (vStep.squallEntered && voyageSession.route.squall) {
     showVoyageAlert(`⛈️ ${voyageSession.route.squall.label}`, 'danger', 5500);
@@ -4251,26 +3277,8 @@ function stepVoyageFrame(dt) {
     state.speed = 0.4;
     showVoyageAlert(`⚠️ 觸及 ${vStep.grounded.name}！已推離淺灘 (觸礁 +1)`, 'danger', 4200);
   }
-  if (vStep.penaltyNotice) {
-    soundFX.error();
-    state.heading = vStep.penaltyNotice.resetHeading;
-    state.speed = 0.5;
-    derived = evaluateSailingState(state);
-    if (Math.abs(derived.twa) > 1.2 && Math.abs(derived.twa) < 178.8) {
-      tackSide = Math.sign(derived.twa);
-    }
-    syncInputs();
-    showVoyageAlert(vStep.penaltyNotice.message, 'danger', 4200);
-  }
-  if (vStep.lapCompleted) {
-    soundFX.success();
-    showVoyageAlert(`完成第 ${Math.max(1, vStep.lapNumber - 1)} / ${vStep.totalLaps} 圈！`, 'good', 3200);
-  }
-  if (vStep.labFeedback) {
-    showVoyageAlert(vStep.labFeedback, 'info', 4500);
-  }
 
-  updateVoyageHudReadouts(vStep.distToWpNm, vStep.bearingDeg);
+  updateVoyageHudReadouts(vStep.distToWpNm, vStep.bearingDeg, vStep);
 
   voyageChartAcc += dt;
   if (voyageChartAcc >= 0.16 || vStep.roundedWp || vStep.grounded || vStep.finished) {
@@ -4294,12 +3302,13 @@ function openVoyagePicker() {
           <h3>${r.title}</h3>
         </div>
         <div class="voyage-route-meta">
-          <span>${r.distanceNm.toFixed(2)} NM</span>
+          <span>${r.realWorld ? r.realWorld.realNm + ' NM' : r.distanceNm.toFixed(2) + ' NM'}</span>
           <span>風向 ${String(r.windFrom).padStart(3, '0')}° / ${r.windSpeed} kn</span>
           <span>標準 ${formatVoyageClock(r.parSec)}</span>
         </div>
       </div>
       <p>${r.summary}</p>
+      ${r.realWorld ? `<p class="voyage-real-note"><strong>${r.realWorld.noteZh}</strong><br>${r.realWorld.decisionZh}</p>` : ''}
       <div class="voyage-route-foot">
         <div class="voyage-skills">${r.skills.map((s) => `<span>${s}</span>`).join('')}</div>
         <button class="voyage-go-btn" data-route="${r.id}" type="button">啟航出發 →</button>
@@ -4322,23 +3331,10 @@ function openVoyagePicker() {
 
 function syncVoyageModeButtons() {
   const inVoyage = !!(voyageSession && voyageSession.active);
-  const isPool = !!(inVoyage && voyageSession.route?.isPoolArena);
-  const isLab = !!(inVoyage && activeLab);
-  const isOpenVoyage = inVoyage && !isPool;
-  const isRelayOnly = isPool && !isLab;
-
   if ($('openVoyage')) {
-    $('openVoyage').classList.toggle('active', isOpenVoyage);
-    $('openVoyage').setAttribute('aria-pressed', String(isOpenVoyage));
+    $('openVoyage').classList.toggle('active', inVoyage);
+    $('openVoyage').setAttribute('aria-pressed', String(inVoyage));
   }
-  if ($('captainLabBtn')) {
-    $('captainLabBtn').classList.toggle('active', isPool);
-    $('captainLabBtn').setAttribute('aria-pressed', String(isPool));
-  }
-  document.querySelectorAll('.rc-relay-launch').forEach((btn) => {
-    btn.classList.toggle('active', isRelayOnly);
-    btn.setAttribute('aria-pressed', String(isRelayOnly));
-  });
 }
 
 function startVoyage(routeId, options = {}) {
@@ -4394,7 +3390,6 @@ function startVoyage(routeId, options = {}) {
   updateReadouts();
 
   $('coachCard').hidden = true;
-  $('lessonMissionCard').hidden = true;
   $('voyageChartCard').hidden = false;
   if ($('voyageChartTitle')) $('voyageChartTitle').textContent = '電子海圖 · CHARTPLOTTER';
   if ($('clearFreeTrackBtn')) $('clearFreeTrackBtn').hidden = true;
@@ -4403,13 +3398,11 @@ function startVoyage(routeId, options = {}) {
   $('freeHelmRow').hidden = true;
   $('voyageHelmRow').hidden = false;
   $('voyageAlert').hidden = true;
-  if ($('captainLabBar')) $('captainLabBar').hidden = !route.isPoolArena;
   $('maneuverNote').textContent = '遠航舵機模式：長按 ← / → 左右鍵或左右舵平順轉向；實戰 Tack / Jibe 直接在原海域連續換舷。';
 
   setSimTimeScale(1);
 
   if ($('voyageDialog').open) $('voyageDialog').close();
-  if ($('lessonsDrawer').classList.contains('open')) closeDrawer();
 
   const wp0 = route.waypoints[0];
   const initDist = Math.hypot(wp0.x, wp0.z) / UNITS_PER_NM;
@@ -4422,14 +3415,10 @@ function startVoyage(routeId, options = {}) {
 }
 
 function exitVoyage(restoreState = true) {
+  scene.background.set('#9fc8de');
+  scene.fog.color.set('#9fc8de');
   cancelManeuver();
   resetTransientInput();
-  activeLab = null;
-  syncSailLockUI();
-  if ($('captainLabBar')) {
-    $('captainLabBar').hidden = true;
-    document.querySelectorAll('.captain-lab-pill').forEach((b) => b.classList.remove('active'));
-  }
   if (voyageAlertTimer) {
     clearTimeout(voyageAlertTimer);
     voyageAlertTimer = null;
@@ -4439,8 +3428,7 @@ function exitVoyage(restoreState = true) {
   $('voyageHelmRow').hidden = true;
   $('freeHelmRow').hidden = false;
   $('maneuverNote').textContent = '← / → 左右鍵可連續轉舵；Tack 讓船首過風，Jibe 先收主帆再過風。';
-  $('lessonMissionCard').hidden = !activeMissionUnit;
-  $('coachCard').hidden = !!activeMissionUnit;
+  $('coachCard').hidden = false;
 
   if (voyageWorld) {
     voyageContainer.remove(voyageWorld.group);
@@ -4481,21 +3469,6 @@ renderFreeChart();
 $('openVoyage').addEventListener('click', () => {
   soundFX.click();
   openVoyagePicker();
-});
-
-document.querySelectorAll('.rc-relay-launch').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    soundFX.click();
-    if ($('captainLabModal')?.open) $('captainLabModal').close();
-    if (voyageSession?.active && voyageSession.routeId === 'rc_pool_relay' && !activeLab) {
-      exitVoyage(true);
-      return;
-    }
-    activeLab = null;
-    syncSailLockUI();
-    document.querySelectorAll('.captain-lab-pill').forEach((b) => b.classList.remove('active'));
-    startVoyage('rc_pool_relay');
-  });
 });
 
 $('closeVoyageDialog').addEventListener('click', () => {
@@ -4573,7 +3546,7 @@ window.addEventListener('keydown', (e) => {
   const activeEl = document.activeElement;
   const tag = activeEl?.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || activeEl === $('compass')) return;
-  if ($('voyageDialog').open || $('aboutDialog').open || $('lessonsDrawer').classList.contains('open')) return;
+  if ($('voyageDialog').open || $('aboutDialog').open) return;
   if (e.key === 'ArrowLeft') {
     e.preventDefault();
     cancelManeuver();
@@ -4624,7 +3597,7 @@ const TOUR_STEPS = [
   },
   {
     title: '新手試航與第 1 課',
-    body: '想直接體驗航行可點「更多 → 遠航挑戰 → ROUTE 00 新手試航」，或進「航海課程」邊看 3D 邊闖關。',
+    body: '想直接體驗航行可點「更多 → 遠航挑戰 → ROUTE 00 新手試航」；課程與認證測驗在 ASA 101 網站。',
   },
 ];
 
@@ -4779,18 +3752,8 @@ document.addEventListener('click', (e) => {
   }
 });
 
-if ($('coachBeginnerBtn')) {
-  $('coachBeginnerBtn').addEventListener('click', () => {
-    const unit0 = ASA_COURSES.asa101?.units?.[0];
-    if (!unit0) return;
-    courseActiveUnit.asa101 = 0;
-    if (unit0.preset) applyPreset(unit0.preset);
-    activateUnitMission('asa101', 0);
-  });
-}
-
 // ============================================================================
-// RC Dual-Stick Touch Overlay & Captain's Labs A–E
+// RC Dual-Stick Touch Overlay
 // ============================================================================
 
 function setDualStickOpen(open) {
@@ -4848,10 +3811,6 @@ bindStickPad(
   $('rcLeftStick'),
   $('rcLeftKnob'),
   (norm) => {
-    if (activeLab?.sailLocked) {
-      if ($('rcLeftReadout')) $('rcLeftReadout').textContent = `${Math.round(state.main)}° (鎖定)`;
-      return;
-    }
     const sailDeg = Math.round(clamp(5 + ((norm + 1) * 0.5) * 80, 5, 85));
     setAuto(false);
     cancelManeuver();
@@ -4878,92 +3837,15 @@ bindStickPad(
   }
 );
 
-const activeLabVariantIdx = {};
-
-function syncSailLockUI() {
-  const locked = !!activeLab?.sailLocked;
-  ['main', 'jib', 'autoTrim', 'manualTrim', 'alignTrim'].forEach((id) => {
-    if ($(id)) $(id).disabled = locked;
-  });
-}
-
-function launchCaptainLab(letterOrId) {
-  const key = letterOrId.startsWith('lab_') ? letterOrId : `lab_${String(letterOrId).toLowerCase()}`;
-  const lab = CAPTAIN_LAB_MAP[key];
-  if (!lab) return;
-  soundFX.click();
-
-  let variant = null;
-  if (lab.variants?.length) {
-    if (activeLab?.id === lab.id) {
-      activeLabVariantIdx[lab.id] = ((activeLabVariantIdx[lab.id] || 0) + 1) % lab.variants.length;
-    } else {
-      activeLabVariantIdx[lab.id] = 0;
-    }
-    variant = lab.variants[activeLabVariantIdx[lab.id]];
-  }
-
-  activeLab = lab;
-  syncSailLockUI();
-
-  const startPos = variant?.startPos ?? lab.startPos;
-  const startHeading = variant?.startHeading ?? lab.startHeading;
-  const resetMode = variant?.resetMode ?? lab.resetMode;
-  const tip = variant?.tip ?? lab.tip;
-
-  startVoyage(lab.routeId, {
-    startPos,
-    startHeading,
-    windFrom: lab.windFrom,
-    windSpeed: lab.windSpeed,
-    autoTrim: lab.autoTrim,
-    fixedMain: lab.fixedMain,
-    fixedJib: lab.fixedJib,
-    resetMode,
-    labId: lab.id,
-  });
-  document.querySelectorAll('.captain-lab-pill').forEach((btn) => {
-    btn.classList.toggle('active', `lab_${String(btn.dataset.lab || '').toLowerCase()}` === lab.id);
-  });
-  const displayTip = variant?.label ? `[${variant.label}] ${tip}（再點一次可切換對照組）` : tip;
-  $('maneuverNote').textContent = displayTip;
-  showVoyageAlert(displayTip, 'info', 6000);
-  if ($('captainLabModal')?.open) $('captainLabModal').close();
-}
-
-const openLabModal = () => {
-  soundFX.click();
-  resetTransientInput();
-  const dlg = $('captainLabModal');
-  if (dlg && !dlg.open) dlg.showModal();
-};
-
-$('captainLabBtn')?.addEventListener('click', openLabModal);
-$('captainLabMoreBtn')?.addEventListener('click', openLabModal);
-$('closeCaptainLabModal')?.addEventListener('click', () => $('captainLabModal')?.close());
-$('captainLabModal')?.addEventListener('click', (e) => {
-  if (e.target === $('captainLabModal')) $('captainLabModal').close();
-});
-document.querySelectorAll('.captain-lab-pill[data-lab], .captain-lab-launch[data-lab]').forEach((btn) => {
-  btn.addEventListener('click', () => launchCaptainLab(btn.dataset.lab));
-});
-
-// Deep-link support from root index.html (?tab=voyage | asa101 | asa103 | quiz101 | quiz103 | quiz | sim)
+// Deep-link support (?tab=voyage | asa101 | asa103 | quiz101 | quiz103 | quiz | sim)
+// Course and quiz content lives on the ASA 101/103 sites now.
 const urlTab = new URLSearchParams(window.location.search).get('tab');
 if (urlTab === 'voyage') {
   openVoyagePicker();
-} else if (urlTab === 'asa101') {
-  openDrawer('asa101');
-} else if (urlTab === 'asa103') {
-  openDrawer('asa103');
-} else if (urlTab === 'quiz101') {
-  openDrawer('quiz');
-  startQuiz('asa101');
-} else if (urlTab === 'quiz103') {
-  openDrawer('quiz');
-  startQuiz('asa103');
-} else if (urlTab === 'quiz') {
-  openDrawer('quiz');
+} else if (urlTab === 'asa101' || urlTab === 'quiz101' || urlTab === 'quiz') {
+  window.location.replace('../asa101/#quiz');
+} else if (urlTab === 'asa103' || urlTab === 'quiz103') {
+  window.location.replace('../asa103/#quiz');
 } else if (urlTab === 'sim') {
   setActiveTab('wind');
 } else {
