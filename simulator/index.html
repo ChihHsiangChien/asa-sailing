@@ -190,6 +190,7 @@
         <button id="toggleSound" class="top-action active" type="button" aria-pressed="true" title="開啟／靜音互動音效">音效</button>
         <button id="toggleAmbient" class="top-action active" type="button" aria-pressed="true" title="切換風聲／水聲／拍帆動態環境音">環境音</button>
         <button id="aboutModel" class="top-action" type="button" title="模型說明與教學依據">模型說明</button>
+        <button class="top-action lang-toggle" data-lang-toggle type="button" aria-label="Switch to English">EN</button>
         <button id="toggleTopBar" class="top-action topbar-collapse-btn" type="button" aria-expanded="true" title="收合頂部工具列">收合頂欄 ▲</button>
       </div>
     </header>
@@ -695,6 +696,7 @@
           <a href="../asa101/">ASA 101</a>
           <a href="../">ASA 入口</a>
           <button type="button" data-proxy="aboutModel">模型說明</button>
+          <button type="button" data-lang-toggle aria-label="Switch to English">EN · English</button>
         </div>
         <p class="sheet-label">視圖與圖層</p>
         <div class="sheet-grid">
@@ -740,7 +742,8 @@
         <button class="dtab-btn" role="tab" aria-selected="false" data-dtab="quiz" type="button">認證測驗</button>
       </div>
 
-      <div class="drawer-body">
+      <p class="chinese-notes-note">Course content below is in Chinese (Chinese notes). Simulator &amp; rigging UI are fully in English.</p>
+      <div class="drawer-body" data-no-i18n>
         <section class="dpane active" id="drawer-pane-asa101" role="tabpanel">
           <div id="asa101List"></div>
         </section>
@@ -860,6 +863,7 @@
     </div>
   </dialog>
 
+  <script src="i18n.js"></script>
   <script type="module" src="app.js"></script>
   <script>
     setTimeout(function () {

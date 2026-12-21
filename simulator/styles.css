@@ -4981,3 +4981,22 @@ dialog#captainLabModal h2 {
 @media (max-width: 950px) {
   body.rigging-open #scene { transform: translateY(-26dvh) scale(0.86); transform-origin: 50% 0; }
 }
+
+/* Language toggle: English (original ASA terminology) / Chinese */
+.lang-toggle { font-weight: 800; min-width: 48px; }
+.chinese-notes-note { display: none; }
+body.lang-en .chinese-notes-note {
+  display: block; margin: 8px 14px 0; padding: 8px 11px;
+  border: 1px solid rgba(255, 180, 67, 0.6); border-radius: 10px;
+  background: rgba(94, 64, 16, 0.4); color: #ffd9a0; font-size: 12.5px; line-height: 1.45;
+}
+/* Bilingual labels collapse to English only */
+body.lang-en .rig-warning span,
+body.lang-en .rig-steps li small,
+body.lang-en .rig-name span,
+body.lang-en #pointName,
+body.lang-en .deck-maneuver small,
+body.lang-en .deck-rigging small,
+body.lang-en .deck-more small { display: none; }
+body.lang-en .rig-note { white-space: normal; }
+body.lang-en .top-action, body.lang-en .pill-group button { white-space: nowrap; }
