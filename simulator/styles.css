@@ -5146,3 +5146,37 @@ body[data-lang='en'] #pointName { display: none; }
 body.lang-en #aboutDialog > :not(.dialog-en-summary):not(.dialog-close),
 body.lang-en #captainLabModal > :not(.dialog-en-summary):not(.dialog-close),
 body.lang-en #voyageDialog > :not(.dialog-en-summary):not(.dialog-close) { display: none !important; }
+
+/* ===== v3.1.1: rigging lever columns never overflow =====
+   Root cause: grid columns were plain 1fr (= minmax(auto,1fr)), so a
+   column could not shrink below its longest nowrap label ("Starboard
+   Jib Sheet", "Reef 1 Clew Line", fine-button text). The columns grew
+   past the sheet/console width and the rightmost lever was clipped. */
+.rig-levers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rig-pane-jib .rig-levers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rig-row { min-width: 0; }
+.rig-info { min-width: 0; max-width: 100%; }
+.rig-name { min-width: 0; max-width: 100%; }
+.rig-name strong {
+  white-space: normal; overflow-wrap: break-word; word-break: break-word;
+  max-width: 100%; text-align: center; justify-content: center;
+}
+.rig-name b { white-space: normal; overflow-wrap: break-word; max-width: 100%; text-align: center; }
+.rig-note { white-space: normal; overflow-wrap: break-word; }
+.rig-fine { min-width: 0; }
+.rig-fine button { min-width: 0; white-space: normal; overflow-wrap: break-word; }
+.rig-rope { min-width: 0; max-width: 100%; }
+.rig-rope-end { white-space: nowrap; }
+.rig-load { min-width: 0; }
+@media (max-width: 700px) {
+  .rig-pane-main .rig-levers, .rig-pane-shape .rig-levers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rig-pane-reef .rig-levers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rig-pane-jib .rig-levers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rig-name strong { white-space: normal; }
+}
+@media (max-height: 500px) and (max-width: 950px) {
+  .rig-pane-main .rig-levers, .rig-pane-shape .rig-levers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rig-pane-reef .rig-levers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rig-pane-jib .rig-levers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rig-name strong { white-space: normal; }
+}

@@ -13,11 +13,11 @@ import {
   computeHoistPose,
   computeDousePose,
   SPIN_HATCH,
-} from './sailing-physics.js?v=3.1.0';
-import { evaluateLessonGoal } from './sailing-notes.js?v=3.1.0';
-import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js?v=3.1.0';
-import { createVessel } from './vessel-builder.js?v=3.1.0';
-import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.1.0';
+} from './sailing-physics.js?v=3.1.1';
+import { evaluateLessonGoal } from './sailing-notes.js?v=3.1.1';
+import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js?v=3.1.1';
+import { createVessel } from './vessel-builder.js?v=3.1.1';
+import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.1.1';
 import {
   UNITS_PER_NM,
   VOYAGE_ROUTES,
@@ -32,7 +32,7 @@ import {
   PRACTICE_MARK_SPAN,
   buildPracticeSeaMarks,
   wrapRelativeOffset,
-} from './voyage-challenge.js?v=3.1.0';
+} from './voyage-challenge.js?v=3.1.1';
 
 const $ = (id) => document.getElementById(id);
 
