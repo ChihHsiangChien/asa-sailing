@@ -13,9 +13,9 @@ import {
   computeHoistPose,
   computeDousePose,
   SPIN_HATCH,
-} from './sailing-physics.js?v=3.2.0';
-import { createVessel } from './vessel-builder.js?v=3.2.0';
-import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.2.0';
+} from './sailing-physics.js?v=3.2.1';
+import { createVessel } from './vessel-builder.js?v=3.2.1';
+import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js?v=3.2.1';
 import {
   UNITS_PER_NM,
   VOYAGE_ROUTES,
@@ -28,7 +28,7 @@ import {
   PRACTICE_MARK_SPAN,
   buildPracticeSeaMarks,
   wrapRelativeOffset,
-} from './voyage-challenge.js?v=3.2.0';
+} from './voyage-challenge.js?v=3.2.1';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1531,26 +1531,26 @@ function stepManeuver(dt) {
     if (m.kind === 'tack') {
       $('maneuverTitle').textContent = 'TACK · 迎風換舷';
       $('maneuverPhase').textContent =
-        m.t < 2 ? '1. 保持船速' : m.t < 5 ? '2. 船首進入航海禁區' : m.t < 8 ? '3. 前帆換側收緊' : '4. 新舷建立船速';
+        m.t < 2 ? '1. 保持船速' : m.t < 5 ? '2. Lee-ho! 船首進入航海禁區' : m.t < 8 ? '3. 前帆換側收緊' : '4. 新舷建立船速';
       $('maneuverNote').textContent =
         m.t < 2
           ? '1 / 保持速度，確認換舷就緒。'
           : m.t < 5
-          ? '2 / 逐漸迎風，船首進入航海禁區；前帆卸載，準備鬆開舊繚繩。'
+          ? '2 / Lee-ho! 逐漸迎風，船首進入航海禁區；前帆卸載，準備鬆開舊繚繩。'
           : m.t < 8
           ? '3 / 船首過風，前帆換側；收緊新背風側繚繩。'
           : '4 / 新航向稍落風建立速度，再微調帆角。';
     } else if (!m.spin) {
       $('maneuverTitle').textContent = 'JIBE · 順風換舷';
       $('maneuverPhase').textContent =
-        m.t < 4 ? '1. 先收主帆' : m.t < 6.5 ? '2. 船尾接近正順風' : m.t < 9 ? '3. 帆桁受控換側' : '4. 逐步放帆加速';
+        m.t < 4 ? '1. 先收主帆' : m.t < 6.5 ? '2. 船尾接近正順風' : m.t < 9 ? '3. Jibe-ho! 帆桁受控換側' : '4. 逐步放帆加速';
       $('maneuverNote').textContent =
         m.t < 4
           ? '1 / 先收近主帆接近中心線，避免帆桁高速甩動。'
           : m.t < 6.5
           ? '2 / 緩慢落風，讓船尾接近正對來風。'
           : m.t < 9
-          ? '3 / 船尾過風，帆桁受控換側；確認索具順暢。'
+          ? '3 / Jibe-ho! 船尾過風，帆桁受控換側；確認索具順暢。'
           : '4 / 逐漸放出主帆，重新調整前帆與航向。';
     } else {
       const routeName = m.route === 'inside' ? '內繞' : '外繞';

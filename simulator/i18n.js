@@ -139,6 +139,10 @@
     ['新手試航與第 1 課', 'First sail & Lesson 1'],
     // Maneuvers / alerts / misc dynamic
     ['TACK · 迎風換舷', 'TACK'], ['JIBE · 順風換舷', 'JIBE'], ['準備換舷', 'Ready about'],
+    ['2. Lee-ho! 船首進入航海禁區', '2. Lee-ho! Bow into the no-go zone'],
+    ['2 / Lee-ho! 逐漸迎風，船首進入航海禁區；前帆卸載，準備鬆開舊繚繩。', '2 / Lee-ho! Head up into the no-go zone; jib unloads, ready to release the old sheet.'],
+    ['3. Jibe-ho! 帆桁受控換側', '3. Jibe-ho! Boom crosses under control'],
+    ['3 / Jibe-ho! 船尾過風，帆桁受控換側；確認索具順暢。', '3 / Jibe-ho! Stern through the wind, boom crosses under control; check lines run free.'],
     ['船首正對來風會失速（進入航海禁區）', 'Head to wind: you will stall (in irons)'],
     ['落風脫困 46°', 'Bear away 46°'], ['正在初始化航海儀表與 3D 船體', 'Loading instruments and 3D hull…'],
     ['先增加風速（至少 3 kn），建立船速後再練習換舷。', 'Add wind (at least 3 kn) and build boat speed first.'],

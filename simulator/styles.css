@@ -4361,7 +4361,7 @@ body.lang-en #voyageDialog > :not(.dialog-en-summary):not(.dialog-close) { displ
   .rig-name strong { white-space: normal; }
 }
 
-/* v3.2.0 real passage routes */
+/* v3.2.1 real passage routes */
 .voyage-real-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:6px 10px 8px;border-top:1px solid rgba(56,214,245,.22);font-size:13px}
 .voyage-real-row small{color:#8fb0c2;margin-right:4px}
 .voyage-real-row b{color:#e9f4fa}
