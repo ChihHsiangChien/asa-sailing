@@ -169,6 +169,7 @@
           <button id="viewOrbit" class="active" type="button" title="立體視角">立體</button>
           <button id="viewTop" type="button" title="俯視角度">俯視</button>
           <button id="viewHull" type="button" title="水下龍骨視角">龍骨</button>
+          <button id="viewCockpit" type="button" title="駕駛艙第一人稱">駕駛艙</button>
           <button id="toggleLabels" aria-pressed="false" type="button">構造</button>
           <button id="toggleSeaMarks" class="active" aria-pressed="true" type="button" title="顯示／隱藏一般模式海面參照浮標">浮標</button>
         </div>
@@ -428,6 +429,7 @@
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="trim" type="button">02 調帆</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="spin" type="button">03 球帆</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="adv" type="button">04 進階</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rigging" type="button">05 索具</button>
       </div>
 
       <div id="beginnerModeBanner" class="beginner-mode-banner" role="status" aria-live="polite">
@@ -606,6 +608,15 @@
             </div>
           </div>
         </section>
+
+        <!-- Tab 5: Rigging Console 索具操控台 -->
+        <section class="tab-pane" id="pane-rigging" role="tabpanel" hidden>
+          <div class="pane-head">
+            <span>RIGGING CONSOLE</span>
+            <h3>索具操控台 · Pull / Ease</h3>
+          </div>
+          <div id="riggingDesktop"></div>
+        </section>
       </div>
       </div>
 
@@ -623,6 +634,7 @@
           <button id="deckMainDown" type="button" aria-label="收緊主帆（長按連續）">− 收</button>
           <button id="deckMainUp" type="button" aria-label="放出主帆（長按連續）">放 +</button>
         </div>
+        <button id="deckRigging" class="deck-rigging" type="button" aria-haspopup="dialog" aria-expanded="false">索具<small>Rigging</small></button>
         <div class="deck-stepper" aria-label="前帆收放">
           <span class="deck-label">前帆 <b id="deckJibOut">31°</b></span>
           <button id="deckJibDown" type="button" aria-label="收緊前帆（長按連續）">− 收</button>
@@ -654,6 +666,7 @@
         <div class="sheet-grid">
           <button type="button" data-proxy="miniAutoBtn" id="sheetAutoBtn">自動調帆</button>
           <button type="button" data-proxy="miniReefBtn" id="sheetReefBtn">全帆</button>
+          <button type="button" data-proxy="deckRigging">索具操控台</button>
           <button type="button" data-proxy="reset">↺ 重設</button>
           <button type="button" data-proxy="expandRightPod">完整控制艙</button>
           <button type="button" data-proxy="expandLeftPod">風向雷達</button>
@@ -688,6 +701,7 @@
           <button type="button" data-proxy="viewOrbit">立體視角</button>
           <button type="button" data-proxy="viewTop">俯視</button>
           <button type="button" data-proxy="viewHull">龍骨</button>
+          <button type="button" data-proxy="viewCockpit">駕駛艙第一人稱</button>
           <button type="button" data-proxy="toggleLabels">構造標籤</button>
           <button type="button" data-proxy="toggleSeaMarks">浮標</button>
           <button type="button" data-proxy="windVector">真風</button>
@@ -698,6 +712,15 @@
           <button type="button" data-proxy="toggleAmbient">環境音</button>
         </div>
       </div>
+    </div>
+
+    <!-- Rigging Console 索具操控台（手機抽屜） -->
+    <div class="rigging-sheet" id="riggingSheet" role="dialog" aria-modal="false" aria-label="Rigging Console 索具操控台" hidden>
+      <div class="rigging-sheet-head">
+        <strong>Rigging Console · 索具操控台</strong>
+        <button id="riggingClose" type="button" aria-label="關閉索具操控台">× 關閉</button>
+      </div>
+      <div id="riggingMobile"></div>
     </div>
 
     <!-- Slide-Over Academy, Courses & Quiz Drawer -->

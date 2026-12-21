@@ -428,21 +428,37 @@ export function evaluateSailingState(s) {
   const diff =
     0.55 * Math.abs(main - ideal.main) +
     0.45 * (kiteActive ? (1 - spinTr.quality) * 75 : Math.abs(s.jib - ideal.jib));
-  const quality = clamp(1 - diff / 75, 0.08, 1);
+
+  // Rigging Console: line positions shape the sails and set working area.
+  const halyardF = clamp((s.mainHalyard ?? 100) / 100, 0, 1);
+  const furlF = clamp((s.jibFurl ?? 100) / 100, 0, 1);
+  const vang = s.vang ?? 50;
+  const outhaul = s.outhaul ?? 50;
+  const cunningham = s.cunningham ?? 40;
+  const camberEff = clamp(s.camber + (50 - outhaul) * 0.06 + (40 - cunningham) * 0.025, 4, 20);
+  const twistEff = clamp(s.twist + (50 - vang) * (0.1 + (main / 85) * 0.14), 0, 32);
+  const draftPos = clamp(0.46 - (cunningham - 40) * 0.0016 + (outhaul - 50) * 0.0006, 0.34, 0.56);
+  const reefShape = s.reef > 0 ? 0.82 + 0.18 * clamp((s[`reefClew${s.reef}`] ?? 70) / 100, 0, 1) : 1;
+  const mainArea = halyardF * (1 - 0.1 * s.reef) * reefShape;
+  const jibArea = kiteActive ? 0 : furlF * (0.92 + 0.08 * furlF);
+  const quality = clamp(
+    (1 - diff / 75) * (0.5 + 0.5 * halyardF) * (kiteActive ? 1 : 0.9 + 0.1 * furlF),
+    0.04, 1
+  );
 
   const absTwa = Math.abs(twa);
   const noGo = absTwa < 40;
   const reachFactor = noGo
     ? 0
     : (0.57 + 0.43 * Math.sin(absTwa * DEG2RAD)) * clamp((absTwa - 35) / 15, 0, 1);
-  const area = 1 - 0.22 * s.reef;
+  const area = clamp(0.62 * mainArea + 0.38 * (kiteActive ? 1 : jibArea), 0, 1.05);
   const heelLoad =
     ((awa.speed ** 2) / 18) *
     Math.abs(Math.sin(awa.angle * DEG2RAD)) *
     area *
     quality *
-    (s.camber / 12) *
-    (1 - (s.twist - 8) / 80) *
+    (camberEff / 12) *
+    (1 - (twistEff - 8) / 80) *
     (1 + spin * 0.15 * spinAdv.power);
   const heel = noGo ? 0 : clamp(heelLoad, 0, 31);
   const excessHeel = Math.max(0, heel - 20);
@@ -484,6 +500,12 @@ export function evaluateSailingState(s) {
     spinTrim: spinTr,
     mainStatus: diagnoseTrim(main, ideal.main, awa.angle, noGo),
     jibStatus: diagnoseTrim(s.jib, ideal.jib, awa.angle, noGo),
+    camberEff,
+    twistEff,
+    draftPos,
+    mainArea,
+    jibArea,
+    sailArea: area,
     vmg: s.speed * Math.cos(twa * DEG2RAD),
     forces: { thrust, sideForce, totalForce },
   };

@@ -727,6 +727,16 @@ export function createVessel(heelGroup) {
   vang.rotation.x = 0.85;
   mainRig.add(vang);
 
+  // Topping lift: masthead to boom end (Rigging Console)
+  const toppingGeo = new THREE.BufferGeometry();
+  toppingGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  const toppingLiftLine = new THREE.Line(
+    toppingGeo,
+    new THREE.LineBasicMaterial({ color: '#ffb443', transparent: true, opacity: 0.85 })
+  );
+  toppingLiftLine.frustumCulled = false;
+  mainRig.add(toppingLiftLine);
+
   const sailMat = new THREE.MeshStandardMaterial({
     map: whiteSailTex,
     side: THREE.DoubleSide,
@@ -827,6 +837,47 @@ export function createVessel(heelGroup) {
   const mainSheet = makeSheet();
   const jibSheet = makeSheet();
 
+  // Rigging Console ropes at their real boat positions, highlightable per line.
+  const rigLines = {};
+  const makeRigLine = (key, pointCount, color = '#cfe3ee') => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pointCount * 3), 3));
+    const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.55 });
+    const line = new THREE.Line(geo, mat);
+    line.frustumCulled = false;
+    root.add(line);
+    rigLines[key] = { line, mat, baseColor: new THREE.Color(color), baseOpacity: 0.55 };
+    return line;
+  };
+  makeRigLine('mainHalyard', 3, '#ffe08a');
+  makeRigLine('jibFurl', 3, '#9fe8c9');
+  makeRigLine('vang', 2, '#ffb443');
+  makeRigLine('outhaul', 3, '#f5a3c0');
+  makeRigLine('cunningham', 2, '#c4a3f5');
+  makeRigLine('traveler', 3, '#8fd0ff');
+  makeRigLine('reefClew1', 3, '#ff9a7a');
+  makeRigLine('reefClew2', 3, '#ff7a9a');
+  makeRigLine('jibLazySheet', 3, '#7d99aa');
+  rigLines.mainsheet = { line: mainSheet, mat: mainSheet.material, baseColor: new THREE.Color('#dbe8ef'), baseOpacity: 1 };
+  rigLines.jibsheet = { line: jibSheet, mat: jibSheet.material, baseColor: new THREE.Color('#dbe8ef'), baseOpacity: 1 };
+  mainSheet.material.transparent = true;
+  jibSheet.material.transparent = true;
+  rigLines.toppingLift = { line: toppingLiftLine, mat: toppingLiftLine.material, baseColor: new THREE.Color('#ffb443'), baseOpacity: 0.85 };
+
+  let rigHighlightKey = null;
+  function setRigHighlight(key) {
+    rigHighlightKey = key;
+    for (const [k, entry] of Object.entries(rigLines)) {
+      if (k === key) {
+        entry.mat.color.set('#ffd23f');
+        entry.mat.opacity = 1;
+      } else {
+        entry.mat.color.copy(entry.baseColor);
+        entry.mat.opacity = entry.baseOpacity;
+      }
+    }
+  }
+
   const spinRig = createSpinnakerSystem(root, spinMat);
 
   // Reusable scratch vectors (zero per-frame heap allocations)
@@ -836,12 +887,24 @@ export function createVessel(heelGroup) {
   const _boomEnd = new THREE.Vector3();
   const _jibClewScratch = new THREE.Vector3();
 
-  function updateMainsail({ tackSide, camber, twist, reef, quality, windSpeed, time }) {
+  function updateMainsail({ tackSide, camber, twist, reef, quality, windSpeed, time, halyard = null, draftPos = 0.46, boomLift = 0, vangTension = 50 }) {
     const footLen = 5.45;
-    const height = 13.0 * (1 - 0.17 * reef);
+    const halyardF = halyard === null ? 1 - 0.17 * reef : clamp(halyard / 100, 0, 1);
+    const height = Math.max(0.25, 13.0 * halyardF);
     const camberRatio = camber / 100;
     const twistRad = twist * DEG2RAD;
     const flutter = (1 - quality) * clamp(windSpeed / 14, 0, 1);
+    const draftExp = Math.log(0.5) / Math.log(clamp(draftPos, 0.3, 0.62));
+
+    // Boom rises with topping lift / eased vang, pulled down by vang tension.
+    boom.position.y = boomLift / 2;
+    boom.rotation.x = Math.PI / 2 - Math.atan2(boomLift, 5.75);
+    vang.scale.y = 1 + clamp((50 - vangTension) / 100, -0.3, 0.45);
+    vang.position.y = -0.45 + boomLift * 0.18;
+    const tp = toppingLiftLine.geometry.attributes.position.array;
+    tp[0] = 0; tp[1] = 13.05; tp[2] = -0.1;
+    tp[3] = 0; tp[4] = boomLift; tp[5] = 5.6;
+    toppingLiftLine.geometry.attributes.position.needsUpdate = true;
 
     const pos = mainGrid.geo.attributes.position;
     let idx = 0;
@@ -856,14 +919,14 @@ export function createVessel(heelGroup) {
       for (let i = 0; i < mainGrid.cols; i++) {
         const u = i / mainGrid.uSegs;
         const zBase = u * chord;
-        const draftProfile = Math.sin(Math.PI * Math.pow(u, 0.72));
+        const draftProfile = Math.sin(Math.PI * Math.pow(u, draftExp));
         let xBelly = -tackSide * camberRatio * chord * draftProfile * (0.4 + 0.6 * Math.sin(Math.PI * (0.15 + 0.7 * v)));
         xBelly += Math.sin(time * 12 + v * 15 + u * 8) * 0.09 * flutter * u;
 
         const rx = xBelly * cosT + zBase * sinT;
         const rz = -xBelly * sinT + zBase * cosT;
         pos.array[idx++] = rx;
-        pos.array[idx++] = y;
+        pos.array[idx++] = y + u * boomLift * (1 - v * 0.85);
         pos.array[idx++] = rz;
       }
     }
@@ -871,7 +934,8 @@ export function createVessel(heelGroup) {
     mainGrid.geo.computeVertexNormals();
   }
 
-  function updateJib({ tackSide, camber, twist, jibStatus, windSpeed, time }) {
+  function updateJib({ tackSide, camber, twist, jibStatus, windSpeed, time, furl = 100 }) {
+    const furlF = clamp(furl / 100, 0.02, 1);
     const camberRatio = (camber / 100) * 0.9;
     const twistRad = twist * DEG2RAD * 0.85;
     const flutter = jibStatus.id === 'luff' ? clamp(windSpeed / 12, 0.25, 1) : 0.05;
@@ -888,7 +952,7 @@ export function createVessel(heelGroup) {
       const localTwist = -tackSide * twistRad * Math.pow(v, 1.4);
 
       for (let i = 0; i < jibGrid.cols; i++) {
-        const u = i / jibGrid.uSegs;
+        const u = (i / jibGrid.uSegs) * furlF;
         let x = 0;
         const y = ly + (ry - ly) * u;
         const z = lz + (rz - lz) * u;
@@ -908,6 +972,7 @@ export function createVessel(heelGroup) {
 
     const vPos = [0.28, 0.50, 0.72];
     jibTelltales.forEach((pair, k) => {
+      pair.windward.visible = pair.leeward.visible = furlF > 0.3;
       const v = vPos[k];
       const baseY = _luffVec.y * v;
       const baseZ = _luffVec.z * v + 0.25;
@@ -942,9 +1007,9 @@ export function createVessel(heelGroup) {
     });
   }
 
-  function updateRopes({ boomAngleRad, jibAngleRad, tackSide, travellerDeg }) {
+  function updateRopes({ boomAngleRad, jibAngleRad, tackSide, travellerDeg, boomLift = 0, jibFurl = 100 }) {
     _boomEnd
-      .set(0, 2.52, 4.9)
+      .set(0, 2.52 + boomLift, 4.9)
       .sub(mainRig.position)
       .applyAxisAngle(_yAxis, -tackSide * boomAngleRad)
       .add(mainRig.position);
@@ -957,6 +1022,7 @@ export function createVessel(heelGroup) {
 
     _jibClewScratch
       .copy(_clewLocal)
+      .multiplyScalar(clamp(jibFurl / 100, 0.05, 1))
       .applyAxisAngle(jibAxis, -tackSide * jibAngleRad)
       .add(jibOrigin);
     const jsArr = jibSheet.geometry.attributes.position.array;
@@ -964,6 +1030,55 @@ export function createVessel(heelGroup) {
     jsArr[3] = -tackSide * 1.55; jsArr[4] = 1.92; jsArr[5] = 3.3;
     jsArr[6] = -tackSide * 1.2; jsArr[7] = 1.84; jsArr[8] = 3.7;
     jibSheet.geometry.attributes.position.needsUpdate = true;
+  }
+
+  // All running rigging at correct boat positions (boat-local coordinates:
+  // bow -Z, stern +Z, mast at z=-1.15, boom origin y=2.55).
+  function updateRiggingRopes({ boomAngleRad, jibAngleRad, tackSide, travellerDeg, boomLift = 0, halyard = 100, jibFurl = 100 }) {
+    const dirX = -tackSide * Math.sin(boomAngleRad);
+    const dirZ = Math.cos(boomAngleRad);
+    const boomPt = (dist, yOff = 0) => [
+      dirX * dist,
+      2.55 + boomLift * (dist / 5.6) + yOff,
+      -1.15 + dirZ * dist,
+    ];
+    const halyardF = clamp(halyard / 100, 0, 1);
+    const headY = 2.63 + 13 * halyardF;
+    const setPts = (key, pts) => {
+      const arr = rigLines[key].line.geometry.attributes.position.array;
+      pts.forEach((p, i) => { arr[i * 3] = p[0]; arr[i * 3 + 1] = p[1]; arr[i * 3 + 2] = p[2]; });
+      rigLines[key].line.geometry.attributes.position.needsUpdate = true;
+    };
+
+    setPts('mainHalyard', [[0, 15.6, -1.25], [0, headY, -1.15], [0.38, 2.0, -0.55]]);
+    setPts('jibFurl', [[0, 15.6, -1.25], [0, 1.88, -6.4], [1.45, 1.92, 2.6]]);
+    setPts('vang', [[0, 1.85, -1.15], boomPt(1.7, -0.12)]);
+    setPts('outhaul', [boomPt(5.6, 0.16), boomPt(5.35, 0.2), boomPt(0.25, 0.1)]);
+    setPts('cunningham', [[0, 2.85, -1.12], [0.22, 1.95, -0.8]]);
+    const travX = clamp((-tackSide * travellerDeg) / 20, -0.8, 0.8);
+    setPts('traveler', [[-1.15, 1.95, 3.55], [travX, 1.95, 3.55], [1.15, 1.95, 3.55]]);
+
+    // Reef clew points sit on the leech at reef-band heights; the lines run
+    // from the boom end up through the reef clew and back to the cockpit.
+    const reefPt = (band) => {
+      const frac = clamp(halyardF - 0.17 * band, 0.02, 1);
+      const v = halyardF > 0.05 ? frac / halyardF : 0;
+      const chord = 5.45 * (1 - 0.86 * Math.pow(clamp(v, 0, 1), 1.15));
+      return [dirX * chord, 2.63 + 13 * frac, -1.15 + dirZ * chord];
+    };
+    setPts('reefClew1', [boomPt(5.6, 0.05), reefPt(1), [0.5, 1.9, 3.6]]);
+    setPts('reefClew2', [boomPt(5.6, 0.05), reefPt(2), [-0.5, 1.9, 3.6]]);
+
+    _jibClewScratch
+      .copy(_clewLocal)
+      .multiplyScalar(clamp(jibFurl / 100, 0.05, 1))
+      .applyAxisAngle(jibAxis, -tackSide * jibAngleRad)
+      .add(jibOrigin);
+    setPts('jibLazySheet', [
+      [_jibClewScratch.x, _jibClewScratch.y, _jibClewScratch.z],
+      [tackSide * 1.55, 1.92, 3.3],
+      [tackSide * 1.2, 1.84, 3.7],
+    ]);
   }
 
   function setAirflowVisible(visible) {
@@ -1102,6 +1217,9 @@ export function createVessel(heelGroup) {
     updateMainsail,
     updateJib,
     updateRopes,
+    updateRiggingRopes,
+    setRigHighlight,
+    getRigHighlight: () => rigHighlightKey,
     labelAnchors,
   };
 }

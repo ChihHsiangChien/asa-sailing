@@ -4755,3 +4755,177 @@ dialog#captainLabModal h2 {
   .voyage-hud, .captain-lab-bar { top: calc(max(4px, env(safe-area-inset-top)) + 106px); }
   .beginner-tour-card { max-height: 92dvh; overflow-y: auto; }
 }
+
+/* ==========================================================================
+   Rigging Console 索具操控台
+   ========================================================================== */
+.console-tabs { grid-template-columns: repeat(5, 1fr); }
+.rig-warning {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgba(20, 48, 70, 0.55);
+}
+.rig-warning strong { display: block; font-size: 13.5px; }
+.rig-warning span { color: var(--muted); }
+.rig-warning.danger { border-color: rgba(255, 94, 108, 0.75); background: rgba(94, 24, 34, 0.55); }
+.rig-warning.warn { border-color: rgba(255, 180, 67, 0.7); background: rgba(94, 64, 16, 0.45); }
+.rig-warning.good { border-color: rgba(46, 230, 166, 0.7); background: rgba(16, 74, 56, 0.5); }
+.rig-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.rig-tab {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(20, 48, 70, 0.85);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  touch-action: none;
+}
+.rig-tab.active { color: #04222e; background: var(--cyan); border-color: var(--cyan); }
+.rig-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  gap: 8px;
+  align-items: stretch;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(143, 176, 194, 0.16);
+}
+.rig-btn {
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--border-bright);
+  background: rgba(20, 48, 70, 0.92);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 4px 2px;
+}
+.rig-pull { background: rgba(14, 74, 56, 0.9); border-color: rgba(46, 230, 166, 0.55); }
+.rig-ease { background: rgba(94, 64, 16, 0.75); border-color: rgba(255, 180, 67, 0.5); }
+.rig-btn:active { filter: brightness(1.5); }
+.rig-info { min-width: 0; }
+.rig-name { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.rig-name strong { font-size: 14.5px; }
+.rig-name span { font-size: 12px; color: var(--muted); }
+.rig-name b { margin-left: auto; font-family: var(--mono); color: var(--cyan); font-size: 13px; white-space: nowrap; }
+.rig-load { height: 7px; border-radius: 999px; background: rgba(143, 176, 194, 0.22); overflow: hidden; margin: 5px 0 3px; }
+.rig-load i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width 0.15s; }
+.rig-note { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rig-info input[type='range'] { margin: 2px 0 0; height: 22px; touch-action: pan-x; }
+.rig-extra {
+  border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+  background: rgba(20, 48, 70, 0.55); font-size: 13px;
+}
+.rig-extra strong { display: block; color: var(--cyan); }
+.rig-extra span { color: var(--muted); }
+.rig-reef-tools { margin-bottom: 6px; }
+.rig-reef-target { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.rig-reef-target button, .rig-tack-btn {
+  min-height: 48px; border-radius: 11px; border: 1px solid var(--border-bright);
+  background: rgba(20, 48, 70, 0.92); color: var(--text); font-weight: 700; font-size: 14px;
+  touch-action: none;
+}
+.rig-reef-target button.active { background: var(--cyan); color: #04222e; border-color: var(--cyan); }
+.rig-tack-btn { width: 100%; margin-bottom: 8px; }
+.rig-tack-btn.active { background: rgba(46, 230, 166, 0.85); color: #04222e; }
+.rig-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.rig-steps li {
+  font-size: 11.5px; line-height: 1.35; padding: 6px 8px; border-radius: 9px;
+  border: 1px solid rgba(143, 176, 194, 0.25); color: var(--muted);
+}
+.rig-steps li small { display: block; font-size: 11px; }
+.rig-steps li.done { color: #2ee6a6; border-color: rgba(46, 230, 166, 0.55); }
+.rig-steps li.current { color: #fff; border-color: var(--amber, #ffb443); background: rgba(94, 64, 16, 0.55); }
+.rig-foot { font-size: 11px; color: var(--muted); margin: 10px 0 2px; }
+.rigging-sheet { display: none; }
+.deck-rigging { display: none; }
+
+@media (max-width: 700px), (max-height: 500px) and (max-width: 950px) {
+  .deck-sails { grid-template-columns: 1fr auto 1fr; align-items: stretch; }
+  .deck-rigging {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-width: 64px; border-radius: 12px; border: 1px solid rgba(46, 230, 166, 0.6);
+    background: rgba(14, 74, 56, 0.92); color: var(--text);
+    font-size: 16px; font-weight: 800; touch-action: none; padding: 4px 6px;
+  }
+  .deck-rigging small { font-size: 11px; font-weight: 600; color: #9fe8c9; }
+  .deck-rigging:active { background: rgba(46, 230, 166, 0.45); }
+  .rigging-sheet {
+    display: flex; flex-direction: column;
+    position: fixed; left: 0; right: 0; bottom: 0;
+    max-height: 66dvh; z-index: 66;
+    background: var(--glass-strong);
+    border-top: 1px solid var(--border-bright);
+    border-radius: 18px 18px 0 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    overflow-y: auto; touch-action: pan-y;
+  }
+  .rigging-sheet[hidden] { display: none; }
+  .rigging-sheet-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; }
+  .rigging-sheet-head strong { font-size: 16px; }
+  .rigging-sheet-head button {
+    min-height: 48px; min-width: 92px; border-radius: 12px;
+    border: 1px solid var(--border-bright); background: rgba(20, 48, 70, 0.9);
+    color: var(--text); font-size: 15px; font-weight: 600; touch-action: none;
+  }
+  .rig-row { grid-template-columns: 54px 1fr 54px; padding: 6px 0; }
+  .rig-btn { min-height: 50px; }
+}
+
+@media (max-height: 500px) and (max-width: 950px) {
+  .rigging-sheet { max-height: 94dvh; left: auto; width: min(560px, 72vw); border-radius: 18px 0 0 0; }
+  .rig-pane:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .rig-reef-tools, .rig-extra { grid-column: 1 / -1; }
+  .deck-sails { align-items: stretch; }
+  .deck-rigging { min-width: 58px; font-size: 14px; }
+}
+
+/* Rigging Console compact rows: every tab fits one phone screen */
+@media (max-width: 700px), (max-height: 500px) and (max-width: 950px) {
+  .rigging-sheet { max-height: 82dvh; }
+  .rig-warning { padding: 7px 10px; margin-bottom: 7px; font-size: 12px; }
+  .rig-warning strong { font-size: 12.5px; }
+  .rig-tabs { margin-bottom: 6px; }
+  .rig-tab { min-height: 42px; font-size: 12.5px; }
+  .rig-row { padding: 4px 0; gap: 6px; }
+  .rig-btn { min-height: 48px; font-size: 11.5px; }
+  .rig-name strong { font-size: 13px; white-space: nowrap; }
+  .rig-name span { display: none; }
+  .rig-note { display: none; }
+  .rig-load { margin: 3px 0 0; height: 6px; }
+  .rig-info input[type='range'] { height: 18px; margin: 0; }
+  .rig-foot { display: none; }
+  .rig-reef-target button, .rig-tack-btn { min-height: 44px; font-size: 13px; }
+  .rig-tack-btn { margin-bottom: 6px; }
+  .rig-steps { gap: 4px; }
+  .rig-steps li { font-size: 10.5px; padding: 4px 6px; }
+  .rig-steps li small { display: inline; margin-left: 4px; font-size: 10.5px; }
+  [data-rig-pane='reef'] .rig-info input[type='range'] { display: none; }
+  [data-rig-pane='reef'] .rig-row { padding: 3px 0; }
+}
+@media (max-height: 500px) and (max-width: 950px) {
+  .rigging-sheet { max-height: 96dvh; }
+  .rig-warning { font-size: 11.5px; }
+  .rig-steps { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 700px) {
+  .rig-reef-tools { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 6px; align-items: stretch; }
+  .rig-reef-target { margin-bottom: 0; }
+  .rig-tack-btn { margin-bottom: 0; font-size: 12px; line-height: 1.25; }
+  .rig-steps { grid-column: 1 / -1; }
+  .rig-steps li { padding: 3px 6px; }
+}
+.rigging-sheet { background: rgba(6, 17, 27, 0.97); }
+@media (max-width: 700px), (max-height: 500px) and (max-width: 950px) {
+  .rig-info input[type='range'] { height: 14px; }
+  .rig-info input[type='range']::-webkit-slider-thumb { width: 22px; height: 22px; }
+  .rig-info input[type='range']::-moz-range-thumb { width: 22px; height: 22px; }
+}

@@ -17,6 +17,7 @@ import {
 import { evaluateLessonGoal } from './sailing-notes.js';
 import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js';
 import { createVessel } from './vessel-builder.js';
+import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide } from './rigging.js';
 import {
   UNITS_PER_NM,
   VOYAGE_ROUTES,
@@ -54,6 +55,17 @@ const defaults = {
   spinFill: 0,
   spinSheet: 55,
   spinRoute: 'inside',
+  // Rigging Console 索具操控台
+  mainHalyard: 100,
+  jibFurl: 100,
+  vang: 50,
+  outhaul: 50,
+  cunningham: 40,
+  toppingLift: 20,
+  reefClew1: 0,
+  reefClew2: 0,
+  reefTack: false,
+  reefTarget: 0,
 };
 
 const state = { ...defaults };
@@ -512,8 +524,8 @@ $('miniJibUp').addEventListener('click', () => nudgeMiniSail('jib', 5));
 
 $('miniReefBtn').addEventListener('click', () => {
   soundFX.click();
-  state.reef = (state.reef + 1) % 3;
-  syncInputs();
+  state.reefTarget = (state.reef + 1) % 3;
+  openRigging('reef');
   updateReadouts();
 });
 
@@ -594,6 +606,302 @@ document.querySelectorAll('#mobileSheet [data-warp-sheet]').forEach((btn) => {
 });
 $('sheetWindDown')?.addEventListener('click', () => $('miniWindDown')?.click());
 $('sheetWindUp')?.addEventListener('click', () => $('miniWindUp')?.click());
+
+
+// ============================================================================
+// Rigging Console 索具操控台：拉/放每條索、負荷、互鎖警告、縮帆引導
+// ============================================================================
+let riggingTab = 'main';
+let rigFlashWarning = null;
+let rigFlashUntil = 0;
+let rigHighlightTimer = null;
+let rigGuideSignature = '';
+let rigStepLatch = { key: '', done: new Set() };
+
+const RIG_TABS = [
+  ['main', 'Main 主帆'],
+  ['jib', 'Jib 前帆'],
+  ['shape', 'Shape 帆形'],
+  ['reef', 'Reef 縮帆'],
+];
+const RIG_TAB_LINES = {
+  main: ['mainHalyard', 'mainsheet', 'vang', 'toppingLift'],
+  jib: ['jibFurl', 'jibsheet'],
+  shape: ['outhaul', 'cunningham', 'vang', 'traveler'],
+  reef: ['mainHalyard', 'mainsheet', 'vang', 'reefClew1', 'reefClew2'],
+};
+
+function currentBoomLift() {
+  const halyardF = clamp(state.mainHalyard / 100, 0, 1);
+  return clamp(
+    (state.toppingLift - 20) * 0.011 + (50 - state.vang) * 0.013 + (1 - halyardF) * 0.35 * (state.toppingLift / 100),
+    -0.28, 0.95
+  );
+}
+
+function rigValueLabel(key) {
+  const v = Math.round(getLineValue(state, key));
+  if (key === 'mainsheet') return `${v}% · ${Math.round(state.main)}°`;
+  if (key === 'jibsheet') return `${v}% · ${Math.round(state.jib)}°`;
+  if (key === 'traveler') return `${v}% · ${state.traveller > 0 ? '+' : ''}${Math.round(state.traveller)}°`;
+  if (key === 'mainHalyard') return `${v}% 高`;
+  if (key === 'jibFurl') return `${v}% 展開`;
+  return `${v}%`;
+}
+
+function buildRiggingPanel(container, variant) {
+  if (!container) return;
+  const tabs = RIG_TABS.map(([id, label]) =>
+    `<button type="button" class="rig-tab" data-rig-tab="${id}" aria-selected="${id === riggingTab}">${label}</button>`).join('');
+  const panes = RIG_TABS.map(([id]) => {
+    const rows = RIG_TAB_LINES[id].map((key) => {
+      const line = RIG_LINES[key];
+      return `<div class="rig-row" data-rig-row="${key}">
+        <button type="button" class="rig-btn rig-ease" data-rig-btn="${key}" data-rig-dir="-1" aria-label="${line.en} ease">${line.ease}</button>
+        <div class="rig-info">
+          <div class="rig-name"><strong>${line.en}</strong><span>${line.zh}</span><b data-rig-val="${key}"></b></div>
+          <div class="rig-load" aria-hidden="true"><i data-rig-load="${key}"></i></div>
+          <div class="rig-note" data-rig-note="${key}">${line.note}</div>
+          <input type="range" min="0" max="100" step="1" data-rig-slider="${key}" aria-label="${line.en}">
+        </div>
+        <button type="button" class="rig-btn rig-pull" data-rig-btn="${key}" data-rig-dir="1" aria-label="${line.en} pull">${line.pull}</button>
+      </div>`;
+    }).join('');
+    const extra = id === 'jib'
+      ? `<div class="rig-extra" data-rig-balance></div>`
+      : id === 'reef'
+        ? `<div class="rig-reef-tools">
+            <div class="rig-reef-target" role="group" aria-label="縮帆目標">
+              <button type="button" data-reef-target="0">Full 全帆</button>
+              <button type="button" data-reef-target="1">Reef 1</button>
+              <button type="button" data-reef-target="2">Reef 2</button>
+            </div>
+            <button type="button" class="rig-tack-btn" data-rig-tack>Secure Reef Tack 固定前角</button>
+            <ol class="rig-steps" data-rig-steps></ol>
+          </div>`
+        : '';
+    return `<section class="rig-pane" data-rig-pane="${id}" ${id === riggingTab ? '' : 'hidden'}>${extra}${rows}</section>`;
+  }).join('');
+  container.innerHTML = `
+    <div class="rig-warning" data-rig-warning role="status" aria-live="polite"></div>
+    <div class="rig-tabs" role="tablist" aria-label="索具分組">${tabs}</div>
+    ${panes}
+    <p class="rig-foot">Load = relative teaching index 負荷為教學相對值 · 位置：桅桿/橫桿/駕駛艙</p>`;
+
+  container.querySelectorAll('[data-rig-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => { soundFX.click(); setRiggingTab(btn.dataset.rigTab); });
+  });
+  container.querySelectorAll('[data-rig-slider]').forEach((slider) => {
+    slider.addEventListener('input', () => applyRigLine(slider.dataset.rigSlider, Number(slider.value)));
+    slider.addEventListener('pointerdown', () => highlightRigLine(slider.dataset.rigSlider));
+  });
+  container.querySelectorAll('[data-rig-btn]').forEach((btn) => {
+    bindRigHold(btn, btn.dataset.rigBtn, Number(btn.dataset.rigDir));
+  });
+  container.querySelectorAll('[data-reef-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      soundFX.click();
+      const nextTarget = Number(btn.dataset.reefTarget);
+      if (nextTarget !== state.reefTarget && nextTarget > state.reef) state.reefTack = false;
+      state.reefTarget = nextTarget;
+      updateReadouts();
+    });
+  });
+  container.querySelector('[data-rig-tack]')?.addEventListener('click', toggleReefTack);
+}
+
+function bindRigHold(el, key, dir) {
+  let delay = null;
+  let repeat = null;
+  const stop = () => {
+    if (delay) clearTimeout(delay);
+    if (repeat) clearInterval(repeat);
+    delay = repeat = null;
+  };
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    el.setPointerCapture?.(e.pointerId);
+    applyRigLine(key, getLineValue(state, key) + dir * 4);
+    stop();
+    delay = setTimeout(() => {
+      repeat = setInterval(() => applyRigLine(key, getLineValue(state, key) + dir * 3), 95);
+    }, 380);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, stop));
+}
+
+function highlightRigLine(key) {
+  if (typeof vessel !== 'undefined' && vessel?.setRigHighlight) vessel.setRigHighlight(key);
+  if (rigHighlightTimer) clearTimeout(rigHighlightTimer);
+  rigHighlightTimer = setTimeout(() => vessel?.setRigHighlight?.(null), 2600);
+}
+
+function flashRigWarning(warning) {
+  rigFlashWarning = warning;
+  rigFlashUntil = performance.now() + 4200;
+}
+
+function applyRigLine(key, target) {
+  if (activeLab?.sailLocked && (key === 'mainsheet' || key === 'jibsheet')) {
+    showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
+    return;
+  }
+  cancelManeuver();
+  if (key === 'mainsheet' || key === 'jibsheet' || key === 'traveler') setAuto(false);
+  const result = attemptLine(state, derived, key, target);
+  if (result.blocked && result.warning) flashRigWarning(result.warning);
+  highlightRigLine(key);
+  forceDeform = true;
+  derived = evaluateSailingState(state);
+  syncInputs();
+  updateReadouts();
+}
+
+function toggleReefTack() {
+  soundFX.click();
+  const guide = reefGuide(state, derived);
+  if (!state.reefTack) {
+    const lowerDone = guide.mode === 'reef' && guide.steps[2]?.done;
+    if (!lowerDone) {
+      flashRigWarning({ level: 'danger', code: 'tack-early', en: 'Lower the halyard to the reef point before securing the reef tack.', zh: '先降升帆索到縮帆點，再固定縮帆前角。' });
+    } else {
+      state.reefTack = true;
+    }
+  } else {
+    if (guide.mode === 'shake' && (state[`reefClew${state.reef}`] ?? 0) > 25) {
+      flashRigWarning({ level: 'danger', code: 'tack-loaded', en: 'Release the reef clew line before unhooking the reef tack.', zh: '先放鬆縮帆後角索，再解開前角。' });
+    } else {
+      state.reefTack = false;
+    }
+  }
+  highlightRigLine(state.reefTarget >= 2 ? 'reefClew2' : 'reefClew1');
+  updateReadouts();
+}
+
+function setRiggingTab(tab) {
+  riggingTab = tab;
+  document.querySelectorAll('[data-rig-tab]').forEach((btn) => {
+    const match = btn.dataset.rigTab === tab;
+    btn.classList.toggle('active', match);
+    btn.setAttribute('aria-selected', String(match));
+  });
+  document.querySelectorAll('[data-rig-pane]').forEach((pane) => {
+    pane.hidden = pane.dataset.rigPane !== tab;
+  });
+}
+
+function openRigging(tab = 'main') {
+  setRiggingTab(tab);
+  const sheet = $('riggingSheet');
+  if (window.innerWidth <= 950) {
+    sheet.hidden = false;
+    $('deckRigging')?.setAttribute('aria-expanded', 'true');
+  } else {
+    setActiveTab('rigging');
+    if (consoleCollapsed) setConsoleCollapsed(false);
+  }
+  updateRiggingUI();
+}
+function closeRigging() {
+  $('riggingSheet').hidden = true;
+  $('deckRigging')?.setAttribute('aria-expanded', 'false');
+}
+$('deckRigging')?.addEventListener('click', () => {
+  soundFX.click();
+  if ($('riggingSheet').hidden) openRigging(riggingTab);
+  else closeRigging();
+});
+$('riggingClose')?.addEventListener('click', closeRigging);
+
+buildRiggingPanel($('riggingDesktop'), 'desktop');
+buildRiggingPanel($('riggingMobile'), 'mobile');
+setRiggingTab('main');
+
+function updateRiggingUI() {
+  const rig = evaluateRigging(state, derived);
+  const guide = reefGuide(state, derived);
+  // Latch completed guide steps: later trim steps undo earlier ease conditions,
+  // so a step stays done once it was satisfied in sequence.
+  const latchKey = `${guide.mode}|${guide.target}|${state.reef}`;
+  if (rigStepLatch.key !== latchKey) rigStepLatch = { key: latchKey, done: new Set() };
+  let latchOpen = true;
+  guide.steps.forEach((step) => {
+    if (rigStepLatch.done.has(step.id)) step.done = true;
+    else if (latchOpen && step.done) rigStepLatch.done.add(step.id);
+    if (!step.done) latchOpen = false;
+  });
+  guide.current = guide.steps.findIndex((s) => !s.done);
+  guide.complete = guide.mode !== 'none' && guide.current === -1;
+
+  // Guide completion transitions reef state.
+  if (guide.complete && guide.mode === 'reef') {
+    state.reef = guide.target;
+    flashRigWarning({ level: 'good', code: 'reef-done', en: `Reef ${guide.target} set. Check sail shape and heel.`, zh: `第${guide.target}段縮帆完成，檢查帆形與側傾。` });
+  } else if (guide.complete && guide.mode === 'shake') {
+    const old = state.reef;
+    state.reef = guide.target;
+    if (old > guide.target) state[`reefClew${old}`] = 0;
+    if (guide.target === 0) { state.reefClew1 = 0; state.reefClew2 = 0; }
+    flashRigWarning({ level: 'good', code: 'shake-done', en: guide.target === 0 ? 'Full sail restored.' : `Back to Reef ${guide.target}.`, zh: guide.target === 0 ? '已解開縮帆，恢復全帆。' : `已回到第${guide.target}段縮帆。` });
+  }
+
+  const flash = performance.now() < rigFlashUntil ? rigFlashWarning : null;
+  const warning = flash || rig.warnings[0] || null;
+  document.querySelectorAll('[data-rig-warning]').forEach((box) => {
+    if (warning) {
+      box.className = `rig-warning ${warning.level}`;
+      box.innerHTML = `<strong>${warning.en}</strong><span>${warning.zh}</span>`;
+    } else {
+      box.className = 'rig-warning advice';
+      box.innerHTML = `<strong>${rig.advice.en}</strong><span>${rig.advice.zh}</span>`;
+    }
+  });
+
+  document.querySelectorAll('[data-rig-val]').forEach((el) => {
+    el.textContent = rigValueLabel(el.dataset.rigVal);
+  });
+  document.querySelectorAll('[data-rig-load]').forEach((el) => {
+    const load = rig.loads[el.dataset.rigLoad] ?? 0;
+    el.style.width = `${clamp(load, 0, 100)}%`;
+    el.style.background = load >= 85 ? '#ff5e6c' : load >= 65 ? '#ffb443' : '#2ee6a6';
+  });
+  document.querySelectorAll('[data-rig-slider]').forEach((slider) => {
+    if (document.activeElement !== slider) slider.value = Math.round(getLineValue(state, slider.dataset.rigSlider));
+    slider.style.setProperty('--fill', `${getLineValue(state, slider.dataset.rigSlider)}%`);
+  });
+  document.querySelectorAll('[data-rig-note="jibsheet"]').forEach((el) => {
+    el.textContent = `Working sheet: ${tackSide > 0 ? 'Port 左舷' : 'Starboard 右舷'} · 受風舷繚繩`;
+  });
+  document.querySelectorAll('[data-rig-balance]').forEach((el) => {
+    el.innerHTML = `<strong>Jib ${Math.round(state.jibFurl)}% unfurled</strong><span>前帆面積 ${Math.round((derived.jibArea ?? 1) * 100)}% · 主帆面積 ${Math.round((derived.mainArea ?? 1) * 100)}% · 捲收前帆使帆力中心後移</span>`;
+  });
+  document.querySelectorAll('[data-reef-target]').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.reefTarget) === state.reefTarget);
+  });
+  document.querySelectorAll('[data-rig-tack]').forEach((btn) => {
+    btn.textContent = state.reefTack ? 'Release Reef Tack 解開前角' : 'Secure Reef Tack 固定前角';
+    btn.classList.toggle('active', state.reefTack);
+  });
+
+  const signature = `${guide.mode}|${guide.target}|${guide.steps.map((s) => (s.done ? 1 : 0)).join('')}|${state.reef}`;
+  if (signature !== rigGuideSignature) {
+    rigGuideSignature = signature;
+    document.querySelectorAll('[data-rig-steps]').forEach((list) => {
+      if (guide.mode === 'none') {
+        list.innerHTML = `<li class="done">Reef ${state.reef} set · 目前第${state.reef}段。選 Reef ${state.reef < 2 ? state.reef + 1 : 1} 繼續縮帆，或 Full 解開。</li>`;
+      } else {
+        list.innerHTML = guide.steps.map((step, i) =>
+          `<li class="${step.done ? 'done' : i === guide.current ? 'current' : ''}">${i + 1}. ${step.en}<small>${step.zh}</small></li>`
+        ).join('');
+      }
+    });
+  }
+}
+
+// Test hook for headless verification of interlock scenarios.
+window.__riggingTest = { state, applyRigLine, evaluateRigging, reefGuide, getLineValue, openRigging, setRiggingTab, setView: (...a) => setView(...a), getDerived: () => derived, getHeel: () => heel, refresh: () => { derived = evaluateSailingState(state); syncInputs(); updateReadouts(); } };
+
 
 // Auto-collapse side panels on iPad Portrait / narrow tablets for spacious 3D view
 if ((window.innerWidth >= 701 && window.innerWidth <= 1024) || window.innerWidth <= 700 || window.innerHeight <= 500) {
@@ -689,6 +997,8 @@ function setParameter(key, value) {
   }
   cancelManeuver();
   state[key] = value;
+  if (key === 'twist') state.vang = clamp(50 - (value - 10) / 0.14, 0, 100);
+  if (key === 'camber') state.outhaul = clamp(50 - (value - 12) / 0.06, 0, 100);
   forceDeform = true;
   if (['main', 'jib', 'traveller'].includes(key)) {
     setAuto(false);
@@ -792,8 +1102,11 @@ $('alignTrim').onclick = () => {
 
 document.querySelectorAll('#reefButtons button').forEach((btn) => {
   btn.addEventListener('click', () => {
-    setParameter('reef', Number(btn.dataset.reef));
+    state.reefTarget = Number(btn.dataset.reef);
+    setActiveTab('rigging');
+    setRiggingTab('reef');
     syncInputs();
+    updateReadouts();
   });
 });
 
@@ -1206,6 +1519,12 @@ function applyPreset(preset) {
     state.spinFill = 0;
   }
 
+  if (state.reef > 0) {
+    state.mainHalyard = REEF_HALYARD[state.reef];
+    state.reefTarget = state.reef;
+    state.reefTack = true;
+    state[`reefClew${state.reef}`] = 80;
+  }
   setAuto(preset.auto !== false);
   showApparent = !!preset.showApparent;
   showForces = !!preset.showForces;
@@ -2539,6 +2858,10 @@ function computeViewPose(mode, headingDeg, outPos, outLook) {
   } else if (mode === 'hull') {
     boatLocalToWorld(15, -4.5, 9, headingDeg, outPos);
     boatLocalToWorld(0, -0.8, 0.5, headingDeg, outLook);
+  } else if (mode === 'cockpit') {
+    // Helm position in the cockpit, looking forward over the boom to the sails.
+    boatLocalToWorld(1.25, 3.75, 5.7, headingDeg, outPos);
+    boatLocalToWorld(-0.4, 4.7, -7, headingDeg, outLook);
   } else {
     boatLocalToWorld(4.8, 11.8, 25.5, headingDeg, outPos);
     boatLocalToWorld(0, 3.8, -1.5, headingDeg, outLook);
@@ -2555,6 +2878,12 @@ function setView(mode, immediate = false) {
   $('viewTop').setAttribute('aria-pressed', String(mode === 'top'));
   $('viewHull').classList.toggle('active', mode === 'hull');
   $('viewHull').setAttribute('aria-pressed', String(mode === 'hull'));
+  $('viewCockpit')?.classList.toggle('active', mode === 'cockpit');
+  $('viewCockpit')?.setAttribute('aria-pressed', String(mode === 'cockpit'));
+  document.body.classList.toggle('cockpit-view', mode === 'cockpit');
+  controls.enabled = mode !== 'cockpit';
+  camera.fov = mode === 'cockpit' ? 68 : 40;
+  camera.updateProjectionMatrix();
 
   controls.maxPolarAngle = hullView ? Math.PI * 0.85 : Math.PI * 0.485;
   waterUniforms.uOpacity.value = hullView ? 0.30 : 0.92;
@@ -2585,6 +2914,23 @@ setView('orbit', true);
 $('viewOrbit').onclick = () => setView('orbit');
 $('viewTop').onclick = () => setView('top');
 $('viewHull').onclick = () => setView(hullView ? 'orbit' : 'hull');
+$('viewCockpit').onclick = () => setView(activeViewMode === 'cockpit' ? 'orbit' : 'cockpit');
+
+// Cockpit first-person look: drag the 3D canvas to look around; DOM buttons
+// stay operable because they sit above the canvas and never reach this handler.
+let cockpitYaw = 0;
+let cockpitPitch = 0;
+let cockpitDrag = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (activeViewMode !== 'cockpit') return;
+  cockpitDrag = { x: e.clientX, y: e.clientY, yaw: cockpitYaw, pitch: cockpitPitch };
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!cockpitDrag || activeViewMode !== 'cockpit') return;
+  cockpitYaw = clamp(cockpitDrag.yaw + (e.clientX - cockpitDrag.x) * 0.004, -1.15, 1.15);
+  cockpitPitch = clamp(cockpitDrag.pitch + (e.clientY - cockpitDrag.y) * 0.003, -0.45, 0.65);
+});
+['pointerup', 'pointercancel'].forEach((ev) => canvas.addEventListener(ev, () => { cockpitDrag = null; }));
 $('toggleLabels').onclick = () => {
   showLabels = !showLabels;
   $('toggleLabels').classList.toggle('active', showLabels);
@@ -2845,6 +3191,7 @@ function updateReadouts() {
   if (typeof updateLessonMission === 'function') {
     updateLessonMission();
   }
+  updateRiggingUI();
 }
 
 // ============================================================================
@@ -3093,22 +3440,27 @@ function frame(now) {
     forceDeform = false;
     vessel.updateMainsail({
       tackSide,
-      camber: state.camber,
-      twist: state.twist,
+      camber: derived.camberEff ?? state.camber,
+      twist: derived.twistEff ?? state.twist,
       reef: state.reef,
       quality: derived.quality,
       windSpeed: state.windSpeed,
       time: reducedMotion ? 0 : time,
+      halyard: state.mainHalyard,
+      draftPos: derived.draftPos ?? 0.46,
+      boomLift: currentBoomLift(),
+      vangTension: state.vang,
     });
 
     if (jibVisible) {
       vessel.updateJib({
         tackSide,
-        camber: state.camber,
-        twist: state.twist,
+        camber: derived.camberEff ?? state.camber,
+        twist: derived.twistEff ?? state.twist,
         jibStatus: derived.jibStatus,
         windSpeed: state.windSpeed,
         time: reducedMotion ? 0 : time,
+        furl: state.jibFurl,
       });
     }
   }
@@ -3118,6 +3470,17 @@ function frame(now) {
     jibAngleRad: jibAngle,
     tackSide,
     travellerDeg: state.traveller,
+    boomLift: currentBoomLift(),
+    jibFurl: state.jibFurl,
+  });
+  vessel.updateRiggingRopes({
+    boomAngleRad: boomAngle,
+    jibAngleRad: jibAngle,
+    tackSide,
+    travellerDeg: state.traveller,
+    boomLift: currentBoomLift(),
+    halyard: state.mainHalyard,
+    jibFurl: state.jibFurl,
   });
 
   if (!maneuver?.spin) {
@@ -3244,6 +3607,16 @@ function frame(now) {
     camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
     controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, ease);
     if (p >= 1) cameraTween = null;
+  } else if (activeViewMode === 'cockpit') {
+    boatLocalToWorld(1.25, 3.75, 5.7, state.heading, _followPos);
+    camera.position.lerp(_followPos, clamp(dt * 8, 0, 1));
+    const lookLocal = new THREE.Vector3(
+      -0.4 + Math.sin(cockpitYaw) * 12,
+      4.7 + cockpitPitch * 9,
+      5.7 - Math.cos(cockpitYaw) * 12
+    );
+    boatLocalToWorld(lookLocal.x, lookLocal.y, lookLocal.z, state.heading, _followLook);
+    camera.lookAt(_followLook);
   } else if (followStern && !maneuver && (activeViewMode === 'orbit' || activeViewMode === 'top')) {
     computeViewPose(activeViewMode, state.heading, _followPos, _followLook);
     if (reducedMotion) {
@@ -3255,7 +3628,7 @@ function frame(now) {
       controls.target.lerp(_followLook, k);
     }
   }
-  controls.update();
+  if (activeViewMode !== 'cockpit') controls.update();
 
   updateLabels(spinCorners);
   renderer.render(scene, camera);
