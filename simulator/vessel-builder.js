@@ -835,7 +835,16 @@ export function createVessel(heelGroup) {
     return line;
   };
   const mainSheet = makeSheet();
-  const jibSheet = makeSheet();
+  const makeJibSheet = () => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#dbe8ef', transparent: true, opacity: 0.9 }));
+    line.frustumCulled = false;
+    root.add(line);
+    return line;
+  };
+  const jibSheet = makeJibSheet();      // Port jib sheet (left, -X)
+  const jibSheetStbd = makeJibSheet();  // Starboard jib sheet (right, +X)
 
   // Rigging Console ropes at their real boat positions, highlightable per line.
   const rigLines = {};
@@ -857,25 +866,111 @@ export function createVessel(heelGroup) {
   makeRigLine('traveler', 3, '#8fd0ff');
   makeRigLine('reefClew1', 3, '#ff9a7a');
   makeRigLine('reefClew2', 3, '#ff7a9a');
-  makeRigLine('jibLazySheet', 3, '#7d99aa');
   rigLines.mainsheet = { line: mainSheet, mat: mainSheet.material, baseColor: new THREE.Color('#dbe8ef'), baseOpacity: 1 };
-  rigLines.jibsheet = { line: jibSheet, mat: jibSheet.material, baseColor: new THREE.Color('#dbe8ef'), baseOpacity: 1 };
+  rigLines.jibSheetPort = { line: jibSheet, mat: jibSheet.material, baseColor: new THREE.Color('#dbe8ef'), baseOpacity: 0.9 };
+  rigLines.jibSheetStbd = { line: jibSheetStbd, mat: jibSheetStbd.material, baseColor: new THREE.Color('#dbe8ef'), baseOpacity: 0.9 };
   mainSheet.material.transparent = true;
-  jibSheet.material.transparent = true;
   rigLines.toppingLift = { line: toppingLiftLine, mat: toppingLiftLine.material, baseColor: new THREE.Color('#ffb443'), baseOpacity: 0.85 };
 
   let rigHighlightKey = null;
+  // Highlight overlay: a 1px THREE.Line colour change is invisible on a
+  // phone (and several lines are already yellow/orange), so the operated
+  // line gets a thick pulsing tube + glow + name label, drawn through the
+  // sail (depthTest off) so it reads at a glance in any view.
+  const RIG_LABELS = {
+    mainHalyard: 'Main Halyard 主帆升帆索', mainsheet: 'Mainsheet 主帆繚繩',
+    vang: 'Boom Vang 斜拉器', toppingLift: 'Topping Lift 帆桁吊索',
+    jibFurl: 'Jib Furler 前帆捲帆', jibSheetPort: 'Port Jib Sheet 左舷繚繩', jibSheetStbd: 'Starboard Jib Sheet 右舷繚繩',
+    outhaul: 'Outhaul 帆底拉索', cunningham: 'Cunningham 前緣下拉索',
+    traveler: 'Traveler 主帆滑軌', reefClew1: 'Reef 1 Clew 一段縮帆後角索',
+    reefClew2: 'Reef 2 Clew 二段縮帆後角索',
+  };
+  const rigHiGroup = new THREE.Group();
+  rigHiGroup.visible = false;
+  root.add(rigHiGroup);
+  const rigHiCoreMat = new THREE.MeshBasicMaterial({ color: '#ffe600', depthTest: false, transparent: true, opacity: 0.95 });
+  const rigHiGlowMat = new THREE.MeshBasicMaterial({ color: '#ff7a00', depthTest: false, transparent: true, opacity: 0.35 });
+  const rigHiSegs = [];
+  for (let i = 0; i < 4; i++) {
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 1, 10, 1, true), rigHiGlowMat);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 10, 1, true), rigHiCoreMat);
+    glow.renderOrder = 998; core.renderOrder = 999;
+    glow.frustumCulled = core.frustumCulled = false;
+    rigHiGroup.add(glow, core);
+    rigHiSegs.push({ glow, core });
+  }
+  const rigHiLabelCanvas = document.createElement('canvas');
+  rigHiLabelCanvas.width = 640; rigHiLabelCanvas.height = 112;
+  const rigHiLabelTex = new THREE.CanvasTexture(rigHiLabelCanvas);
+  const rigHiLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: rigHiLabelTex, depthTest: false, transparent: true }));
+  rigHiLabel.scale.set(4.4, 0.77, 1);
+  rigHiLabel.renderOrder = 1000;
+  rigHiLabel.frustumCulled = false;
+  rigHiGroup.add(rigHiLabel);
+  function drawRigHiLabel(text) {
+    const ctx = rigHiLabelCanvas.getContext('2d');
+    ctx.clearRect(0, 0, 640, 112);
+    ctx.fillStyle = 'rgba(4,26,38,0.88)';
+    ctx.strokeStyle = '#ffe600'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(6, 6, 628, 100, 26); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffe600';
+    ctx.font = '700 44px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 320, 58, 600);
+    rigHiLabelTex.needsUpdate = true;
+  }
+  const _hiA = new THREE.Vector3(); const _hiB = new THREE.Vector3();
+  const _hiMid = new THREE.Vector3(); const _hiDir = new THREE.Vector3();
+  const _hiUp = new THREE.Vector3(0, 1, 0);
+  function rigLinePoints(key) {
+    const entry = rigLines[key];
+    if (!entry) return [];
+    const arr = entry.line.geometry.attributes.position.array;
+    const pts = [];
+    for (let i = 0; i < arr.length; i += 3) {
+      const p = new THREE.Vector3(arr[i], arr[i + 1], arr[i + 2]);
+      if (key === 'toppingLift') p.applyEuler(mainRig.rotation).add(mainRig.position);
+      pts.push(p);
+    }
+    return pts;
+  }
+  function updateRigHighlight() {
+    if (!rigHighlightKey) { rigHiGroup.visible = false; return; }
+    const pts = rigLinePoints(rigHighlightKey);
+    if (pts.length < 2) { rigHiGroup.visible = false; return; }
+    rigHiGroup.visible = true;
+    const pulse = 1 + 0.38 * Math.sin(performance.now() / 150);
+    let longest = 0; let labelAt = null;
+    rigHiSegs.forEach((seg, i) => {
+      if (i >= pts.length - 1) { seg.glow.visible = seg.core.visible = false; return; }
+      _hiA.copy(pts[i]); _hiB.copy(pts[i + 1]);
+      _hiDir.subVectors(_hiB, _hiA);
+      const len = Math.max(_hiDir.length(), 0.001);
+      _hiMid.addVectors(_hiA, _hiB).multiplyScalar(0.5);
+      for (const mesh of [seg.glow, seg.core]) {
+        mesh.visible = true;
+        mesh.position.copy(_hiMid);
+        mesh.quaternion.setFromUnitVectors(_hiUp, _hiDir.normalize());
+        mesh.scale.set(pulse, len, pulse);
+      }
+      if (len > longest) { longest = len; labelAt = _hiMid.clone(); }
+    });
+    if (labelAt) rigHiLabel.position.set(labelAt.x, clamp(labelAt.y + 0.85, 3.4, 4.8), labelAt.z);
+    rigHiGlowMat.opacity = 0.28 + 0.16 * Math.sin(performance.now() / 150);
+  }
   function setRigHighlight(key) {
     rigHighlightKey = key;
     for (const [k, entry] of Object.entries(rigLines)) {
       if (k === key) {
-        entry.mat.color.set('#ffd23f');
+        entry.mat.color.set('#ffe600');
         entry.mat.opacity = 1;
       } else {
         entry.mat.color.copy(entry.baseColor);
         entry.mat.opacity = entry.baseOpacity;
       }
     }
+    if (key && RIG_LABELS[key]) drawRigHiLabel(RIG_LABELS[key]);
+    updateRigHighlight();
   }
 
   const spinRig = createSpinnakerSystem(root, spinMat);
@@ -1020,21 +1115,11 @@ export function createVessel(heelGroup) {
     msArr[6] = -tackSide * 0.4; msArr[7] = 1.8; msArr[8] = 3.85;
     mainSheet.geometry.attributes.position.needsUpdate = true;
 
-    _jibClewScratch
-      .copy(_clewLocal)
-      .multiplyScalar(clamp(jibFurl / 100, 0.05, 1))
-      .applyAxisAngle(jibAxis, -tackSide * jibAngleRad)
-      .add(jibOrigin);
-    const jsArr = jibSheet.geometry.attributes.position.array;
-    jsArr[0] = _jibClewScratch.x; jsArr[1] = _jibClewScratch.y; jsArr[2] = _jibClewScratch.z;
-    jsArr[3] = -tackSide * 1.55; jsArr[4] = 1.92; jsArr[5] = 3.3;
-    jsArr[6] = -tackSide * 1.2; jsArr[7] = 1.84; jsArr[8] = 3.7;
-    jibSheet.geometry.attributes.position.needsUpdate = true;
   }
 
   // All running rigging at correct boat positions (boat-local coordinates:
   // bow -Z, stern +Z, mast at z=-1.15, boom origin y=2.55).
-  function updateRiggingRopes({ boomAngleRad, jibAngleRad, tackSide, travellerDeg, boomLift = 0, halyard = 100, jibFurl = 100 }) {
+  function updateRiggingRopes({ boomAngleRad, jibAngleRad, tackSide, travellerDeg, boomLift = 0, halyard = 100, jibFurl = 100, jibSheetPort = 65, jibSheetStbd = 10 }) {
     const dirX = -tackSide * Math.sin(boomAngleRad);
     const dirZ = Math.cos(boomAngleRad);
     const boomPt = (dist, yOff = 0) => [
@@ -1074,11 +1159,22 @@ export function createVessel(heelGroup) {
       .multiplyScalar(clamp(jibFurl / 100, 0.05, 1))
       .applyAxisAngle(jibAxis, -tackSide * jibAngleRad)
       .add(jibOrigin);
-    setPts('jibLazySheet', [
-      [_jibClewScratch.x, _jibClewScratch.y, _jibClewScratch.z],
-      [tackSide * 1.55, 1.92, 3.3],
-      [tackSide * 1.2, 1.84, 3.7],
-    ]);
+    // Port & starboard jib sheets: clew -> sagging mid -> side block -> winch.
+    // Tensioned sheet runs straight; slack lazy sheet droops.
+    const sheetPts = (sideX, tension) => {
+      const slack = clamp(1 - tension / 100, 0, 1);
+      const clew = [_jibClewScratch.x, _jibClewScratch.y, _jibClewScratch.z];
+      const block = [sideX * 1.55, 1.92, 3.3];
+      const mid = [
+        (clew[0] + block[0]) / 2 + sideX * slack * 0.35,
+        Math.max(0.55, (clew[1] + block[1]) / 2 - slack * 1.15),
+        (clew[2] + block[2]) / 2,
+      ];
+      return [clew, mid, block, [sideX * 1.2, 1.84, 3.7]];
+    };
+    setPts('jibSheetPort', sheetPts(-1, jibSheetPort));
+    setPts('jibSheetStbd', sheetPts(1, jibSheetStbd));
+    updateRigHighlight();
   }
 
   function setAirflowVisible(visible) {
@@ -1210,6 +1306,7 @@ export function createVessel(heelGroup) {
     jibAxis,
     mainSheet,
     jibSheet,
+    jibSheetStbd,
     spinRig,
     airflowGroup,
     setAirflowVisible,

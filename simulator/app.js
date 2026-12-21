@@ -17,7 +17,7 @@ import {
 import { evaluateLessonGoal } from './sailing-notes.js';
 import { ASA_COURSES, ASA_QUIZ_BANKS, COLREGS_SCENARIOS, renderQuizDiagram, renderUnitIllustration } from './asa-curriculum.js';
 import { createVessel } from './vessel-builder.js';
-import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide } from './rigging.js';
+import { RIG_LINES, REEF_HALYARD, getLineValue, evaluateRigging, attemptLine, reefGuide, jibWorkingKey, jibLazyKey, jibAngleFromSheet, jibSheetFromAngle } from './rigging.js';
 import {
   UNITS_PER_NM,
   VOYAGE_ROUTES,
@@ -62,6 +62,8 @@ const defaults = {
   outhaul: 50,
   cunningham: 40,
   toppingLift: 20,
+  jibSheetPort: 65,
+  jibSheetStbd: 10,
   reefClew1: 0,
   reefClew2: 0,
   reefTack: false,
@@ -513,6 +515,7 @@ function nudgeMiniSail(key, delta) {
   state.auto = false;
   maneuver = null;
   state[key] = clamp(Math.round(state[key] + delta), 5, 90);
+  if (key === 'jib') syncWorkingJibSheet();
   syncInputs();
   updateReadouts();
 }
@@ -626,7 +629,7 @@ const RIG_TABS = [
 ];
 const RIG_TAB_LINES = {
   main: ['mainHalyard', 'mainsheet', 'vang', 'toppingLift'],
-  jib: ['jibFurl', 'jibsheet'],
+  jib: ['jibFurl', 'jibSheetPort', 'jibSheetStbd'],
   shape: ['outhaul', 'cunningham', 'vang', 'traveler'],
   reef: ['mainHalyard', 'mainsheet', 'vang', 'reefClew1', 'reefClew2'],
 };
@@ -642,11 +645,41 @@ function currentBoomLift() {
 function rigValueLabel(key) {
   const v = Math.round(getLineValue(state, key));
   if (key === 'mainsheet') return `${v}% · ${Math.round(state.main)}°`;
-  if (key === 'jibsheet') return `${v}% · ${Math.round(state.jib)}°`;
+  if (key === 'jibSheetPort' || key === 'jibSheetStbd') {
+    const working = key === jibWorkingKey(state, derived);
+    return `${v}% · ${working ? `${Math.round(state.jib)}° WORKING` : 'LAZY'}`;
+  }
   if (key === 'traveler') return `${v}% · ${state.traveller > 0 ? '+' : ''}${Math.round(state.traveller)}°`;
   if (key === 'mainHalyard') return `${v}% 高`;
   if (key === 'jibFurl') return `${v}% 展開`;
   return `${v}%`;
+}
+
+// Vertical rope drag: pull DOWN to tension, push UP to ease, on every line.
+// Most lines gain value as they tension; the furler is the exception —
+// pulling its line down furls the jib, so the unfurled % goes down.
+const RIG_DRAG_SIGN = { jibFurl: -1 };
+const rigDragSign = (key) => RIG_DRAG_SIGN[key] ?? 1;
+
+// Bottom-deck / auto jib-angle controls drive the working sheet tension so
+// there is a single state; the lazy sheet is left for the crew to ease.
+function syncWorkingJibSheet() {
+  state[jibWorkingKey(state, derived)] = jibSheetFromAngle(state.jib);
+}
+let prevJibWorkingKey = null;
+function checkJibSheetSwap() {
+  const key = jibWorkingKey(state, derived);
+  if (prevJibWorkingKey && key !== prevJibWorkingKey && !state.auto) {
+    // Tack/jibe: roles swap. The new working sheet keeps whatever tension
+    // the crew left in it (usually slack) — the jib opens until they pull.
+    state.jib = jibAngleFromSheet(getLineValue(state, key));
+    flashRigWarning({
+      level: 'warn', code: 'sheet-swap',
+      en: `Sheets swapped: ease the old sheet, pull the new working ${key === 'jibSheetPort' ? 'Port' : 'Starboard'} sheet as the bow crosses the wind.`,
+      zh: '換舷換索：放掉舊繚繩，船頭過風眼時拉緊新的受力側繚繩。',
+    });
+  }
+  prevJibWorkingKey = key;
 }
 
 function buildRiggingPanel(container, variant) {
@@ -657,14 +690,22 @@ function buildRiggingPanel(container, variant) {
     const rows = RIG_TAB_LINES[id].map((key) => {
       const line = RIG_LINES[key];
       return `<div class="rig-row" data-rig-row="${key}">
-        <button type="button" class="rig-btn rig-ease" data-rig-btn="${key}" data-rig-dir="-1" aria-label="${line.en} ease">${line.ease}</button>
         <div class="rig-info">
           <div class="rig-name"><strong>${line.en}</strong><span>${line.zh}</span><b data-rig-val="${key}"></b></div>
           <div class="rig-load" aria-hidden="true"><i data-rig-load="${key}"></i></div>
           <div class="rig-note" data-rig-note="${key}">${line.note}</div>
-          <input type="range" min="0" max="100" step="1" data-rig-slider="${key}" aria-label="${line.en}">
+          <div class="rig-fine">
+            <button type="button" data-rig-fine="${key}" data-rig-dir="-1" aria-label="${line.en} ${line.ease}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.8 6.2 6 9.4l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" transform="rotate(180 6 6)"/></svg>${line.ease}</button>
+            <button type="button" data-rig-fine="${key}" data-rig-dir="1" aria-label="${line.en} ${line.pull}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.8 6.2 6 9.4l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${line.pull}</button>
+          </div>
         </div>
-        <button type="button" class="rig-btn rig-pull" data-rig-btn="${key}" data-rig-dir="1" aria-label="${line.en} pull">${line.pull}</button>
+        <div class="rig-rope" data-rig-rope="${key}" tabindex="0" role="slider"
+          aria-label="${line.en} ${line.zh}：往下拉緊 Pull down，往上放鬆 Ease up"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="rig-rope-end rig-rope-ease"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5v-8M2.8 5.8 6 2.6l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Ease</span>
+          <span class="rig-track"><i class="rig-track-fill" data-rig-fill="${key}"></i><b class="rig-grip"></b></span>
+          <span class="rig-rope-end rig-rope-pull"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.8 6.2 6 9.4l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Pull</span>
+        </div>
       </div>`;
     }).join('');
     const extra = id === 'jib'
@@ -685,18 +726,18 @@ function buildRiggingPanel(container, variant) {
   container.innerHTML = `
     <div class="rig-warning" data-rig-warning role="status" aria-live="polite"></div>
     <div class="rig-tabs" role="tablist" aria-label="索具分組">${tabs}</div>
+    <p class="rig-hint">Pull down ↓ 拉緊 · Ease up ↑ 放鬆 — 按住繩索往下拉，一手一手累積；放開即固定（cleat）。</p>
     ${panes}
-    <p class="rig-foot">Load = relative teaching index 負荷為教學相對值 · 位置：桅桿/橫桿/駕駛艙</p>`;
+    <p class="rig-foot">Load = relative teaching index 負荷為教學相對值 · 位置：桅桿/橫桿/駕駛艙 · 垂直拉索 vertical-pull v2</p>`;
 
   container.querySelectorAll('[data-rig-tab]').forEach((btn) => {
     btn.addEventListener('click', () => { soundFX.click(); setRiggingTab(btn.dataset.rigTab); });
   });
-  container.querySelectorAll('[data-rig-slider]').forEach((slider) => {
-    slider.addEventListener('input', () => applyRigLine(slider.dataset.rigSlider, Number(slider.value)));
-    slider.addEventListener('pointerdown', () => highlightRigLine(slider.dataset.rigSlider));
+  container.querySelectorAll('[data-rig-rope]').forEach((rope) => {
+    bindRigRope(rope, rope.dataset.rigRope);
   });
-  container.querySelectorAll('[data-rig-btn]').forEach((btn) => {
-    bindRigHold(btn, btn.dataset.rigBtn, Number(btn.dataset.rigDir));
+  container.querySelectorAll('[data-rig-fine]').forEach((btn) => {
+    bindRigHold(btn, btn.dataset.rigFine, Number(btn.dataset.rigDir));
   });
   container.querySelectorAll('[data-reef-target]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -711,6 +752,8 @@ function buildRiggingPanel(container, variant) {
 }
 
 function bindRigHold(el, key, dir) {
+  // dir: +1 = pull (down), -1 = ease (up). Fine step for precise trim.
+  const step = (n) => applyRigLine(key, getLineValue(state, key) + rigDragSign(key) * dir * n);
   let delay = null;
   let repeat = null;
   const stop = () => {
@@ -722,13 +765,76 @@ function bindRigHold(el, key, dir) {
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     el.setPointerCapture?.(e.pointerId);
-    applyRigLine(key, getLineValue(state, key) + dir * 4);
+    step(2);
     stop();
     delay = setTimeout(() => {
-      repeat = setInterval(() => applyRigLine(key, getLineValue(state, key) + dir * 3), 95);
+      repeat = setInterval(() => step(2), 95);
     }, 380);
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, stop));
+}
+
+// Vertical hand-over-hand rope drag. Drag DOWN to pull/tension, push UP to
+// ease. One full downward stroke gains roughly +25-35%; release and pull
+// again to accumulate. Tension stays where released (cleated), the grip
+// springs back to centre ready for the next pull. Easing runs a little
+// faster, like slipping a line off a cleat.
+function bindRigRope(el, key) {
+  const grip = el.querySelector('.rig-grip');
+  let dragging = false;
+  let startY = 0;
+  let lastY = 0;
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    dragging = true;
+    startY = lastY = e.clientY;
+    try { el.setPointerCapture?.(e.pointerId); } catch { /* synthetic events */ }
+    el.classList.add('dragging');
+    highlightRigLine(key);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    e.preventDefault();
+    const dy = e.clientY - lastY;
+    lastY = e.clientY;
+    if (dy !== 0) {
+      const rate = dy > 0 ? 0.5 : 0.8; // % per px: pull stroke vs ease slip
+      const result = applyRigLine(key, getLineValue(state, key) + rigDragSign(key) * dy * rate);
+      if (result?.blocked && dy > 0) shakeRigRow(key);
+    }
+    if (grip) {
+      const travel = Math.max(14, el.clientHeight / 2 - 16);
+      grip.style.transform = `translate(-50%, calc(-50% + ${clamp(e.clientY - startY, -travel, travel)}px))`;
+    }
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove('dragging');
+    if (grip) grip.style.transform = '';
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, end));
+  el.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 10 : 2;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      const result = applyRigLine(key, getLineValue(state, key) + rigDragSign(key) * step);
+      if (result?.blocked) shakeRigRow(key);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      applyRigLine(key, getLineValue(state, key) - rigDragSign(key) * step);
+    }
+  });
+}
+
+function shakeRigRow(key) {
+  document.querySelectorAll(`[data-rig-row="${key}"]`).forEach((row) => {
+    row.classList.remove('rig-blocked');
+    void row.offsetWidth; // restart animation
+    row.classList.add('rig-blocked');
+    setTimeout(() => row.classList.remove('rig-blocked'), 450);
+  });
 }
 
 function highlightRigLine(key) {
@@ -743,12 +849,12 @@ function flashRigWarning(warning) {
 }
 
 function applyRigLine(key, target) {
-  if (activeLab?.sailLocked && (key === 'mainsheet' || key === 'jibsheet')) {
+  if (activeLab?.sailLocked && (key === 'mainsheet' || key === 'jibSheetPort' || key === 'jibSheetStbd')) {
     showVoyageAlert('目前為實驗 B（定角 45° 控舵），帆角已鎖定！', 'info', 2600);
     return;
   }
   cancelManeuver();
-  if (key === 'mainsheet' || key === 'jibsheet' || key === 'traveler') setAuto(false);
+  if (key === 'mainsheet' || key === 'jibSheetPort' || key === 'jibSheetStbd' || key === 'traveler') setAuto(false);
   const result = attemptLine(state, derived, key, target);
   if (result.blocked && result.warning) flashRigWarning(result.warning);
   highlightRigLine(key);
@@ -756,6 +862,7 @@ function applyRigLine(key, target) {
   derived = evaluateSailingState(state);
   syncInputs();
   updateReadouts();
+  return result;
 }
 
 function toggleReefTack() {
@@ -796,6 +903,7 @@ function openRigging(tab = 'main') {
   const sheet = $('riggingSheet');
   if (window.innerWidth <= 950) {
     sheet.hidden = false;
+    document.body.classList.add('rigging-open');
     $('deckRigging')?.setAttribute('aria-expanded', 'true');
   } else {
     setActiveTab('rigging');
@@ -805,6 +913,7 @@ function openRigging(tab = 'main') {
 }
 function closeRigging() {
   $('riggingSheet').hidden = true;
+  document.body.classList.remove('rigging-open');
   $('deckRigging')?.setAttribute('aria-expanded', 'false');
 }
 $('deckRigging')?.addEventListener('click', () => {
@@ -866,13 +975,22 @@ function updateRiggingUI() {
     el.style.width = `${clamp(load, 0, 100)}%`;
     el.style.background = load >= 85 ? '#ff5e6c' : load >= 65 ? '#ffb443' : '#2ee6a6';
   });
-  document.querySelectorAll('[data-rig-slider]').forEach((slider) => {
-    if (document.activeElement !== slider) slider.value = Math.round(getLineValue(state, slider.dataset.rigSlider));
-    slider.style.setProperty('--fill', `${getLineValue(state, slider.dataset.rigSlider)}%`);
+  document.querySelectorAll('[data-rig-fill]').forEach((fill) => {
+    fill.style.height = `${clamp(getLineValue(state, fill.dataset.rigFill), 0, 100)}%`;
   });
-  document.querySelectorAll('[data-rig-note="jibsheet"]').forEach((el) => {
-    el.textContent = `Working sheet: ${tackSide > 0 ? 'Port 左舷' : 'Starboard 右舷'} · 受風舷繚繩`;
+  document.querySelectorAll('[data-rig-rope]').forEach((rope) => {
+    rope.setAttribute('aria-valuenow', String(Math.round(getLineValue(state, rope.dataset.rigRope))));
   });
+  for (const key of ['jibSheetPort', 'jibSheetStbd']) {
+    const working = key === jibWorkingKey(state, derived);
+    document.querySelectorAll(`[data-rig-note="${key}"]`).forEach((el) => {
+      el.textContent = working ? 'WORKING sheet 受力側 · 控制前帆角' : 'LAZY sheet 閒置側 · 應放鬆';
+    });
+    document.querySelectorAll(`[data-rig-row="${key}"]`).forEach((row) => {
+      row.classList.toggle('rig-working', working);
+      row.classList.toggle('rig-lazy', !working);
+    });
+  }
   document.querySelectorAll('[data-rig-balance]').forEach((el) => {
     el.innerHTML = `<strong>Jib ${Math.round(state.jibFurl)}% unfurled</strong><span>前帆面積 ${Math.round((derived.jibArea ?? 1) * 100)}% · 主帆面積 ${Math.round((derived.mainArea ?? 1) * 100)}% · 捲收前帆使帆力中心後移</span>`;
   });
@@ -997,6 +1115,7 @@ function setParameter(key, value) {
   }
   cancelManeuver();
   state[key] = value;
+  if (key === 'jib') syncWorkingJibSheet();
   if (key === 'twist') state.vang = clamp(50 - (value - 10) / 0.14, 0, 100);
   if (key === 'camber') state.outhaul = clamp(50 - (value - 12) / 0.06, 0, 100);
   forceDeform = true;
@@ -3376,6 +3495,7 @@ function frame(now) {
   }
 
   derived = evaluateSailingState(state);
+  checkJibSheetSwap();
 
   if (state.auto) {
     let targetMain = derived.ideal.main;
@@ -3388,6 +3508,9 @@ function frame(now) {
     }
     state.main = clamp(targetMain - state.traveller, 0, 85);
     state.jib = clamp(targetJib, 5, 80);
+    syncWorkingJibSheet();
+    const lazyKey = jibLazyKey(state, derived);
+    state[lazyKey] += (12 - state[lazyKey]) * clamp(effDt * 2.5, 0, 1);
   }
 
   state.speed += (derived.targetSpeed - state.speed) * clamp(effDt * 2.2, 0, 1);
@@ -3431,6 +3554,7 @@ function frame(now) {
   const jibVisible = state.spinHoist < 0.01 && !state.spinnaker;
   vessel.jibRig.visible = jibVisible;
   vessel.jibSheet.visible = jibVisible;
+  if (vessel.jibSheetStbd) vessel.jibSheetStbd.visible = jibVisible;
 
   // Throttle sail mesh deformation & normal recomputation to ~30 Hz (or immediate on user edit)
   deformAccumulator += dt;
@@ -3481,6 +3605,8 @@ function frame(now) {
     boomLift: currentBoomLift(),
     halyard: state.mainHalyard,
     jibFurl: state.jibFurl,
+    jibSheetPort: state.jibSheetPort,
+    jibSheetStbd: state.jibSheetStbd,
   });
 
   if (!maneuver?.spin) {

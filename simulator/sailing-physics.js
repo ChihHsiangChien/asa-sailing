@@ -425,9 +425,13 @@ export function evaluateSailingState(s) {
   const spinAdv = spinnakerAdvice(twa, s.windSpeed);
   const spinTr = spinnakerTrim(s.spinSheet ?? 55);
 
+  // Lazy jib sheet tensioned against the working sheet twists the jib.
+  const lazyPull = twa >= 0 ? (s.jibSheetStbd ?? 10) : (s.jibSheetPort ?? 10);
+  const lazyExcess = Math.max(0, lazyPull - 35);
   const diff =
     0.55 * Math.abs(main - ideal.main) +
-    0.45 * (kiteActive ? (1 - spinTr.quality) * 75 : Math.abs(s.jib - ideal.jib));
+    0.45 * (kiteActive ? (1 - spinTr.quality) * 75 : Math.abs(s.jib - ideal.jib)) +
+    lazyExcess * 0.55;
 
   // Rigging Console: line positions shape the sails and set working area.
   const halyardF = clamp((s.mainHalyard ?? 100) / 100, 0, 1);
@@ -499,7 +503,10 @@ export function evaluateSailingState(s) {
     spinAdvice: spinAdv,
     spinTrim: spinTr,
     mainStatus: diagnoseTrim(main, ideal.main, awa.angle, noGo),
-    jibStatus: diagnoseTrim(s.jib, ideal.jib, awa.angle, noGo),
+    jibStatus: lazyExcess > 5 && !kiteActive
+      ? { id: 'lazy', label: '雙索互拉', text: '閒置側前帆繚繩也拉緊，前帆被扭曲。放鬆 lazy sheet，只用受力側調帆。' }
+      : diagnoseTrim(s.jib, ideal.jib, awa.angle, noGo),
+    lazyExcess,
     camberEff,
     twistEff,
     draftPos,

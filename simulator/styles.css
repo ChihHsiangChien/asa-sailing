@@ -4786,32 +4786,80 @@ dialog#captainLabModal h2 {
   touch-action: none;
 }
 .rig-tab.active { color: #04222e; background: var(--cyan); border-color: var(--cyan); }
+.rig-hint { font-size: 12px; color: var(--muted); margin: 0 0 4px; line-height: 1.4; }
 .rig-row {
   display: grid;
-  grid-template-columns: 58px 1fr 58px;
-  gap: 8px;
+  grid-template-columns: 1fr 64px;
+  gap: 10px;
   align-items: stretch;
-  padding: 8px 0;
+  padding: 7px 0;
   border-bottom: 1px solid rgba(143, 176, 194, 0.16);
 }
-.rig-btn {
-  min-height: 52px;
-  border-radius: 12px;
-  border: 1px solid var(--border-bright);
-  background: rgba(20, 48, 70, 0.92);
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.25;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  padding: 4px 2px;
+.rig-info { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.rig-fine { display: flex; gap: 6px; margin-top: 5px; }
+.rig-fine button {
+  flex: 1; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border-radius: 9px; border: 1px solid var(--border-bright);
+  background: rgba(20, 48, 70, 0.92); color: var(--text);
+  font-size: 12px; font-weight: 700; line-height: 1.2;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  padding: 3px 2px;
 }
-.rig-pull { background: rgba(14, 74, 56, 0.9); border-color: rgba(46, 230, 166, 0.55); }
-.rig-ease { background: rgba(94, 64, 16, 0.75); border-color: rgba(255, 180, 67, 0.5); }
-.rig-btn:active { filter: brightness(1.5); }
-.rig-info { min-width: 0; }
+.rig-fine button svg { width: 12px; height: 12px; flex: none; }
+.rig-fine button[data-rig-dir='1'] { background: rgba(14, 74, 56, 0.9); border-color: rgba(46, 230, 166, 0.55); }
+.rig-fine button[data-rig-dir='-1'] { background: rgba(94, 64, 16, 0.75); border-color: rgba(255, 180, 67, 0.5); }
+.rig-fine button:active { filter: brightness(1.5); }
+/* Vertical rope: drag DOWN to pull/tension, push UP to ease */
+.rig-rope {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  min-height: 92px; padding: 3px 0;
+  border-radius: 14px; border: 1px solid var(--border-bright);
+  background: linear-gradient(180deg, rgba(94, 64, 16, 0.35), rgba(20, 48, 70, 0.85) 45%, rgba(14, 74, 56, 0.55));
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: grab; outline-offset: 2px;
+}
+.rig-rope:focus-visible { outline: 2px solid var(--cyan); }
+.rig-rope.dragging { cursor: grabbing; border-color: var(--cyan); }
+.rig-rope-end {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; pointer-events: none;
+}
+.rig-rope-end svg { width: 11px; height: 11px; }
+.rig-rope-ease { color: #ffb443; }
+.rig-rope-pull { color: #2ee6a6; }
+.rig-track {
+  position: relative; flex: 1; width: 10px; margin: 3px 0;
+  border-radius: 999px; overflow: visible;
+  background: repeating-linear-gradient(180deg, rgba(220, 235, 245, 0.5) 0 5px, rgba(120, 150, 170, 0.5) 5px 10px);
+  pointer-events: none;
+}
+.rig-track-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  border-radius: 999px; background: rgba(46, 230, 166, 0.85);
+}
+.rig-grip {
+  position: absolute; left: 50%; top: 50%;
+  width: 34px; height: 20px; border-radius: 10px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, #e8f4f8, #9fc3d4);
+  border: 2px solid #0b4f6c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease;
+  pointer-events: none;
+}
+.rig-rope.dragging .rig-grip { transition: none; background: linear-gradient(180deg, #fff6c9, #ffd94d); }
+@keyframes rig-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  55% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+.rig-row.rig-working { box-shadow: inset 3px 0 0 #2ee6a6; padding-left: 7px; }
+.rig-row.rig-lazy { opacity: 0.82; box-shadow: inset 3px 0 0 rgba(255, 180, 67, 0.55); padding-left: 7px; }
+.rig-row.rig-blocked { animation: rig-shake 0.4s ease; }
+.rig-row.rig-blocked .rig-rope { border-color: #ff5e6c; }
 .rig-name { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .rig-name strong { font-size: 14.5px; }
 .rig-name span { font-size: 12px; color: var(--muted); }
@@ -4819,7 +4867,6 @@ dialog#captainLabModal h2 {
 .rig-load { height: 7px; border-radius: 999px; background: rgba(143, 176, 194, 0.22); overflow: hidden; margin: 5px 0 3px; }
 .rig-load i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width 0.15s; }
 .rig-note { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rig-info input[type='range'] { margin: 2px 0 0; height: 22px; touch-action: pan-x; }
 .rig-extra {
   border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
   background: rgba(20, 48, 70, 0.55); font-size: 13px;
@@ -4876,8 +4923,7 @@ dialog#captainLabModal h2 {
     border: 1px solid var(--border-bright); background: rgba(20, 48, 70, 0.9);
     color: var(--text); font-size: 15px; font-weight: 600; touch-action: none;
   }
-  .rig-row { grid-template-columns: 54px 1fr 54px; padding: 6px 0; }
-  .rig-btn { min-height: 50px; }
+  .rig-row { grid-template-columns: 1fr 58px; padding: 5px 0; }
 }
 
 @media (max-height: 500px) and (max-width: 950px) {
@@ -4895,26 +4941,31 @@ dialog#captainLabModal h2 {
   .rig-warning strong { font-size: 12.5px; }
   .rig-tabs { margin-bottom: 6px; }
   .rig-tab { min-height: 42px; font-size: 12.5px; }
-  .rig-row { padding: 4px 0; gap: 6px; }
-  .rig-btn { min-height: 48px; font-size: 11.5px; }
+  .rig-hint { font-size: 11.5px; margin-bottom: 2px; }
+  .rig-row { padding: 4px 0; gap: 8px; }
+  .rig-rope { min-height: 78px; }
+  .rig-fine button { min-height: 34px; font-size: 11.5px; }
   .rig-name strong { font-size: 13px; white-space: nowrap; }
   .rig-name span { display: none; }
   .rig-note { display: none; }
   .rig-load { margin: 3px 0 0; height: 6px; }
-  .rig-info input[type='range'] { height: 18px; margin: 0; }
   .rig-foot { display: none; }
   .rig-reef-target button, .rig-tack-btn { min-height: 44px; font-size: 13px; }
   .rig-tack-btn { margin-bottom: 6px; }
   .rig-steps { gap: 4px; }
   .rig-steps li { font-size: 10.5px; padding: 4px 6px; }
   .rig-steps li small { display: inline; margin-left: 4px; font-size: 10.5px; }
-  [data-rig-pane='reef'] .rig-info input[type='range'] { display: none; }
   [data-rig-pane='reef'] .rig-row { padding: 3px 0; }
+  [data-rig-pane='reef'] .rig-rope { min-height: 64px; }
+  [data-rig-pane='reef'] .rig-fine button { min-height: 30px; }
 }
 @media (max-height: 500px) and (max-width: 950px) {
   .rigging-sheet { max-height: 96dvh; }
   .rig-warning { font-size: 11.5px; }
   .rig-steps { grid-template-columns: repeat(4, 1fr); }
+  .rig-rope { min-height: 62px; }
+  [data-rig-pane='reef'] .rig-rope { min-height: 56px; }
+  .rig-fine button { min-height: 30px; }
 }
 @media (max-width: 700px) {
   .rig-reef-tools { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 6px; align-items: stretch; }
@@ -4924,8 +4975,9 @@ dialog#captainLabModal h2 {
   .rig-steps li { padding: 3px 6px; }
 }
 .rigging-sheet { background: rgba(6, 17, 27, 0.97); }
-@media (max-width: 700px), (max-height: 500px) and (max-width: 950px) {
-  .rig-info input[type='range'] { height: 14px; }
-  .rig-info input[type='range']::-webkit-slider-thumb { width: 22px; height: 22px; }
-  .rig-info input[type='range']::-moz-range-thumb { width: 22px; height: 22px; }
+/* While the rigging drawer is open on a phone, shift the 3D view up so the
+   boom, vang and sheets stay visible above the drawer instead of behind it. */
+#scene { transition: transform 0.35s ease; }
+@media (max-width: 950px) {
+  body.rigging-open #scene { transform: translateY(-26dvh) scale(0.86); transform-origin: 50% 0; }
 }

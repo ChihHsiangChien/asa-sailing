@@ -5,13 +5,25 @@ export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
 export const REEF_HALYARD = [100, 83, 66];
 
+// Jib sheets: wind from starboard (TWA > 0) puts the sail out to port, so
+// the PORT sheet is the working (leeward) sheet; wind from port swaps roles.
+export function jibWorkingKey(s, derived) {
+  const twa = derived?.twa ?? (((s.windFrom - s.heading + 540) % 360) - 180);
+  return twa >= 0 ? 'jibSheetPort' : 'jibSheetStbd';
+}
+export const jibLazyKey = (s, derived) =>
+  jibWorkingKey(s, derived) === 'jibSheetPort' ? 'jibSheetStbd' : 'jibSheetPort';
+export const jibAngleFromSheet = (pull) => clamp(80 - (clamp(pull, 0, 100) / 100) * 75, 5, 80);
+export const jibSheetFromAngle = (deg) => clamp(((80 - deg) / 75) * 100, 0, 100);
+
 export const RIG_LINES = {
   mainHalyard: { en: 'Main Halyard', zh: '主帆升帆索', pull: 'Pull · 升', ease: 'Ease · 降', note: 'Sail height 主帆高度' },
   mainsheet: { en: 'Mainsheet', zh: '主帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Boom angle 帆桁角' },
   vang: { en: 'Boom Vang', zh: '斜拉器', pull: 'Pull · 拉', ease: 'Ease · 放', note: 'Leech / twist 後緣・扭轉' },
   toppingLift: { en: 'Topping Lift', zh: '帆桁吊索', pull: 'Pull · 吊', ease: 'Ease · 放', note: 'Boom support 支撐橫桿' },
-  jibFurl: { en: 'Jib Halyard / Furler', zh: '前帆升帆索／捲帆', pull: 'Unfurl · 展開', ease: 'Furl · 捲收', note: 'Jib area 前帆面積' },
-  jibsheet: { en: 'Jib Sheet', zh: '前帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Working sheet 受風舷繚繩' },
+  jibFurl: { en: 'Jib Halyard / Furler', zh: '前帆升帆索／捲帆', pull: 'Furl · 捲收', ease: 'Unfurl · 展開', note: 'Pull down to furl 往下捲收 · Jib area 前帆面積' },
+  jibSheetPort: { en: 'Port Jib Sheet', zh: '左舷前帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Port sheet 左舷繚繩' },
+  jibSheetStbd: { en: 'Starboard Jib Sheet', zh: '右舷前帆繚繩', pull: 'Pull · 收', ease: 'Ease · 放', note: 'Starboard sheet 右舷繚繩' },
   outhaul: { en: 'Outhaul', zh: '帆底拉索', pull: 'Pull · 拉平', ease: 'Ease · 放深', note: 'Lower draft 下部帆腹' },
   cunningham: { en: 'Cunningham', zh: '前緣下拉索', pull: 'Pull · 拉', ease: 'Ease · 放', note: 'Draft forward 帆腹前移' },
   traveler: { en: 'Traveler', zh: '主帆滑軌', pull: 'Windward · 迎風', ease: 'Leeward · 背風', note: 'Boom position 橫桿位置' },
@@ -22,7 +34,9 @@ export const RIG_LINES = {
 export function getLineValue(s, key) {
   switch (key) {
     case 'mainsheet': return clamp(100 - (s.main / 85) * 100, 0, 100);
-    case 'jibsheet': return clamp(((80 - s.jib) / 75) * 100, 0, 100);
+    case 'jibsheet': return clamp(s[jibWorkingKey(s)] ?? jibSheetFromAngle(s.jib), 0, 100);
+    case 'jibSheetPort': return clamp(s.jibSheetPort ?? 65, 0, 100);
+    case 'jibSheetStbd': return clamp(s.jibSheetStbd ?? 10, 0, 100);
     case 'traveler': return clamp(50 + s.traveller * 5, 0, 100);
     default: return clamp(s[key] ?? 0, 0, 100);
   }
@@ -32,7 +46,16 @@ export function setLineValue(s, key, value) {
   const v = clamp(value, 0, 100);
   switch (key) {
     case 'mainsheet': s.main = clamp(85 * (1 - v / 100), 0, 85); break;
-    case 'jibsheet': s.jib = clamp(80 - (v / 100) * 75, 5, 80); break;
+    case 'jibsheet':
+    case 'jibSheetPort':
+    case 'jibSheetStbd': {
+      const sheetKey = key === 'jibsheet' ? jibWorkingKey(s) : key;
+      s[sheetKey] = v;
+      // Only the working (leeward) sheet sets the jib angle. Tensioning the
+      // lazy sheet does not trim the sail; it just fights the working sheet.
+      if (sheetKey === jibWorkingKey(s)) s.jib = jibAngleFromSheet(v);
+      break;
+    }
     case 'traveler': s.traveller = clamp((v - 50) / 5, -10, 10); break;
     default: s[key] = v;
   }
@@ -44,7 +67,10 @@ export function evaluateRigging(s, derived) {
   const awa = derived?.awa?.speed ?? s.windSpeed;
   const wind = s.windSpeed;
   const sheetPull = getLineValue(s, 'mainsheet');
-  const jibPull = getLineValue(s, 'jibsheet');
+  const workKey = jibWorkingKey(s, derived);
+  const lazyKey = jibLazyKey(s, derived);
+  const jibPull = getLineValue(s, workKey);
+  const lazyPull = getLineValue(s, lazyKey);
   const vang = s.vang ?? 50;
   const halyard = s.mainHalyard ?? 100;
   const furl = s.jibFurl ?? 100;
@@ -75,7 +101,8 @@ export function evaluateRigging(s, derived) {
     vang: clamp(6 + vang * 0.34 + windLoad * 46 * clamp(s.main / 70, 0, 1.2) * sailUp, 0, 100),
     toppingLift: clamp(4 + (s.toppingLift ?? 20) * 0.3 + (1 - sailUp) * 38, 0, 100),
     jibFurl: clamp(10 + jibLoadBase * 72 + jibPull * 0.18, 0, 100),
-    jibsheet: clamp(8 + windLoad * 52 * powered * jibUp + jibPull * 0.2, 0, 100),
+    jibSheetPort: clamp(6 + windLoad * 52 * powered * jibUp * (workKey === 'jibSheetPort' ? 1 : 0.25) + getLineValue(s, 'jibSheetPort') * 0.2, 0, 100),
+    jibSheetStbd: clamp(6 + windLoad * 52 * powered * jibUp * (workKey === 'jibSheetStbd' ? 1 : 0.25) + getLineValue(s, 'jibSheetStbd') * 0.2, 0, 100),
     outhaul: clamp(10 + (s.outhaul ?? 50) * 0.42 + windLoad * 30 * sailUp, 0, 100),
     cunningham: clamp(8 + (s.cunningham ?? 40) * 0.44 + windLoad * 24 * sailUp, 0, 100),
     traveler: clamp(10 + windLoad * 48 * powered * sailUp, 0, 100),
@@ -96,6 +123,11 @@ export function evaluateRigging(s, derived) {
   }
   if ((s.reefTarget ?? s.reef) > s.reef && (s[`reefClew${s.reefTarget ?? s.reef}`] ?? 0) > 35 && !s.reefTack) {
     warnings.push({ level: 'danger', code: 'clew-before-tack', en: 'Reef clew tensioned before the reef tack is secured — sail shape and load will be wrong.', zh: '縮帆前角未固定就拉後角索：帆形與負荷都會出錯。' });
+  }
+  if (lazyPull > 40 && jibUp > 0.2) {
+    warnings.push({ level: 'danger', code: 'lazy-sheet', en: `Both jib sheets tensioned — ease the lazy ${lazyKey === 'jibSheetPort' ? 'Port' : 'Starboard'} sheet. It twists the jib and kills drive.`, zh: '左右前帆繚繩同時拉緊：放鬆閒置側繚繩，它會扭曲前帆、損失動力。' });
+  } else if (jibPull < 25 && powered > 0.35 && jibUp > 0.5 && absTwa > 40) {
+    warnings.push({ level: 'warn', code: 'working-slack', en: `Working ${workKey === 'jibSheetPort' ? 'Port' : 'Starboard'} jib sheet is slack — pull it in as the bow crosses the wind, ease the old sheet.`, zh: '受力側前帆繚繩太鬆：船頭過風眼時拉緊新索、放掉舊索。' });
   }
   if (furl < 95 && jibUp > 0.2 && absTwa < 70 && wind >= 18) {
     warnings.push({ level: 'warn', code: 'jib-balance', en: 'Partly furled jib moves effort aft — expect more weather helm.', zh: '前帆部分捲收使帆力中心後移，上風舵感會變重。' });
@@ -143,6 +175,9 @@ export function attemptLine(s, derived, key, target) {
     warning = { level: 'danger', code: 'clew-before-tack', en: 'Secure the reef tack before tensioning the reef clew line.', zh: '先固定縮帆前角，再拉縮帆後角索。' };
   }
 
+  if ((key === 'jibSheetPort' || key === 'jibSheetStbd') && key === jibLazyKey(s, derived) && value > 40 && !warning) {
+    warning = { level: 'warn', code: 'lazy-sheet', en: 'That is the lazy sheet — tensioning it twists the jib. Ease it and trim the working sheet.', zh: '這是閒置側繚繩，拉緊會扭曲前帆；放鬆它，改調受力側。' };
+  }
   setLineValue(s, key, value);
   return { value: getLineValue(s, key), blocked, warning };
 }
