@@ -1077,7 +1077,10 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   wt.textContent="風眼（風來的方向）";
   const boat=el("g",{},svg);
   el("path",{d:`M${C.x} ${C.y-96} Q${C.x+32} ${C.y-28} ${C.x+27} ${C.y+70} L${C.x-27} ${C.y+70} Q${C.x-32} ${C.y-28} ${C.x} ${C.y-96} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},boat);
-  const jib=el("line",{x1:C.x,y1:C.y-8,x2:C.x,y2:C.y-84,stroke:"#0e7c9c","stroke-width":5,"stroke-linecap":"round"},boat);
+  const jib=el("path",{fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round"},boat);
+  el("line",{x1:C.x,y1:C.y-94,x2:C.x,y2:C.y-8,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"4 4"},boat); // 前支索
+  const crewDots=[0,1,2].map(()=>el("circle",{r:9,fill:"#f2b705",stroke:"#8a6400","stroke-width":2},boat));
+  const crewTxt=["舵","主","前"].map(t=>{const e=el("text",{"text-anchor":"middle","font-size":11,"font-weight":900,fill:"#5c4300"},boat);e.textContent=t;return e;});
   const boom=el("line",{x1:C.x,y1:C.y-8,x2:C.x,y2:C.y+84,stroke:"#e8762d","stroke-width":7,"stroke-linecap":"round"},boat);
   el("circle",{cx:C.x,cy:C.y-8,r:6,fill:"#33586a"},boat);
   const bow=el("text",{x:C.x,y:C.y-108,"text-anchor":"middle","font-size":15,"font-weight":900,fill:"#0b4f6c"},boat);
@@ -1088,13 +1091,13 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
       {h:-45,boom:-8,call:"Ready about!",sub:"舵手下令：準備頂風換舷",roles:"<b>舵手</b>下令；<b>兩位前帆手</b>各就各位（上風／下風各一）；<b>主帆手</b>待命看著。"},
       {h:-45,boom:-8,call:"Ready!",sub:"前帆手回報就緒",roles:"<b>前帆手</b>握好繩、準備一丟一收；<b>舵手</b>確認後才開始轉。"},
       {h:-18,boom:-5,call:"Lee-ho!",sub:"舵手打舵，船頭往風眼轉（Head up）；Helms a-lee 為同義講法",roles:"<b>舵手</b>平穩轉向；雙體船保持船速並暫留舊側前帆繩，讓前帆反壓推船頭過風。"},
-      {h:4,boom:6,call:"船頭過風眼",sub:"往下風走，前帆換邊",roles:"<b>原下風前帆手</b>放繩、<b>新下風手</b>收繩；帆被風吹到另一邊。"},
+      {h:0,boom:0,call:"船頭過風眼",sub:"往下風走，前帆換邊",roles:"<b>原下風前帆手</b>放繩、<b>新下風手</b>收繩；帆被風吹到另一邊。"},
       {h:45,boom:10,call:"換舷完成",sub:"新航向 Close Hauled，帆重新吃風",roles:"<b>前帆手</b>收緊新下風繩；<b>舵手</b>穩住航向。雙體船注意別停在頂風頂點。"}]},
     jibe:{name:"順風轉向 Jibing",steps:[
       {h:140,boom:72,call:"Prepare to jibe!",sub:"舵手下令：準備順風換舷",roles:"<b>主帆手</b>最忙：立刻開始收主帆索；<b>前帆手</b>準備換邊。"},
-      {h:158,boom:26,call:"主帆手先收索",sub:"把 boom 拉近船身（至少側風放帆角度以內）",roles:"<b>主帆手</b>收繩把橫桿拉近中線，縮短橫掃距離與能量；橫桿完全放出時被甩過來就是意外換舷。"},
-      {h:176,boom:8,call:"Jibe-ho!",sub:"舵手打舵，船尾往風眼轉",roles:"<b>舵手</b>喊口令後打舵；<b>主帆手</b>握緊繩、控制 boom 不要甩。"},
-      {h:-176,boom:-14,call:"船尾過風眼",sub:"主帆被風推出到另一邊",roles:"<b>主帆手</b>順勢放索；<b>前帆手</b>換邊、保持下風邊把帆帶上吃風。"},
+      {h:140,boom:26,call:"Ready!（主帆手收索）",sub:"船員回 Ready，主帆手把 boom 拉近船身（至少側風放帆角度以內），航向先維持不變深",roles:"<b>主帆手</b>收繩把橫桿拉近中線，縮短橫掃距離與能量；橫桿完全放出時被甩過來就是意外換舷。"},
+      {h:168,boom:8,call:"Jibe-ho!",sub:"舵手打舵，船尾往風眼轉",roles:"<b>舵手</b>喊口令後打舵；<b>主帆手</b>握緊繩、控制 boom 不要甩。"},
+      {h:-172,boom:-20,call:"船尾過風眼",sub:"主帆被風推出到另一邊",roles:"<b>主帆手</b>順勢放索；<b>前帆手</b>換邊、保持下風邊把帆帶上吃風。"},
       {h:-140,boom:-72,call:"換舷完成",sub:"放索到原長度，新航向後側航行",roles:"<b>主帆手</b>放索到 boom 原角度；全員確認無人站在繩子甩動範圍。"}]}
   };
   let mode="tack",idx=0,timer=null,cur={h:-45,boom:-8};
@@ -1102,8 +1105,15 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     boat.setAttribute("transform",`rotate(${h} ${C.x} ${C.y})`);
     const br=boomDeg*Math.PI/180;
     boom.setAttribute("x2",C.x+88*Math.sin(br));boom.setAttribute("y2",C.y-8+88*Math.cos(br));
-    const jr=(boomDeg*0.85)*Math.PI/180;
-    jib.setAttribute("x2",C.x+74*Math.sin(jr));jib.setAttribute("y2",C.y-8-74*Math.cos(jr)+18);
+    // 前帆三角形：前角在船頭、帆頭在桅桿、後角往下風側（與橫桿同側）
+    const js=Math.sign(boomDeg)||1,je=Math.abs(boomDeg);
+    const clew={x:C.x+js*(8+je*0.85),y:C.y+10-je*0.22};
+    jib.setAttribute("d",`M${C.x} ${C.y-94} L${C.x} ${C.y-8} Q${(C.x+clew.x)/2+js*7} ${(C.y-8+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+js*6} ${(C.y-94+clew.y)/2+8} ${C.x} ${C.y-94} Z`);
+    // 船員：舵手在船尾、主帆手在駕駛艙、前帆手在上風側（換舷後換邊）
+    const crewPos=[[0,56],[js*13,34],[-js*17,6]];
+    crewDots.forEach((d,i)=>{d.setAttribute("cx",C.x+crewPos[i][0]);d.setAttribute("cy",C.y+crewPos[i][1]);
+      crewTxt[i].setAttribute("x",C.x+crewPos[i][0]);crewTxt[i].setAttribute("y",C.y+crewPos[i][1]+4);
+      crewTxt[i].setAttribute("transform",`rotate(${-h} ${C.x+crewPos[i][0]} ${C.y+crewPos[i][1]})`);});
   }
   function animateTo(step){
     const from={...cur},t0=performance.now(),dur=650;
