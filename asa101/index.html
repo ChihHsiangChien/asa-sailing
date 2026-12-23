@@ -69,7 +69,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .seg{display:flex;gap:8px;margin:10px 0}
 .seg button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--sea2);background:#fff;font-size:16px;font-weight:800;color:var(--sea)}
 .seg button.active{background:var(--sea);color:#fff}
-.flow{stroke-dasharray:7 7;animation:dash 1.1s linear infinite}
+.flow{stroke-dasharray:7 7;animation:dash 1.1s linear infinite}.flow-fast{stroke-dasharray:7 7;animation:dash .5s linear infinite}.flow-slow{stroke-dasharray:7 7;animation:dash 1.7s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-28}}
 .flashwrap{perspective:1200px}
 .flashcard{position:relative;width:100%;min-height:230px;border:none;background:none;padding:0;text-align:center}
@@ -441,14 +441,14 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 </section>
 
 <section id="airflow">
-  <h2>氣流與升力（白努利定律）</h2>
-  <p class="lead">帆就像立起來的機翼。調整迎角，看氣流如何沿帆面加速、產生壓力差與升力；迎角太大時氣流會剝離（Separation）。</p>
+  <h2>氣流與升力（壓力差與氣流轉向）</h2>
+  <p class="lead">帆就像立起來的機翼。調整迎角，看氣流如何被帆轉向：背風面流速較快、壓力較低（白努利關係描述同一流線上速度與壓力的對應），迎風面壓力較高，壓力差形成升力。迎角太大時氣流會剝離（Separation）。</p>
   <div class="grid2">
     <div class="card">
       <div class="svgbox"><svg id="airSvg" viewBox="0 0 560 420" role="img" aria-label="帆剖面氣流示意圖"></svg></div>
       <div class="slider-row">
         <label>迎角（Angle of attack） <span class="val" id="aoaVal"></span></label>
-        <input type="range" id="aoa" min="0" max="32" step="1" value="12" aria-label="迎角">
+        <input type="range" id="aoa" min="0" max="40" step="1" value="12" aria-label="迎角">
         <div class="hint">迎角＝風與帆弦線的夾角。太小帆撐不起來，太大氣流剝離。</div>
       </div>
     </div>
@@ -930,51 +930,65 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   el("rect",{x:0,y:0,width:560,height:420,fill:"#f2fafd"},svg);
   const streams=el("g",{},svg);
   const sailG=el("g",{},svg);
-  // 帆剖面（弧形）
-  el("path",{d:"M150 300 Q215 150 430 118 Q250 190 185 318 Z",fill:"#fff7ea",stroke:"#e8762d","stroke-width":3},sailG);
-  const lift=el("g",{},svg);
-  const liftLine=el("line",{stroke:"#1d8a5f","stroke-width":6,"stroke-linecap":"round"},lift);
-  const liftHead=el("path",{fill:"#1d8a5f"},lift);
-  const liftTxt=el("text",{"font-size":17,"font-weight":900,fill:"#1d8a5f"},lift);liftTxt.textContent="升力 Lift";
-  const sepTxt=el("text",{x:400,y:210,"font-size":16,"font-weight":900,fill:"#c0392b"},svg);
+  // 帆剖面：弦線由前緣(170,250)到後緣(450,250)，帆腹往背風面(上方)鼓出；
+  // 整組繞四分之一弦點旋轉 -迎角，圖形角度與滑桿數值一致（風由左向右水平吹）
+  el("path",{d:"M170 250 Q300 176 450 250 Q300 238 170 250 Z",fill:"#fff7ea",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round"},sailG);
+  el("line",{x1:170,y1:250,x2:450,y2:250,stroke:"#c9a06a","stroke-width":1.5,"stroke-dasharray":"5 5"},sailG);
+  const forces=el("g",{},svg);
+  function arrow(x1,y1,x2,y2,color,w,dash){
+    el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w,"stroke-linecap":"round","stroke-dasharray":dash||""},forces);
+    const a=Math.atan2(y2-y1,x2-x1);
+    el("path",{d:`M${x2} ${y2} L${x2-15*Math.cos(a-.45)} ${y2-15*Math.sin(a-.45)} L${x2-15*Math.cos(a+.45)} ${y2-15*Math.sin(a+.45)} Z`,fill:color},forces);
+  }
+  function flabel(x,y,t,color){
+    const e=el("text",{x:x,y:y,"font-size":16,"font-weight":900,fill:color,style:"paint-order:stroke;stroke:#f2fafd;stroke-width:4"},forces);
+    e.textContent=t;
+  }
   function update(){
     const aoa=+slider.value;
     $("#aoaVal").textContent=aoa+"°";
-    sailG.setAttribute("transform",`rotate(${-aoa*0.55} 290 215)`);
-    streams.innerHTML="";
-    const separated=aoa>=22, weak=aoa<=4;
-    // 迎風面（下方）與背風面（上方）流線
+    sailG.setAttribute("transform",`rotate(${-aoa} 240 250)`);
+    streams.innerHTML="";forces.innerHTML="";
+    const separated=aoa>=20, weak=aoa<=3;
+    const liftUp=Math.sin(aoa*Math.PI/180)*46; // 背風面流線被抬升量
+    // 背風面(上方)流線：貼帆面加速(動畫較快，先到後緣)，後方下洗；剝離時後段亂流
     for(let i=0;i<4;i++){
-      const y=120+i*34;
+      const y=214-i*36;
       const d=separated&&i<2
-        ?`M20 ${y+40} Q180 ${y-26} 300 ${y+6} q40 26 76 4 q40 -24 78 2 q44 26 86 0`
-        :`M20 ${y+40} Q190 ${y-30-aoa} 330 ${y-8} Q450 ${y+6} 540 ${y+18}`;
-      el("path",{d,fill:"none",stroke:separated&&i<2?"#c0392b":"#0e7c9c","stroke-width":3,class:"flow","stroke-linecap":"round"},streams);
+        ?`M16 ${y+34} Q170 ${y-liftUp} 290 ${y-liftUp+16} q34 30 70 6 q36 -26 72 0 q38 28 92 8`
+        :`M16 ${y+34} Q190 ${y-liftUp-6} 330 ${y-liftUp+22} Q450 ${y+30} 544 ${y+42}`;
+      el("path",{d,fill:"none",stroke:separated&&i<2?"#c0392b":"#0e7c9c","stroke-width":3,class:"flow-fast","stroke-linecap":"round"},streams);
     }
+    if(separated){[0,1].forEach(i=>{
+      el("circle",{cx:400+i*62,cy:196-liftUp+34,r:17-i*3,fill:"none",stroke:"#c0392b","stroke-width":2.5,"stroke-dasharray":"5 5",class:"flow-slow"},streams);
+    });}
+    // 迎風面(下方)流線：較慢、被帆推向下方
     for(let i=0;i<3;i++){
-      const y=292+i*36;
-      el("path",{d:`M20 ${y} Q240 ${y-16} 540 ${y-26}`,fill:"none",stroke:"#7fb8cf","stroke-width":3,class:"flow","stroke-linecap":"round"},streams);
+      const y=292+i*38;
+      el("path",{d:`M16 ${y-24} Q220 ${y+6+aoa*0.5} 544 ${y-6}`,fill:"none",stroke:"#7fb8cf","stroke-width":3,class:"flow-slow","stroke-linecap":"round"},streams);
     }
-    const wt=el("text",{x:22,y:64,"font-size":16,"font-weight":900,fill:"#0b4f6c"},streams);wt.textContent="風 Wind →";
-    const bp=el("text",{x:336,y:78,"font-size":14.5,"font-weight":800,fill:"#0e7c9c"},streams);bp.textContent="背風面：氣流快、壓力低";
-    const hp=el("text",{x:250,y:392,"font-size":14.5,"font-weight":800,fill:"#5b7482"},streams);hp.textContent="迎風面：壓力高";
-    // 升力大小：迎角增加而增加，剝離後驟降
-    let liftLen=weak?26:aoa*6.2;
-    if(separated)liftLen=128-(aoa-22)*7;
-    liftLen=Math.max(18,Math.min(130,liftLen));
-    const x0=292,y0=196,x1=x0-liftLen*0.42,y1=y0-liftLen;
-    liftLine.setAttribute("x1",x0);liftLine.setAttribute("y1",y0);
-    liftLine.setAttribute("x2",x1);liftLine.setAttribute("y2",y1);
-    liftHead.setAttribute("d",`M${x1-13} ${y1+16} L${x1} ${y1-4} L${x1+15} ${y1+10} Z`);
-    liftTxt.setAttribute("x",Math.max(14,x1-118));liftTxt.setAttribute("y",Math.max(24,y1-12));
-    sepTxt.textContent=separated?"氣流剝離 Separation":"";
+    const wt=el("text",{x:22,y:52,"font-size":16,"font-weight":900,fill:"#0b4f6c"},streams);wt.textContent="視風 →";
+    const bp=el("text",{x:300,y:66,"font-size":14.5,"font-weight":800,fill:"#0e7c9c"},streams);bp.textContent="背風面：流速快、壓力低（先到後緣）";
+    const hp=el("text",{x:250,y:404,"font-size":14.5,"font-weight":800,fill:"#5b7482"},streams);hp.textContent="迎風面：流速慢、壓力高";
+    // 升力垂直於視風(水平風→垂直向上)，阻力平行視風(向右)；合力為兩者向量和
+    let cl=weak?aoa*0.14:Math.min(1.35,0.32+aoa*0.062);
+    if(separated)cl=Math.max(0.42,1.35-(aoa-20)*0.045);
+    const cd=0.10+aoa*0.006+(separated?(aoa-20)*0.05:0);
+    const liftLen=cl*104,dragLen=cd*104,x0=252,y0=238;
+    arrow(x0,y0,x0,y0-liftLen,"#1d8a5f",6);
+    flabel(x0-86,y0-liftLen+4,"升力 Lift","#1d8a5f");
+    arrow(x0,y0,x0+dragLen,y0,"#c0392b",5);
+    flabel(x0+dragLen+8,y0+20,"阻力 Drag","#c0392b");
+    arrow(x0,y0,x0+dragLen,y0-liftLen,"#5b7482",3,"7 5");
+    flabel(x0+dragLen+12,y0-liftLen+4,"合力","#5b7482");
+    if(separated)flabel(392,150,"氣流剝離 Separation","#c0392b");
     const st=$("#airStatus");
     if(weak){st.textContent="迎角太小：帆撐不起來";st.classList.add("warn");
-      $("#airDesc").textContent="迎角太小，前緣抖動（luffing）、升力不足。把船頭轉離風或收帆，增加迎角。";}
+      $("#airDesc").textContent="迎角接近零，前緣抖動（luffing）、升力趨近零。把船頭轉離風或收帆，增加迎角。";}
     else if(separated){st.textContent="迎角太大：氣流剝離（失速）";st.classList.add("warn");
-      $("#airDesc").textContent="背風面氣流跟不上帆面弧度而剝離（Separation），形成亂流，升力驟降、阻力大增。放鬆帆或把船頭往下風轉，減小迎角。";}
+      $("#airDesc").textContent="背風面氣流跟不上帆面而剝離（Separation），後段形成渦流亂流，升力驟降、阻力大增。放鬆帆或把船頭往下風轉，減小迎角。";}
     else{st.textContent="迎角適中：升力穩定產生";st.classList.remove("warn");
-      $("#airDesc").textContent="氣流貼附帆面並轉向，背風面壓力低、迎風面壓力高，壓力差形成升力。合成力分解出前進推力與側向力，側向力造成傾斜並由龍骨抵銷大部。";}
+      $("#airDesc").textContent="氣流貼附帆面並被轉向：背風面流速較快、壓力低，迎風面壓力高，壓力差形成升力（升力垂直於視風、阻力平行於視風）。合成力分解出前進推力與側向力，側向力造成傾斜並由龍骨抵銷大部。";}
   }
   slider.addEventListener("input",update);update();
 })();
