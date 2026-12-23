@@ -829,11 +829,11 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
 /* ---------- 控帆索具 ---------- */
 (function(){
   const LINES=[
-    {id:"halyard",zh:"升帆索",en:"Halyard",hint:"設定前緣張力：拉緊帆肚前移",def:60},
-    {id:"outhaul",zh:"後拉索",en:"Outhaul",hint:"往後拉帆後角：拉緊變平、放鬆增曲度",def:60},
+    {id:"halyard",zh:"升帆索",en:"Halyard",hint:"0＝降帆收疊在橫桿上；升滿後再拉緊設定前緣張力、帆肚前移",def:100},
+    {id:"outhaul",zh:"後拉索",en:"Outhaul",hint:"往後拉帆後角：拉緊帆底變平、放鬆後角前移帆底變深",def:60},
     {id:"cunningham",zh:"下拉索",en:"Cunningham",hint:"往下拉前角附近：微調前緣張力與帆肚位置",def:40},
-    {id:"vang",zh:"橫桿下拉索",en:"Boom vang",hint:"向下拉橫桿、控制後緣扭轉；順風不可死鎖",def:50},
-    {id:"mainsheet",zh:"主帆索",en:"Mainsheet",hint:"控制橫桿角度（帆與風的夾角）：拉緊靠中線、放鬆往外放",def:70}
+    {id:"vang",zh:"橫桿下拉索",en:"Boom vang",hint:"拉緊橫桿下拉、後緣張力增扭轉減；放鬆橫桿上揚、帆頂扭轉張開",def:50},
+    {id:"mainsheet",zh:"主帆索",en:"Mainsheet",hint:"控制橫桿與船中線的夾角：拉緊靠中線、放鬆往外擺（側面圖放出時橫桿投影變短）",def:70}
   ];
   let strong=true;
   const box=$("#trimSliders"),inputs={};
@@ -851,6 +851,8 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   el("rect",{x:0,y:420,width:560,height:80,fill:"#bfe0ee"},svg);
   const sailPath=el("path",{fill:"#fff7ea",stroke:"#e8762d","stroke-width":2.5},svg);
   const draftLine=el("path",{fill:"none",stroke:"#e8a15c","stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  const bundle=el("path",{fill:"#f3d9b8",stroke:"#e8762d","stroke-width":2.5},svg);
+  const hoistTxt=el("text",{x:168,y:80,"font-size":16,"font-weight":900,fill:"#c75b16"},svg);
   el("line",{x1:150,y1:36,x2:150,y2:448,stroke:"#33586a","stroke-width":7,"stroke-linecap":"round"},svg);
   const boom=el("line",{stroke:"#33586a","stroke-width":7,"stroke-linecap":"round"},svg);
   const vangLine=el("line",{stroke:"#0e7c9c","stroke-width":3.5},svg);
@@ -863,14 +865,20 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     el("path",{d:`M72 ${y-9} L90 ${y} L72 ${y+9}`,fill:"none",stroke:"#0e7c9c","stroke-width":4,"stroke-linecap":"round"},svg);
   });
   function update(){
-    const v={};LINES.forEach(L=>{v[L.id]=+inputs[L.id].value;$("#v-"+L.id).textContent=v[L.id]+"%";});
-    // 曲度模型：基礎曲度被 halyard/outhaul/cunningham 拉平，vang 撐住後緣
-    let camber=17.5-(v.outhaul-50)*0.11-(v.halyard-50)*0.05-(v.cunningham-40)*0.04+(v.vang-50)*0.03;
+    const v={};LINES.forEach(L=>{v[L.id]=+inputs[L.id].value;
+      $("#v-"+L.id).textContent=L.id==="halyard"?(v.halyard<=2?"0% 降帆":v.halyard<90?v.halyard+"% 未升滿":v.halyard+"% 全升"):v[L.id]+"%";});
+    // 曲度模型：outhaul/cunningham 拉平；halyard 只有升滿後的張力段影響帆肚位置
+    let camber=16.5-(v.outhaul-50)*0.11-Math.max(0,v.halyard-85)*0.12-(v.cunningham-40)*0.05-(v.vang-50)*0.02;
     camber=Math.max(4,Math.min(24,camber));
-    const head={x:150,y:52},tack={x:150,y:404};
-    // 橫桿：mainsheet 拉緊靠中線（圖中往右上收），放鬆往外下放；vang 拉緊壓低橫桿
-    const boomAng=(-4+(100-v.mainsheet)*0.16-(v.vang-50)*0.05)*Math.PI/180;
-    const boomLen=320;
+    // Halyard 決定帆頭高度：0 帆頭降到橫桿、帆布收疊；100 全升到桅頂
+    const hoist=v.halyard/100;
+    const head={x:150,y:392-hoist*(392-52)},tack={x:150,y:404};
+    hoistTxt.textContent=v.halyard<=2?"已降帆":v.halyard<90?"未升滿":"";
+    // 橫桿高度由 vang 主導（拉緊下拉、放鬆上揚）；mainsheet 是水平夾角，
+    // 側面圖以投影長度呈現：放出越多、橫桿越朝觀者、投影越短
+    const boomAng=(-10+v.vang*0.16-(100-v.mainsheet)*0.04*(1-v.vang/100))*Math.PI/180;
+    const sheetAng=(100-v.mainsheet)*0.75*Math.PI/180;
+    const boomLen=(272+v.outhaul*0.48)*Math.cos(sheetAng); // 後角位置由 outhaul 決定
     const clew={x:tack.x+boomLen*Math.cos(boomAng),y:tack.y+boomLen*Math.sin(boomAng)};
     boom.setAttribute("x1",tack.x);boom.setAttribute("y1",tack.y);
     boom.setAttribute("x2",clew.x);boom.setAttribute("y2",clew.y);
@@ -879,24 +887,30 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     sheetLine.setAttribute("x1",clew.x);sheetLine.setAttribute("y1",clew.y);
     sheetLine.setAttribute("x2",430);sheetLine.setAttribute("y2",452);
     // 帆形：後緣弧度隨 camber 與 vang（扭轉）變化
-    const bulge=camber*4.2;
+    const bulge=camber*4.2*hoist;
     const midLeech={x:(head.x+clew.x)/2+bulge,y:(head.y+clew.y)/2};
-    const twist=(100-v.vang)*0.35;
-    sailPath.setAttribute("d",`M${head.x} ${head.y} Q${midLeech.x+twist} ${midLeech.y-40} ${clew.x} ${clew.y} Q${(tack.x+clew.x)/2} ${tack.y+camber*1.1} ${tack.x} ${tack.y} Z`);
-    const draftPos=0.52-(v.halyard+v.cunningham-100)*0.0012;
-    draftLine.setAttribute("d",`M150 250 Q${150+bulge*draftPos*1.5} ${250+camber} ${150+(clew.x-150)*0.92} ${250+(clew.y-404)*0.4}`);
+    const twist=(100-v.vang)*0.55*hoist; // vang 放鬆：帆頂後緣往外扭轉張開
+    sailPath.setAttribute("d",hoist<0.03?"":`M${head.x} ${head.y} Q${head.x+70+twist} ${head.y+30} ${midLeech.x+twist*0.5} ${midLeech.y} Q${clew.x+10} ${(midLeech.y+clew.y)/2} ${clew.x} ${clew.y} Q${(tack.x+clew.x)/2} ${tack.y+camber*1.1} ${tack.x} ${tack.y} Z`);
+    // 降下的帆布收疊在橫桿上，降越多疊越厚
+    const bh=(1-hoist)*34;
+    bundle.setAttribute("d",bh<2?"":`M${tack.x} ${tack.y} L${clew.x} ${clew.y} L${clew.x-14} ${clew.y-bh} Q${(tack.x+clew.x)/2} ${tack.y-bh-10} ${tack.x+8} ${tack.y-bh} Z`);
+    const draftPos=0.52-(Math.max(0,v.halyard-85)*2+v.cunningham-40)*0.0022;
+    const dy=head.y+(tack.y-head.y)*0.55;
+    draftLine.setAttribute("d",hoist<0.4?"":`M150 ${dy} Q${150+bulge*draftPos*1.5} ${dy+camber} ${150+(clew.x-150)*0.92} ${dy+(clew.y-404)*0.4}`);
     windTxt.textContent=strong?"強風 →":"弱風 →";
-    $("#camberVal").textContent=camber.toFixed(0)+"%";
+    $("#camberVal").textContent=v.halyard<=2?"—（已降帆）":camber.toFixed(0)+"%";
     $("#camberMeter").style.width=(camber/24*100)+"%";
-    const heel=Math.max(3,Math.min(100,(strong?34:12)+camber*3.2-(100-v.mainsheet)*0.35));
+    const heel=Math.max(3,Math.min(100,((strong?34:12)+camber*3.2-(100-v.mainsheet)*0.35)*hoist));
     $("#heelMeter").style.width=heel+"%";
     let advice;
-    if(strong){
+    if(v.halyard<=2)advice="已降帆：帆頭降到橫桿、帆布收疊在橫桿上，沒有帆力。升帆前先頂風、放鬆主帆索與 vang 再拉 halyard。";
+    else if(v.halyard<90)advice="主帆未升滿：帆頭還沒到桅頂，前緣鬆弛、帆形不良（除非正在縮帆並已固定縮帆前後角）。升帆要頂風並放鬆主帆索與 vang，拉到全升再調前緣張力。";
+    else if(strong){
       if(camber>14)advice="強風下帆肚太深：升力與傾斜過大。Outhaul 拉緊壓平下半部、Cunningham 使帆肚前移，traveler 放下風，仍過壓就縮帆。";
       else if(camber<7)advice="帆已經很平、卸壓良好；若速度掉太多，可稍微放一點 Outhaul 找回動力。";
       else advice="強風調帆正確方向：帆偏平、傾斜可控。Boom vang 夠緊控制扭轉即可，順風不可死鎖。";
     }else{
-      if(camber<10)advice="弱風下帆太扁：抓不住風、動力不足。放鬆 Outhaul 與 Halyard 增加曲度。";
+      if(camber<10)advice="弱風下帆太扁：抓不住風、動力不足。放鬆 Outhaul 增加曲度，Halyard 保持全升、張力略放。";
       else if(camber>19)advice="曲度很深但要小心：帆肚太後會增加傾斜與 weather helm，迎角過大造成氣流剝離；前緣水平皺褶表示前緣張力不足，適度加 Cunningham。";
       else advice="弱風調帆正確方向：保留曲度讓氣流在帆面產生升力。";
     }
