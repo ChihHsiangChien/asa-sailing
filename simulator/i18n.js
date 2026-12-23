@@ -164,6 +164,12 @@
     ['距離', 'Dist'], ['方位', 'Brg'], ['用時', 'Time'], ['觸礁', 'Groundings'], ['結束', 'Exit'],    ['基礎龍骨帆船', 'Keelboat Sailing 1 (ASA 101)'], ['基礎沿岸巡航', 'Coastal Cruising (ASA 103)'],
     ['把帆、風與船體穩性看清楚。', 'See sails, wind and stability clearly.'],
     ['術語說明', 'Glossary'], ['關閉說明', 'Close'], 
+    ['VMG（Velocity Made Good）：往目標方向的有效速度', 'VMG (Velocity Made Good): progress toward the target'],
+    ['TWA（True Wind Angle）真風角', 'TWA (True Wind Angle)'],
+    ['SOG（Speed Over Ground）對地船速', 'SOG (Speed Over Ground)'],
+    ['AWA（Apparent Wind Angle）視風角', 'AWA (Apparent Wind Angle)'],
+    ['有效速度 VMG 航向取捨', 'VMG course trade-offs'],
+    ['VMG 有效速度', 'VMG (velocity made good)'],
     // Attributes / aria
     ['3D 帆船場景，拖曳旋轉視角，滾輪縮放', '3D sailing scene; drag to orbit, scroll to zoom'],
     ['遠航挑戰導航條', 'Voyage navigation bar'], ['剩餘', 'Remaining'], ['對地船速', 'SOG'], ['洋流', 'Current'], ['預估抵達', 'ETA'], ['航行時間倍率', 'Time warp'],

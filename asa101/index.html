@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6v34H14zm4 8 16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ASA 101 帆船課程互動程式</title>
-<meta name="description" content="ASA 101 帆船課程互動學習站（上／下午）：帆船部位圖、航向與效應、真風與視風、控帆索具、氣流升力、換舷流程、術語閃卡與測驗、課程筆記。支援手機觸控。">
+<meta name="description" content="ASA 101 帆船課程互動學習站：帆船部位圖、航向與效應、真風與視風、控帆索具、氣流升力、換舷流程、術語閃卡與測驗、課程筆記。支援手機觸控。">
 <style>
 :root{
   --sea:#0b4f6c; --sea2:#0e7c9c; --sky:#e8f4f8; --sand:#fdf6e9; --ink:#17323f;
@@ -341,7 +341,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
   <div class="credit">影像：<a href="https://www.pexels.com/video/aerial-view-of-sailboats-on-open-sea-28800830/" target="_blank" rel="noopener">Julien Goettelmann / Pexels</a></div>
   <div class="hero-text">
     <h1>ASA 101 帆船課程</h1>
-    <p>互動學習站：點部位、轉船頭、拉索具、看氣流、練換舷——把上／下午課程變成可以動手玩的模擬。支援手機觸控，內容會隨課程持續新增。</p>
+    <p>互動學習站：點部位、轉船頭、拉索具、看氣流、練換舷——把課程內容變成可以動手玩的模擬。支援手機觸控，內容會隨課程持續新增。</p>
   </div>
 </header>
 <nav class="chips" aria-label="單元導覽">
@@ -364,7 +364,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 
 <section id="wind">
   <h2>航向名稱與空氣動力效應</h2>
-  <p class="lead">真風（True wind）從正上方（風眼）吹來。拖曳船或拉滑桿改變船頭方向，看航向名稱、帆的角度，以及升力與阻力何者主導如何隨航向改變。想實際練換舷與調帆，<a href="../simulator/">進 3D 帆船模擬器實際練</a>。</p>
+  <p class="lead">真風（True wind）從正上方（風眼）吹來。拖曳船或拉滑桿改變船頭方向，看航向名稱、帆的角度，以及升力與阻力何者主導如何隨航向改變。VMG（Velocity Made Good，往目標方向的有效速度）：頂風不能直走時，看的不是船速本身，而是船速往上風目標推進的分量。想實際練換舷與調帆，<a href="../simulator/">進 3D 帆船模擬器實際練</a>。</p>
   <div class="grid2">
     <div class="card">
       <div class="svgbox"><svg id="windSvg" viewBox="0 0 520 520" role="img" aria-label="風向與航向俯視圖"></svg></div>
@@ -387,14 +387,14 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 
 <section id="apparent">
   <h2>真風與視風（True / Apparent Wind）</h2>
-  <p class="lead">下午重點：船一動，你感受到的就不是真風，而是真風與船速合成的視風。拉三個滑桿，看視風角如何被船速「拉」向船頭。</p>
+  <p class="lead">重點觀念：視風＝真風－船速（向量相減）。船一動，你感受到的就不是真風，而是合成的視風。拉三個滑桿，看視風角如何被船速「拉」向船頭；箭頭長度與風速成比例，綠色虛線是船速向量。</p>
   <div class="card split">
     <div>
       <div class="svgbox"><svg id="apparentSvg" viewBox="0 0 520 420" role="img" aria-label="真風視風向量圖"></svg></div>
       <div class="readouts">
-        <div class="readout"><b id="roTwa">–</b><span>真風角 TWA</span></div>
-        <div class="readout"><b id="roAwa">–</b><span>視風角 AWA</span></div>
-        <div class="readout"><b id="roAws">–</b><span>視風速（節）</span></div>
+        <div class="readout"><b id="roTwa">–</b><span>真風角 TWA（True Wind Angle）</span></div>
+        <div class="readout"><b id="roAwa">–</b><span>視風角 AWA（Apparent Wind Angle）</span></div>
+        <div class="readout"><b id="roAws">–</b><span>視風速 AWS（Apparent Wind Speed，節）</span></div>
       </div>
     </div>
     <div>
@@ -409,8 +409,8 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
       </div>
       <div class="slider-row">
         <label>航向真風角 <span class="val" id="twaVal"></span></label>
-        <input type="range" id="twaAngle" min="0" max="180" step="1" value="45" aria-label="航向相對真風角度">
-        <div class="hint">45°＝Close Hauled 附近；180°＝正順風。</div>
+        <input type="range" id="twaAngle" min="-180" max="180" step="1" value="45" aria-label="航向相對真風角度（正值風從右舷、負值風從左舷）">
+        <div class="hint">正值風從右舷來、負值風從左舷來；45°＝Close Hauled 附近，±180°＝正順風。</div>
       </div>
       <div class="note" id="apparentNote" aria-live="polite"></div>
     </div>
@@ -510,7 +510,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 
 <section id="quiz">
   <h2>小測驗</h2>
-  <p class="lead">共 54 題：上／下午課程 32 題＋認證練習整合 22 題（避碰規則、安全、繩結等分類標示），答完立刻看解析。</p>
+  <p class="lead">共 54 題：課程 32 題＋認證練習整合 22 題（避碰規則、安全、繩結等分類標示），答完立刻看解析。</p>
   <div class="card" id="quizCard"></div>
 </section>
 
@@ -527,8 +527,8 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 </section>
 
 <section id="notes">
-  <h2>課程筆記（上／下午）</h2>
-  <p class="lead">依課堂順序整理重點，術語附英文。上午八段、下午五段，後續課程會繼續往下新增。</p>
+  <h2>課程筆記</h2>
+  <p class="lead">依課堂順序整理重點，術語附英文。共 13 章，後續課程會繼續往下新增。</p>
   <div id="notesList"></div>
 </section>
 </main>
@@ -561,7 +561,7 @@ const PARTS=[
  {id:"tack",zh:"帆前角",en:"Tack",x:300,y:400,desc:"帆前下方的角，固定在鵝頸附近。下拉索（Downhaul／Cunningham）把這附近往下拉，微調前緣張力與帆肚位置。"},
  {id:"clew",zh:"帆後角",en:"Clew",x:520,y:398,desc:"帆後下方的角，後拉索（Outhaul）把它往後拉。拉緊帆變平、曲度變小；放鬆曲度變大、動力增加。"}
 ];
-const TERMS=[{"cat": "船體與尺寸", "zh": "船總長／全長", "en": "LOA (Length Overall)", "note": "船體總長的常用標示，但量測慣例不一：有些規格只量船體，有些把 bowsprit、pulpit、游泳平台等突出物算入，比較數字前先確認定義。"}, {"cat": "船體與尺寸", "zh": "水線長", "en": "LWL (Waterline Length)", "note": "船身在水面處的長度。傳統排水型船殼極速約 1.34×√LWL（呎）節，只是經驗法則、不是物理上限，輕船與滑航船可超過。"}, {"cat": "船體與尺寸", "zh": "船寬", "en": "Beam", "note": "船身最寬處的寬度。"}, {"cat": "船體與尺寸", "zh": "乾舷", "en": "Freeboard", "note": "水線到甲板邊的高度。較高通常較乾、reserve buoyancy 較大，但也增加風阻與登船難度，不能單獨用來判斷整體安全性。"}, {"cat": "船體與尺寸", "zh": "左舷", "en": "Port side", "note": "面向船頭時的左手邊。固定不變，不隨風向改變。"}, {"cat": "船體與尺寸", "zh": "右舷", "en": "Starboard side", "note": "面向船頭時的右手邊。固定不變。"}, {"cat": "船體與尺寸", "zh": "上風舷／迎風面", "en": "Windward side", "note": "先碰到風的那一舷，隨航向改變，不是固定的左或右。"}, {"cat": "船體與尺寸", "zh": "下風舷／背風面", "en": "Leeward side", "note": "背著風的那一舷，帆通常在這一側。"}, {"cat": "船體與尺寸", "zh": "船首斜桅", "en": "Bowsprit", "note": "船首向前伸出的桿。是否計入 LOA 依量測慣例而異，停泊長度通常計入。"}, {"cat": "船體與尺寸", "zh": "尾舵", "en": "Rudder", "note": "船尾控制方向的舵面。"}, {"cat": "船體與尺寸", "zh": "舵柄", "en": "Tiller", "note": "直接連著舵的柄：拉舵柄船頭向上風、推舵柄船頭向下風。反應靈敏，是練水手的好工具。"}, {"cat": "船體與尺寸", "zh": "舵輪", "en": "Wheel", "note": "現代大船的方向盤式舵，感受比舵柄遲鈍一些。"}, {"cat": "船體與尺寸", "zh": "自動舵", "en": "Autopilot", "note": "自動維持航向，讓一兩個人也能操作大船，走向單人操作（Single-handed）。"}, {"cat": "帆與帆具", "zh": "主帆", "en": "Mainsail", "note": "桅桿後方的大帆，主要動力來源。"}, {"cat": "帆與帆具", "zh": "前帆", "en": "Jib / Headsail", "note": "桅桿前方的帆；百分比＝LP/J，100% 約表示後角接近桅桿，超過 100% 稱 Genoa。"}, {"cat": "帆與帆具", "zh": "球帆", "en": "Spinnaker", "note": "順風用的大面積帆，常用快卸扣方便隨時裝拆。"}, {"cat": "帆與帆具", "zh": "桅桿／桅頂", "en": "Mast / Masthead", "note": "支撐帆的直桿與其頂端；升帆索多藏在桅桿內。"}, {"cat": "帆與帆具", "zh": "桅槽", "en": "Mast track / Luff groove", "note": "桅桿內的隱藏軌道，主帆前緣沿它上下。"}, {"cat": "帆與帆具", "zh": "前支索", "en": "Forestay / Headstay", "note": "桅頂到船首的鋼索，承載前帆。"}, {"cat": "帆與帆具", "zh": "橫桿／帆桁", "en": "Boom", "note": "主帆下緣的水平桿。"}, {"cat": "帆與帆具", "zh": "鵝頸", "en": "Gooseneck", "note": "橫桿前端與桅桿的活動接頭。"}, {"cat": "帆與帆具", "zh": "帆骨", "en": "Batten", "note": "撐出帆後緣面積、幫帆型定型的玻璃纖維薄片；全帆骨／短帆骨／直向帆骨。"}, {"cat": "帆與帆具", "zh": "帆前緣", "en": "Luff", "note": "帆靠桅桿（或前支索）的邊，習慣用英文講。"}, {"cat": "帆與帆具", "zh": "帆後緣", "en": "Leech", "note": "帆的後方邊緣，帆骨撐出弧形增加面積。"}, {"cat": "帆與帆具", "zh": "帆下緣", "en": "Foot", "note": "帆的底邊。"}, {"cat": "帆與帆具", "zh": "帆頂角", "en": "Head", "note": "帆最上面的角；與升帆索 Halyard 不同。"}, {"cat": "帆與帆具", "zh": "帆前角", "en": "Tack", "note": "帆前下方的角。"}, {"cat": "帆與帆具", "zh": "帆後角", "en": "Clew", "note": "帆後下方的角，後拉索拉它。"}, {"cat": "帆與帆具", "zh": "帆眼", "en": "Grommet / Cringle", "note": "帆上的金屬環眼，卸扣扣在這裡。"}, {"cat": "帆與帆具", "zh": "帆扣／掛鉤", "en": "Hanks", "note": "早期把前帆掛上前支索鋼索的鉤子。"}, {"cat": "帆與帆具", "zh": "捲帆器", "en": "Roller furling / Furler", "note": "旋轉鋁管把前帆捲起來收帆的系統。"}, {"cat": "索具與硬體", "zh": "升帆索", "en": "Halyard", "note": "升帆並設定前緣張力；與 Cunningham 一樣，拉緊使帆肚（draft）前移、帆略變平。"}, {"cat": "索具與硬體", "zh": "主帆索", "en": "Mainsheet", "note": "控制橫桿角度並影響後緣張力與扭轉；有 traveler 時，橫桿左右位置主要由 traveler 決定。末端接法槓桿較長、較省力。"}, {"cat": "索具與硬體", "zh": "後拉索", "en": "Outhaul", "note": "把帆後角往後拉：拉緊帆變平，放鬆曲度變大。"}, {"cat": "索具與硬體", "zh": "下拉索／康寧漢索", "en": "Downhaul / Cunningham", "note": "把帆前角附近往下拉，微調前緣張力；小船叫 Downhaul，大船叫 Cunningham。"}, {"cat": "索具與硬體", "zh": "橫桿下拉索", "en": "Boom vang", "note": "把橫桿向下拉，控制後緣張力與扭轉；橫桿放出船側後由它接手防止橫桿上抬。帶彈簧的 rigid vang 還能向上支撐橫桿。順風不可死鎖過緊，以免橫搖時橫桿末端入水受衝擊。"}, {"cat": "索具與硬體", "zh": "絞盤", "en": "Winch", "note": "20 呎以上船拉繩的省力工具，配絞盤搖把（Winch handle）。"}, {"cat": "索具與硬體", "zh": "自鎖夾繩器", "en": "Self-tailer", "note": "絞盤頂部夾住繩尾的夾爪，讓一人同時搖絞盤與控制繩尾；它不是永久固定繩索的 cleat，仍要看管。"}, {"cat": "索具與硬體", "zh": "凸輪夾繩器", "en": "Cam cleat", "note": "靠凸輪夾住繩索的夾繩器，適合小艇或低負荷控制繩；能否使用看繩索負荷與釋放時人能否控制，不是只看船長。"}, {"cat": "索具與硬體", "zh": "羊角栓／羊角結", "en": "Horn cleat / Cleat hitch", "note": "把繩繞在羊角上固定的傳統方法。"}, {"cat": "索具與硬體", "zh": "卸扣", "en": "Shackle", "note": "D 型最常見；快卸扣（Snap）用於球帆；90 度扭轉型用於需轉向的連接點。"}, {"cat": "索具與硬體", "zh": "滑輪／滑輪組", "en": "Block / Purchase system", "note": "改變拉力方向與省力的滑輪組合。"}, {"cat": "空氣動力與操船", "zh": "白努利定律", "en": "Bernoulli's Principle", "note": "帆以迎角使氣流轉向，背風面流速較高、壓力較低，迎風面壓力較高，壓力差形成升力。不是因為兩側氣流必須同時到達後緣——等時通過是錯誤講法。"}, {"cat": "空氣動力與操船", "zh": "升力／推力", "en": "Lift / Thrust", "note": "升力垂直於視風方向、阻力平行視風方向；合成力再分解為前進推力與側向力，側向力造成傾斜並由龍骨的水中升力抵銷大部。"}, {"cat": "空氣動力與操船", "zh": "曲度／帆肚", "en": "Camber / Draft", "note": "帆的弧形深度；弱風要深、強風要平。"}, {"cat": "空氣動力與操船", "zh": "氣流剝離", "en": "Flow separation", "note": "迎角過大（失速）時背風面氣流大範圍剝離，升力驟降、阻力大增。帆太緊造成後緣內勾也會讓後段氣流剝離；皺褶是張力不對的表徵，不是剝離本身的原因。"}, {"cat": "空氣動力與操船", "zh": "頂風／緊密迎風", "en": "Upwind / Close-hauled", "note": "以約 45° 真風角貼著風航行。"}, {"cat": "空氣動力與操船", "zh": "順風", "en": "Downwind / Running", "note": "風從船尾來、帆放得最開的航行。"}, {"cat": "空氣動力與操船", "zh": "禁航區", "en": "No-go zone", "note": "正頂風左右各約 45°、共 90° 內無法航行的角度。"}, {"cat": "空氣動力與操船", "zh": "真風／視風", "en": "True wind / Apparent wind", "note": "真風是實際的風；視風是船移動後感受到的風，角度會更貼船頭。"}, {"cat": "空氣動力與操船", "zh": "向上風轉", "en": "Head up", "note": "船頭往風的方向轉。"}, {"cat": "空氣動力與操船", "zh": "向下風轉", "en": "Bear away", "note": "船頭背離風的方向轉。"}, {"cat": "空氣動力與操船", "zh": "上風舵", "en": "Weather helm", "note": "帆效中心（CE）在側向阻力中心（CLR）之後、加上傾斜效應，船傾向轉向風。少量 weather helm 正常；放開舵多半會頂風卸壓，但不是保證的安全裝置。"}, {"cat": "空氣動力與操船", "zh": "下風舵", "en": "Lee helm", "note": "CE 太靠前時船傾向背離風轉。放開舵會 bear away、可能加速並增加意外換舷風險，屬不正常平衡，要調整帆的配比或桅桿傾角。"}, {"cat": "空氣動力與操船", "zh": "意外換舷", "en": "Accidental jibe", "note": "順風時橫桿突然甩到另一側的危險狀況。"}, {"cat": "空氣動力與操船", "zh": "傾斜", "en": "Heeling", "note": "風壓讓船身側傾；太嚴重會失控，要把帆調平卸壓。"}, {"cat": "空氣動力與操船", "zh": "側滑", "en": "Leeway", "note": "船實際航跡與船頭方向之間的小角度差；龍骨產生水中側向升力抵銷帆的側向力，仍會留下數度 leeway。"}, {"cat": "空氣動力與操船", "zh": "滑航", "en": "Planing", "note": "船身脫離排水狀態在水面滑行的高速狀態，水翼船更進一步飛離水面。"}, {"cat": "空氣動力與操船", "zh": "升帆／折帆", "en": "Hoist / Flaking", "note": "把帆升起；收帆時左右交替折疊在橫桿上，像收棉被。"}, {"cat": "空氣動力與操船", "zh": "真風角／視風角", "en": "TWA / AWA", "note": "True Wind Angle／Apparent Wind Angle：船頭與真風、視風來向的夾角。航行中視風角比真風角小（更貼船頭）。"}, {"cat": "空氣動力與操船", "zh": "風眼", "en": "Eye of the wind", "note": "風來的方向。Tacking 船頭過風眼、Jibing 船尾過風眼。"}, {"cat": "空氣動力與操船", "zh": "緊航／迎風航行", "en": "Close Hauled", "note": "最貼風還能航行的位置，角度依船型與技術而異，不是固定度數。"}, {"cat": "空氣動力與操船", "zh": "前側航行", "en": "Close Reach", "note": "介於 Close Hauled 與 Beam Reach 之間的航向（名目上約 45–90° 真風角，邊界依慣例與船型而異）。"}, {"cat": "空氣動力與操船", "zh": "側風航行", "en": "Beam Reach", "note": "真風約從正側面吹來。升力與阻力在所有航向都同時存在，差別在何者主導；側風附近通常升力主導、速度快。"}, {"cat": "空氣動力與操船", "zh": "後側航行", "en": "Broad Reach", "note": "真風從後側方來。最快航向依船型極座標圖與風速而定，常在 reaching 到 broad reach 之間；下風 VMG 也常靠走角度換舷而非正順風。"}, {"cat": "空氣動力與操船", "zh": "正順風", "en": "Running", "note": "真風正從船尾來。視風速被船速抵銷而變弱、前帆被主帆遮蔽，橫搖與意外換舷風險高；多數船走 broad reach 角度換舷，VMG 反而較好。"}, {"cat": "空氣動力與操船", "zh": "降落傘效應", "en": "Drag / parachute effect", "note": "帆迎角大、氣流大範圍剝離時，阻力（drag）成為主要推進方式的通俗說法。對稱球帆接近正順風時以阻力為主，非對稱球帆在角度航行時則以升力為主。"}, {"cat": "空氣動力與操船", "zh": "升力效應區", "en": "Lift effect", "note": "帆迎角小、氣流貼附帆面時，升力主導推進。升力與阻力並非在 90° 突然切換，而是隨迎角與航向逐漸改變比例。"}, {"cat": "空氣動力與操船", "zh": "背風航行（帆放錯邊）", "en": "Sailing by the lee", "note": "深順風航行到視風越過船尾、從橫桿同一側吹來。某些船型略 by the lee 較快，但風已在主帆背面，極易意外換舷，初學者應立即修正航向。"}, {"cat": "空氣動力與操船", "zh": "蝴蝶帆", "en": "Wing-on-wing", "note": "正順風時主帆與前帆分張兩邊像翅膀；前帆效應差、容易倒回來。"}, {"cat": "空氣動力與操船", "zh": "帆效中心／阻力中心", "en": "Center of effort / resistance", "note": "CE 是帆力合力作用點，CLR 是船體、龍骨與舵的側向水力作用點。CE 在 CLR 之後造成 weather helm、在之前造成 lee helm；傾斜也會改變平衡。"}, {"cat": "空氣動力與操船", "zh": "側支索", "en": "Shrouds", "note": "桅桿兩側的支索，會擋住橫桿放出的角度；上陌生船先看側支索位置，判斷順風能跑多深。"}, {"cat": "空氣動力與操船", "zh": "頂風轉向", "en": "Tacking", "note": "船頭經過風眼換舷。ASA 口令：Ready about → Ready → Lee-ho!（Helms a-lee 為同義講法），前帆手一放舊繩、一收新繩。"}, {"cat": "空氣動力與操船", "zh": "順風轉向", "en": "Jibing (Gybing)", "note": "船尾經過風眼換舷。ASA 口令：Prepare to jibe → Ready → Jibe-ho。主帆手先收主帆索把橫桿拉近、縮短橫掃距離，過風後受控放出。"}, {"cat": "空氣動力與操船", "zh": "準備換舷口令", "en": "Ready about / Prepare to jibe", "note": "ASA 標準：tack 前喊 Ready about、jibe 前喊 Prepare to jibe；船員就緒回 Ready，舵手才執行。"}, {"cat": "空氣動力與操船", "en": "Lee-ho (Helms a-lee)", "zh": "頂風轉向執行口令", "note": "ASA 口令：舵手開始轉向時喊 Lee-ho!（Helms a-lee 為同義講法）；船頭過風眼後，原下風前帆手放繩、新下風手收繩。"}, {"cat": "空氣動力與操船", "en": "Jibe-ho", "zh": "順風轉向執行口令", "note": "主帆手收好索、橫桿拉近後，舵手喊 Jibe-ho 開始打舵讓船尾過風眼。"}, {"cat": "空氣動力與操船", "zh": "八字航行法", "en": "Figure-8", "note": "繞兩個標交替換舷的練習航線；另有 figure-eight 人員落水回收法，兩者不要混淆。"}, {"cat": "船體與尺寸", "zh": "碰墊", "en": "Fender", "note": "靠岸防撞的墊子，常用雙套結綁在欄杆或鋼索上。"}, {"cat": "繩結", "zh": "單結", "en": "Overhand Knot", "note": "最簡單的 stopper 結；結體小、可能穿過滑輪或 fairlead，受力後容易打死。重要繩尾通常改用八字結或雙單結，不是細繩禁用單結。"}, {"cat": "繩結", "zh": "八字結", "en": "Figure-8 Knot", "note": "結體較大的 stopper 結，受力後較單結容易解開，適合帆索繩尾；無負荷反覆震動時仍可能鬆動，重要處加備份結。"}, {"cat": "繩結", "zh": "平結", "en": "Reef Knot / Square Knot", "note": "把同一條繩兩端綁在包裹或帆布周圍的 binding 結。不可用來連接兩條受力繩，會翻轉滑脫。縮帆時 reef points 只鬆鬆整理帆布，負荷由 reef cringles 承擔，不可綁緊受力。"}, {"cat": "繩結", "zh": "奶奶結（錯誤結）", "en": "Granny Knot", "note": "平結打錯的版本，沒有前後互壓，一拉就鬆，不能用。"}, {"cat": "繩結", "zh": "雙套結", "en": "Clove Hitch", "note": "快速綁欄杆、調整碰墊高度方便，但受力方向改變時會滑、也可能卡死；不可單獨用於關鍵負荷，加半結或改用 round turn and two half hitches 較可靠。"}, {"cat": "繩結", "zh": "稱人結", "en": "Bowline", "note": "做大小固定的環，受力後仍易解開；但無負荷反覆鬆緊或滑溜繩可能震鬆，重要用途尾巴留足並加 stopper 備份。環被側向拉扯（ring loading）可能滑脫。"}, {"cat": "船體部位", "en": "Hull", "note": "船的主體，浮在水面上承載整艘船。", "zh": "船殼"}, {"cat": "船體部位", "en": "Deck", "note": "覆蓋船殼上方的平面，人站在上面活動。", "zh": "甲板"}, {"cat": "船體部位", "en": "Transom", "note": "船尾的平面封板，形成船殼後端。", "zh": "艉封板"}, {"cat": "船體部位", "en": "Keel", "note": "船殼下方的鰭片，抵抗側滑並以壓艙重量維持穩定。", "zh": "龍骨"}, {"cat": "船體部位", "en": "Bow / Stern", "note": "船頭是船的前端，船尾是船的後端。", "zh": "船頭／船尾"}, {"cat": "船體部位", "en": "Helm", "note": "操舵的位置與裝置，例如舵柄或舵輪。", "zh": "操舵裝置"}, {"cat": "船體部位", "en": "Cockpit / Cabin", "note": "駕駛艙是船尾開放的操舵與乘坐區；船艙是甲板下封閉的空間。", "zh": "駕駛艙／船艙"}, {"cat": "船體部位", "en": "Standing Rigging", "note": "固定支撐桅桿的鋼索，例如支索與側支索。", "zh": "固定索具"}, {"cat": "船體部位", "en": "Spreader", "note": "桅桿上的水平撐桿，把側支索向外推開以加強支撐。", "zh": "撐桿"}, {"cat": "船體部位", "en": "Chainplate", "note": "船殼或甲板上的堅固金屬件，側支索或支索固定於此。", "zh": "鏈板"}, {"cat": "船體部位", "en": "Backstay", "note": "從桅頂拉到船尾的鋼索，從後方支撐桅桿。", "zh": "後支索"}, {"cat": "船體部位", "en": "Stanchion / Lifeline", "note": "欄杆柱是甲板邊緣的直柱；救生索是穿過欄杆柱的鋼索，幫助船員留在船上。", "zh": "欄杆柱／救生索"}, {"cat": "船體部位", "en": "Pulpit", "note": "船頭的剛性欄杆結構；船尾類似結構稱為尾欄杆。", "zh": "船頭欄杆"}, {"cat": "船體部位", "en": "Cleat", "note": "有兩個角的固定件，用繫纜結把繩索繫在上面。", "zh": "羊角繫纜樁"}, {"cat": "船體部位", "en": "Fairlead", "note": "引導繩索走向並減少磨損的固定件。", "zh": "導纜器"}, {"cat": "船體部位", "en": "Dock Lines", "note": "把船繫在碼頭的纜繩，包括船頭纜、船尾纜與倒纜。", "zh": "繫泊纜繩"}, {"cat": "帆與控制", "en": "Batten Pocket", "note": "縫在帆後緣的套袋，用來放置帆骨。", "zh": "帆骨袋"}, {"cat": "帆與控制", "en": "Bolt Rope", "note": "縫在帆邊的繩索，滑入桅桿或橫桿的槽中固定帆邊。", "zh": "帆邊繩"}, {"cat": "帆與控制", "en": "Running Rigging", "note": "用來升帆與調帆的活動繩索，例如升帆索與繚繩。", "zh": "動索具"}, {"cat": "帆與控制", "en": "Jibsheets", "note": "從前帆後角引到駕駛艙的繩索，在每個受風舷調整前帆。", "zh": "前帆索"}, {"cat": "帆與控制", "en": "Boom Topping Lift", "note": "從桅桿連到橫桿末端的繩索，主帆降下時支撐橫桿。", "zh": "帆桁升索"}, {"cat": "帆與控制", "en": "Telltale", "note": "帆面或側支索上的小布條，顯示氣流並幫助判斷調帆。", "zh": "風標帶"}, {"cat": "帆與控制", "en": "Traveler", "note": "滑軌與滑車，讓主帆索固定點橫向移動，控制傾斜與後緣張力。", "zh": "主帆滑軌"}, {"cat": "方向與角色", "en": "Forward / Aft", "note": "向前是朝船頭方向；向後是朝船尾方向。", "zh": "向前／向後"}, {"cat": "方向與角色", "en": "Ahead / Astern", "note": "前方是船的前面；後方是船的後面。", "zh": "前方／後方"}, {"cat": "方向與角色", "en": "Abeam", "note": "位於船的正側方，與船身中心線成直角。", "zh": "正橫方向"}, {"cat": "方向與角色", "en": "Draft (depth)", "note": "水線到龍骨最低點的垂直距離。", "zh": "吃水深度"}, {"cat": "方向與角色", "en": "Heel", "note": "風壓作用在帆上造成的船身側傾。", "zh": "傾斜"}, {"cat": "方向與角色", "en": "Skipper", "note": "指揮整艘船並負責安全操作的人。", "zh": "船長"}, {"cat": "方向與角色", "en": "Helmsman", "note": "在操舵位置負責掌舵的人。", "zh": "舵手"}, {"cat": "方向與角色", "en": "Crew", "note": "在船長指揮下協助操帆、繩索與其他工作的船上人員。", "zh": "船員"}, {"cat": "操船動作", "en": "Reefing", "note": "強風時減少帆面積，通常降下並固定主帆的一部分。", "zh": "縮帆"}, {"cat": "操船動作", "en": "Head-to-Wind", "note": "船頭正對來風，帆無法受力而會抖動。", "zh": "頂風"}, {"cat": "操船動作", "en": "In Irons", "note": "頂風停滯且失去舵效，無法往任一舷航行出去。", "zh": "頂風停滯"}, {"cat": "操船動作", "en": "Luffing", "note": "帆前緣因未充滿風而抖動的狀態。", "zh": "帆抖（失風）"}, {"cat": "操船動作", "en": "Port Tack", "note": "風從左舷吹來、橫桿擺在右舷的航行狀態。", "zh": "左舷受風"}, {"cat": "操船動作", "en": "Starboard Tack", "note": "風從右舷吹來、橫桿擺在左舷的航行狀態。", "zh": "右舷受風"}, {"cat": "航行與安全", "en": "Stand-on Vessel / Give-way Vessel", "note": "直航船通常維持航向與速度，讓路船則機動避讓保持淨空。", "zh": "直航船／讓路船"}, {"cat": "航行與安全", "en": "Lookout", "note": "以視覺與聽覺保持瞭望，注意其他船隻、危險與狀況變化。", "zh": "瞭望"}, {"cat": "航行與安全", "en": "Lateral Aids / Channel Markers", "note": "標示航道兩側的紅綠標誌；在美國水域進港時紅標留在右舷。", "zh": "側向航道標誌"}, {"cat": "航行與安全", "en": "Preferred Channel Marker", "note": "航道分叉處的紅綠相間標誌，最上方色帶指示主要航道的通過方式。", "zh": "偏好航道標誌"}, {"cat": "航行與安全", "en": "Safe Water Mark", "note": "紅白直條紋標誌，表示其周圍都是可航行水域。", "zh": "安全水域標誌"}, {"cat": "航行與安全", "en": "Special Purpose Mark", "note": "黃色標誌，指示特殊區域或設施，例如錨地或電纜區。", "zh": "特殊用途標誌"}, {"cat": "航行與安全", "en": "Regulatory Markers", "note": "美國白色浮標配橘色符號，標示管制區、危險、資訊或禁入區。", "zh": "法規標誌"}, {"cat": "航行與安全", "en": "Navigation Lights", "note": "夜間顯示的左紅、右綠與白色尾燈或桅燈，指示船種與航向。", "zh": "航行燈"}, {"cat": "航行與安全", "en": "Float Plan", "note": "出航前留給岸上負責人的航程資料，逾期未歸時可據以求援。", "zh": "航行計畫"}, {"cat": "航行與安全", "en": "PFD", "note": "個人浮具，例如救生衣，穿著後幫助人在水中保持浮力。", "zh": "個人浮具／救生衣"}, {"cat": "繩結", "en": "Round Turn and Two Half Hitches", "note": "把繩索繫在樁或環上承受負荷的結法，先繞一圈承擔主要拉力。", "zh": "繞圈加兩個半結"}];
+const TERMS=[{"cat": "船體與尺寸", "zh": "船總長／全長", "en": "LOA (Length Overall)", "note": "船體總長的常用標示，但量測慣例不一：有些規格只量船體，有些把 bowsprit、pulpit、游泳平台等突出物算入，比較數字前先確認定義。"}, {"cat": "船體與尺寸", "zh": "水線長", "en": "LWL (Waterline Length)", "note": "船身在水面處的長度。傳統排水型船殼極速約 1.34×√LWL（呎）節，只是經驗法則、不是物理上限，輕船與滑航船可超過。"}, {"cat": "船體與尺寸", "zh": "船寬", "en": "Beam", "note": "船身最寬處的寬度。"}, {"cat": "船體與尺寸", "zh": "乾舷", "en": "Freeboard", "note": "水線到甲板邊的高度。較高通常較乾、reserve buoyancy 較大，但也增加風阻與登船難度，不能單獨用來判斷整體安全性。"}, {"cat": "船體與尺寸", "zh": "左舷", "en": "Port side", "note": "面向船頭時的左手邊。固定不變，不隨風向改變。"}, {"cat": "船體與尺寸", "zh": "右舷", "en": "Starboard side", "note": "面向船頭時的右手邊。固定不變。"}, {"cat": "船體與尺寸", "zh": "上風舷／迎風面", "en": "Windward side", "note": "先碰到風的那一舷，隨航向改變，不是固定的左或右。"}, {"cat": "船體與尺寸", "zh": "下風舷／背風面", "en": "Leeward side", "note": "背著風的那一舷，帆通常在這一側。"}, {"cat": "船體與尺寸", "zh": "船首斜桅", "en": "Bowsprit", "note": "船首向前伸出的桿。是否計入 LOA 依量測慣例而異，停泊長度通常計入。"}, {"cat": "船體與尺寸", "zh": "尾舵", "en": "Rudder", "note": "船尾控制方向的舵面。"}, {"cat": "船體與尺寸", "zh": "舵柄", "en": "Tiller", "note": "直接連著舵的柄：拉舵柄船頭向上風、推舵柄船頭向下風。反應靈敏，是練水手的好工具。"}, {"cat": "船體與尺寸", "zh": "舵輪", "en": "Wheel", "note": "現代大船的方向盤式舵，感受比舵柄遲鈍一些。"}, {"cat": "船體與尺寸", "zh": "自動舵", "en": "Autopilot", "note": "自動維持航向，讓一兩個人也能操作大船，走向單人操作（Single-handed）。"}, {"cat": "帆與帆具", "zh": "主帆", "en": "Mainsail", "note": "桅桿後方的大帆，主要動力來源。"}, {"cat": "帆與帆具", "zh": "前帆", "en": "Jib / Headsail", "note": "桅桿前方的帆；百分比＝LP/J，100% 約表示後角接近桅桿，超過 100% 稱 Genoa。"}, {"cat": "帆與帆具", "zh": "球帆", "en": "Spinnaker", "note": "順風用的大面積帆，常用快卸扣方便隨時裝拆。"}, {"cat": "帆與帆具", "zh": "桅桿／桅頂", "en": "Mast / Masthead", "note": "支撐帆的直桿與其頂端；升帆索多藏在桅桿內。"}, {"cat": "帆與帆具", "zh": "桅槽", "en": "Mast track / Luff groove", "note": "桅桿內的隱藏軌道，主帆前緣沿它上下。"}, {"cat": "帆與帆具", "zh": "前支索", "en": "Forestay / Headstay", "note": "桅頂到船首的鋼索，承載前帆。"}, {"cat": "帆與帆具", "zh": "橫桿／帆桁", "en": "Boom", "note": "主帆下緣的水平桿。"}, {"cat": "帆與帆具", "zh": "鵝頸", "en": "Gooseneck", "note": "橫桿前端與桅桿的活動接頭。"}, {"cat": "帆與帆具", "zh": "帆骨", "en": "Batten", "note": "撐出帆後緣面積、幫帆型定型的玻璃纖維薄片；全帆骨／短帆骨／直向帆骨。"}, {"cat": "帆與帆具", "zh": "帆前緣", "en": "Luff", "note": "帆靠桅桿（或前支索）的邊，習慣用英文講。"}, {"cat": "帆與帆具", "zh": "帆後緣", "en": "Leech", "note": "帆的後方邊緣，帆骨撐出弧形增加面積。"}, {"cat": "帆與帆具", "zh": "帆下緣", "en": "Foot", "note": "帆的底邊。"}, {"cat": "帆與帆具", "zh": "帆頂角", "en": "Head", "note": "帆最上面的角；與升帆索 Halyard 不同。"}, {"cat": "帆與帆具", "zh": "帆前角", "en": "Tack", "note": "帆前下方的角。"}, {"cat": "帆與帆具", "zh": "帆後角", "en": "Clew", "note": "帆後下方的角，後拉索拉它。"}, {"cat": "帆與帆具", "zh": "帆眼", "en": "Grommet / Cringle", "note": "帆上的金屬環眼，卸扣扣在這裡。"}, {"cat": "帆與帆具", "zh": "帆扣／掛鉤", "en": "Hanks", "note": "早期把前帆掛上前支索鋼索的鉤子。"}, {"cat": "帆與帆具", "zh": "捲帆器", "en": "Roller furling / Furler", "note": "旋轉鋁管把前帆捲起來收帆的系統。"}, {"cat": "索具與硬體", "zh": "升帆索", "en": "Halyard", "note": "升帆並設定前緣張力；與 Cunningham 一樣，拉緊使帆肚（draft）前移、帆略變平。"}, {"cat": "索具與硬體", "zh": "主帆索", "en": "Mainsheet", "note": "控制橫桿角度並影響後緣張力與扭轉；有 traveler 時，橫桿左右位置主要由 traveler 決定。末端接法槓桿較長、較省力。"}, {"cat": "索具與硬體", "zh": "後拉索", "en": "Outhaul", "note": "把帆後角往後拉：拉緊帆變平，放鬆曲度變大。"}, {"cat": "索具與硬體", "zh": "下拉索／康寧漢索", "en": "Downhaul / Cunningham", "note": "把帆前角附近往下拉，微調前緣張力；小船叫 Downhaul，大船叫 Cunningham。"}, {"cat": "索具與硬體", "zh": "橫桿下拉索", "en": "Boom vang", "note": "把橫桿向下拉，控制後緣張力與扭轉；橫桿放出船側後由它接手防止橫桿上抬。帶彈簧的 rigid vang 還能向上支撐橫桿。順風不可死鎖過緊，以免橫搖時橫桿末端入水受衝擊。"}, {"cat": "索具與硬體", "zh": "絞盤", "en": "Winch", "note": "20 呎以上船拉繩的省力工具，配絞盤搖把（Winch handle）。"}, {"cat": "索具與硬體", "zh": "自鎖夾繩器", "en": "Self-tailer", "note": "絞盤頂部夾住繩尾的夾爪，讓一人同時搖絞盤與控制繩尾；它不是永久固定繩索的 cleat，仍要看管。"}, {"cat": "索具與硬體", "zh": "凸輪夾繩器", "en": "Cam cleat", "note": "靠凸輪夾住繩索的夾繩器，適合小艇或低負荷控制繩；能否使用看繩索負荷與釋放時人能否控制，不是只看船長。"}, {"cat": "索具與硬體", "zh": "羊角栓／羊角結", "en": "Horn cleat / Cleat hitch", "note": "把繩繞在羊角上固定的傳統方法。"}, {"cat": "索具與硬體", "zh": "卸扣", "en": "Shackle", "note": "D 型最常見；快卸扣（Snap）用於球帆；90 度扭轉型用於需轉向的連接點。"}, {"cat": "索具與硬體", "zh": "滑輪／滑輪組", "en": "Block / Purchase system", "note": "改變拉力方向與省力的滑輪組合。"}, {"cat": "空氣動力與操船", "zh": "白努利定律", "en": "Bernoulli's Principle", "note": "帆以迎角使氣流轉向，背風面流速較高、壓力較低，迎風面壓力較高，壓力差形成升力。不是因為兩側氣流必須同時到達後緣——等時通過是錯誤講法。"}, {"cat": "空氣動力與操船", "zh": "升力／推力", "en": "Lift / Thrust", "note": "升力垂直於視風方向、阻力平行視風方向；合成力再分解為前進推力與側向力，側向力造成傾斜並由龍骨的水中升力抵銷大部。"}, {"cat": "空氣動力與操船", "zh": "曲度／帆肚", "en": "Camber / Draft", "note": "帆的弧形深度；弱風要深、強風要平。"}, {"cat": "空氣動力與操船", "zh": "氣流剝離", "en": "Flow separation", "note": "迎角過大（失速）時背風面氣流大範圍剝離，升力驟降、阻力大增。帆太緊造成後緣內勾也會讓後段氣流剝離；皺褶是張力不對的表徵，不是剝離本身的原因。"}, {"cat": "空氣動力與操船", "zh": "頂風／緊密迎風", "en": "Upwind / Close-hauled", "note": "以約 45° 真風角貼著風航行。"}, {"cat": "空氣動力與操船", "zh": "順風", "en": "Downwind / Running", "note": "風從船尾來、帆放得最開的航行。"}, {"cat": "空氣動力與操船", "zh": "禁航區", "en": "No-go zone", "note": "正頂風左右各約 45°、共 90° 內無法航行的角度。"}, {"cat": "空氣動力與操船", "zh": "真風／視風", "en": "True wind / Apparent wind", "note": "真風是實際的風；視風是船移動後感受到的風，角度會更貼船頭。"}, {"cat": "空氣動力與操船", "zh": "向上風轉", "en": "Head up", "note": "船頭往風的方向轉。"}, {"cat": "空氣動力與操船", "zh": "向下風轉", "en": "Bear away", "note": "船頭背離風的方向轉。"}, {"cat": "空氣動力與操船", "zh": "上風舵", "en": "Weather helm", "note": "帆效中心（CE）在側向阻力中心（CLR）之後、加上傾斜效應，船傾向轉向風。少量 weather helm 正常；放開舵多半會頂風卸壓，但不是保證的安全裝置。"}, {"cat": "空氣動力與操船", "zh": "下風舵", "en": "Lee helm", "note": "CE 太靠前時船傾向背離風轉。放開舵會 bear away、可能加速並增加意外換舷風險，屬不正常平衡，要調整帆的配比或桅桿傾角。"}, {"cat": "空氣動力與操船", "zh": "意外換舷", "en": "Accidental jibe", "note": "順風時橫桿突然甩到另一側的危險狀況。"}, {"cat": "空氣動力與操船", "zh": "傾斜", "en": "Heeling", "note": "風壓讓船身側傾；太嚴重會失控，要把帆調平卸壓。"}, {"cat": "空氣動力與操船", "zh": "側滑", "en": "Leeway", "note": "船實際航跡與船頭方向之間的小角度差；龍骨產生水中側向升力抵銷帆的側向力，仍會留下數度 leeway。"}, {"cat": "空氣動力與操船", "zh": "滑航", "en": "Planing", "note": "船身脫離排水狀態在水面滑行的高速狀態，水翼船更進一步飛離水面。"}, {"cat": "空氣動力與操船", "zh": "升帆／折帆", "en": "Hoist / Flaking", "note": "把帆升起；收帆時左右交替折疊在橫桿上，像收棉被。"}, {"cat": "空氣動力與操船", "zh": "真風角／視風角", "en": "TWA / AWA", "note": "True Wind Angle／Apparent Wind Angle：船頭與真風、視風來向的夾角。航行中視風角比真風角小（更貼船頭）。"}, {"cat": "空氣動力與操船", "zh": "風眼", "en": "Eye of the wind", "note": "風來的方向。Tacking 船頭過風眼、Jibing 船尾過風眼。"}, {"cat": "空氣動力與操船", "zh": "緊航／迎風航行", "en": "Close Hauled", "note": "最貼風還能航行的位置，角度依船型與技術而異，不是固定度數。"}, {"cat": "空氣動力與操船", "zh": "前側航行", "en": "Close Reach", "note": "介於 Close Hauled 與 Beam Reach 之間的航向（名目上約 45–90° 真風角，邊界依慣例與船型而異）。"}, {"cat": "空氣動力與操船", "zh": "側風航行", "en": "Beam Reach", "note": "真風約從正側面吹來。升力與阻力在所有航向都同時存在，差別在何者主導；側風附近通常升力主導、速度快。"}, {"cat": "空氣動力與操船", "zh": "後側航行", "en": "Broad Reach", "note": "真風從後側方來。最快航向依船型極座標圖與風速而定，常在 reaching 到 broad reach 之間；下風 VMG（Velocity Made Good，往目標方向的有效速度）也常靠走角度換舷而非正順風。"}, {"cat": "空氣動力與操船", "zh": "正順風", "en": "Running", "note": "真風正從船尾來。視風速被船速抵銷而變弱、前帆被主帆遮蔽，橫搖與意外換舷風險高；多數船走 broad reach 角度換舷，VMG 反而較好。"}, {"cat": "空氣動力與操船", "zh": "降落傘效應", "en": "Drag / parachute effect", "note": "帆迎角大、氣流大範圍剝離時，阻力（drag）成為主要推進方式的通俗說法。對稱球帆接近正順風時以阻力為主，非對稱球帆在角度航行時則以升力為主。"}, {"cat": "空氣動力與操船", "zh": "升力效應區", "en": "Lift effect", "note": "帆迎角小、氣流貼附帆面時，升力主導推進。升力與阻力並非在 90° 突然切換，而是隨迎角與航向逐漸改變比例。"}, {"cat": "空氣動力與操船", "zh": "背風航行（帆放錯邊）", "en": "Sailing by the lee", "note": "深順風航行到視風越過船尾、從橫桿同一側吹來。某些船型略 by the lee 較快，但風已在主帆背面，極易意外換舷，初學者應立即修正航向。"}, {"cat": "空氣動力與操船", "zh": "蝴蝶帆", "en": "Wing-on-wing", "note": "正順風時主帆與前帆分張兩邊像翅膀；前帆效應差、容易倒回來。"}, {"cat": "空氣動力與操船", "zh": "帆效中心／阻力中心", "en": "Center of effort / resistance", "note": "CE 是帆力合力作用點，CLR 是船體、龍骨與舵的側向水力作用點。CE 在 CLR 之後造成 weather helm、在之前造成 lee helm；傾斜也會改變平衡。"}, {"cat": "空氣動力與操船", "zh": "側支索", "en": "Shrouds", "note": "桅桿兩側的支索，會擋住橫桿放出的角度；上陌生船先看側支索位置，判斷順風能跑多深。"}, {"cat": "空氣動力與操船", "zh": "頂風轉向", "en": "Tacking", "note": "船頭經過風眼換舷。ASA 口令：Ready about → Ready → Lee-ho!（Helms a-lee 為同義講法），前帆手一放舊繩、一收新繩。"}, {"cat": "空氣動力與操船", "zh": "順風轉向", "en": "Jibing (Gybing)", "note": "船尾經過風眼換舷。ASA 口令：Prepare to jibe → Ready → Jibe-ho。主帆手先收主帆索把橫桿拉近、縮短橫掃距離，過風後受控放出。"}, {"cat": "空氣動力與操船", "zh": "準備換舷口令", "en": "Ready about / Prepare to jibe", "note": "ASA 標準：tack 前喊 Ready about、jibe 前喊 Prepare to jibe；船員就緒回 Ready，舵手才執行。"}, {"cat": "空氣動力與操船", "en": "Lee-ho (Helms a-lee)", "zh": "頂風轉向執行口令", "note": "ASA 口令：舵手開始轉向時喊 Lee-ho!（Helms a-lee 為同義講法）；船頭過風眼後，原下風前帆手放繩、新下風手收繩。"}, {"cat": "空氣動力與操船", "en": "Jibe-ho", "zh": "順風轉向執行口令", "note": "主帆手收好索、橫桿拉近後，舵手喊 Jibe-ho 開始打舵讓船尾過風眼。"}, {"cat": "空氣動力與操船", "zh": "八字航行法", "en": "Figure-8", "note": "繞兩個標交替換舷的練習航線；另有 figure-eight 人員落水回收法，兩者不要混淆。"}, {"cat": "船體與尺寸", "zh": "碰墊", "en": "Fender", "note": "靠岸防撞的墊子，常用雙套結綁在欄杆或鋼索上。"}, {"cat": "繩結", "zh": "單結", "en": "Overhand Knot", "note": "最簡單的 stopper 結；結體小、可能穿過滑輪或 fairlead，受力後容易打死。重要繩尾通常改用八字結或雙單結，不是細繩禁用單結。"}, {"cat": "繩結", "zh": "八字結", "en": "Figure-8 Knot", "note": "結體較大的 stopper 結，受力後較單結容易解開，適合帆索繩尾；無負荷反覆震動時仍可能鬆動，重要處加備份結。"}, {"cat": "繩結", "zh": "平結", "en": "Reef Knot / Square Knot", "note": "把同一條繩兩端綁在包裹或帆布周圍的 binding 結。不可用來連接兩條受力繩，會翻轉滑脫。縮帆時 reef points 只鬆鬆整理帆布，負荷由 reef cringles 承擔，不可綁緊受力。"}, {"cat": "繩結", "zh": "奶奶結（錯誤結）", "en": "Granny Knot", "note": "平結打錯的版本，沒有前後互壓，一拉就鬆，不能用。"}, {"cat": "繩結", "zh": "雙套結", "en": "Clove Hitch", "note": "快速綁欄杆、調整碰墊高度方便，但受力方向改變時會滑、也可能卡死；不可單獨用於關鍵負荷，加半結或改用 round turn and two half hitches 較可靠。"}, {"cat": "繩結", "zh": "稱人結", "en": "Bowline", "note": "做大小固定的環，受力後仍易解開；但無負荷反覆鬆緊或滑溜繩可能震鬆，重要用途尾巴留足並加 stopper 備份。環被側向拉扯（ring loading）可能滑脫。"}, {"cat": "船體部位", "en": "Hull", "note": "船的主體，浮在水面上承載整艘船。", "zh": "船殼"}, {"cat": "船體部位", "en": "Deck", "note": "覆蓋船殼上方的平面，人站在上面活動。", "zh": "甲板"}, {"cat": "船體部位", "en": "Transom", "note": "船尾的平面封板，形成船殼後端。", "zh": "艉封板"}, {"cat": "船體部位", "en": "Keel", "note": "船殼下方的鰭片，抵抗側滑並以壓艙重量維持穩定。", "zh": "龍骨"}, {"cat": "船體部位", "en": "Bow / Stern", "note": "船頭是船的前端，船尾是船的後端。", "zh": "船頭／船尾"}, {"cat": "船體部位", "en": "Helm", "note": "操舵的位置與裝置，例如舵柄或舵輪。", "zh": "操舵裝置"}, {"cat": "船體部位", "en": "Cockpit / Cabin", "note": "駕駛艙是船尾開放的操舵與乘坐區；船艙是甲板下封閉的空間。", "zh": "駕駛艙／船艙"}, {"cat": "船體部位", "en": "Standing Rigging", "note": "固定支撐桅桿的鋼索，例如支索與側支索。", "zh": "固定索具"}, {"cat": "船體部位", "en": "Spreader", "note": "桅桿上的水平撐桿，把側支索向外推開以加強支撐。", "zh": "撐桿"}, {"cat": "船體部位", "en": "Chainplate", "note": "船殼或甲板上的堅固金屬件，側支索或支索固定於此。", "zh": "鏈板"}, {"cat": "船體部位", "en": "Backstay", "note": "從桅頂拉到船尾的鋼索，從後方支撐桅桿。", "zh": "後支索"}, {"cat": "船體部位", "en": "Stanchion / Lifeline", "note": "欄杆柱是甲板邊緣的直柱；救生索是穿過欄杆柱的鋼索，幫助船員留在船上。", "zh": "欄杆柱／救生索"}, {"cat": "船體部位", "en": "Pulpit", "note": "船頭的剛性欄杆結構；船尾類似結構稱為尾欄杆。", "zh": "船頭欄杆"}, {"cat": "船體部位", "en": "Cleat", "note": "有兩個角的固定件，用繫纜結把繩索繫在上面。", "zh": "羊角繫纜樁"}, {"cat": "船體部位", "en": "Fairlead", "note": "引導繩索走向並減少磨損的固定件。", "zh": "導纜器"}, {"cat": "船體部位", "en": "Dock Lines", "note": "把船繫在碼頭的纜繩，包括船頭纜、船尾纜與倒纜。", "zh": "繫泊纜繩"}, {"cat": "帆與控制", "en": "Batten Pocket", "note": "縫在帆後緣的套袋，用來放置帆骨。", "zh": "帆骨袋"}, {"cat": "帆與控制", "en": "Bolt Rope", "note": "縫在帆邊的繩索，滑入桅桿或橫桿的槽中固定帆邊。", "zh": "帆邊繩"}, {"cat": "帆與控制", "en": "Running Rigging", "note": "用來升帆與調帆的活動繩索，例如升帆索與繚繩。", "zh": "動索具"}, {"cat": "帆與控制", "en": "Jibsheets", "note": "從前帆後角引到駕駛艙的繩索，在每個受風舷調整前帆。", "zh": "前帆索"}, {"cat": "帆與控制", "en": "Boom Topping Lift", "note": "從桅桿連到橫桿末端的繩索，主帆降下時支撐橫桿。", "zh": "帆桁升索"}, {"cat": "帆與控制", "en": "Telltale", "note": "帆面或側支索上的小布條，顯示氣流並幫助判斷調帆。", "zh": "風標帶"}, {"cat": "帆與控制", "en": "Traveler", "note": "滑軌與滑車，讓主帆索固定點橫向移動，控制傾斜與後緣張力。", "zh": "主帆滑軌"}, {"cat": "方向與角色", "en": "Forward / Aft", "note": "向前是朝船頭方向；向後是朝船尾方向。", "zh": "向前／向後"}, {"cat": "方向與角色", "en": "Ahead / Astern", "note": "前方是船的前面；後方是船的後面。", "zh": "前方／後方"}, {"cat": "方向與角色", "en": "Abeam", "note": "位於船的正側方，與船身中心線成直角。", "zh": "正橫方向"}, {"cat": "方向與角色", "en": "Draft (depth)", "note": "水線到龍骨最低點的垂直距離。", "zh": "吃水深度"}, {"cat": "方向與角色", "en": "Heel", "note": "風壓作用在帆上造成的船身側傾。", "zh": "傾斜"}, {"cat": "方向與角色", "en": "Skipper", "note": "指揮整艘船並負責安全操作的人。", "zh": "船長"}, {"cat": "方向與角色", "en": "Helmsman", "note": "在操舵位置負責掌舵的人。", "zh": "舵手"}, {"cat": "方向與角色", "en": "Crew", "note": "在船長指揮下協助操帆、繩索與其他工作的船上人員。", "zh": "船員"}, {"cat": "操船動作", "en": "Reefing", "note": "強風時減少帆面積，通常降下並固定主帆的一部分。", "zh": "縮帆"}, {"cat": "操船動作", "en": "Head-to-Wind", "note": "船頭正對來風，帆無法受力而會抖動。", "zh": "頂風"}, {"cat": "操船動作", "en": "In Irons", "note": "頂風停滯且失去舵效，無法往任一舷航行出去。", "zh": "頂風停滯"}, {"cat": "操船動作", "en": "Luffing", "note": "帆前緣因未充滿風而抖動的狀態。", "zh": "帆抖（失風）"}, {"cat": "操船動作", "en": "Port Tack", "note": "風從左舷吹來、橫桿擺在右舷的航行狀態。", "zh": "左舷受風"}, {"cat": "操船動作", "en": "Starboard Tack", "note": "風從右舷吹來、橫桿擺在左舷的航行狀態。", "zh": "右舷受風"}, {"cat": "航行與安全", "en": "Stand-on Vessel / Give-way Vessel", "note": "直航船通常維持航向與速度，讓路船則機動避讓保持淨空。", "zh": "直航船／讓路船"}, {"cat": "航行與安全", "en": "Lookout", "note": "以視覺與聽覺保持瞭望，注意其他船隻、危險與狀況變化。", "zh": "瞭望"}, {"cat": "航行與安全", "en": "Lateral Aids / Channel Markers", "note": "標示航道兩側的紅綠標誌；在美國水域進港時紅標留在右舷。", "zh": "側向航道標誌"}, {"cat": "航行與安全", "en": "Preferred Channel Marker", "note": "航道分叉處的紅綠相間標誌，最上方色帶指示主要航道的通過方式。", "zh": "偏好航道標誌"}, {"cat": "航行與安全", "en": "Safe Water Mark", "note": "紅白直條紋標誌，表示其周圍都是可航行水域。", "zh": "安全水域標誌"}, {"cat": "航行與安全", "en": "Special Purpose Mark", "note": "黃色標誌，指示特殊區域或設施，例如錨地或電纜區。", "zh": "特殊用途標誌"}, {"cat": "航行與安全", "en": "Regulatory Markers", "note": "美國白色浮標配橘色符號，標示管制區、危險、資訊或禁入區。", "zh": "法規標誌"}, {"cat": "航行與安全", "en": "Navigation Lights", "note": "夜間顯示的左紅、右綠與白色尾燈或桅燈，指示船種與航向。", "zh": "航行燈"}, {"cat": "航行與安全", "en": "Float Plan", "note": "出航前留給岸上負責人的航程資料，逾期未歸時可據以求援。", "zh": "航行計畫"}, {"cat": "航行與安全", "en": "PFD", "note": "個人浮具，例如救生衣，穿著後幫助人在水中保持浮力。", "zh": "個人浮具／救生衣"}, {"cat": "繩結", "en": "Round Turn and Two Half Hitches", "note": "把繩索繫在樁或環上承受負荷的結法，先繞一圈承擔主要拉力。", "zh": "繞圈加兩個半結"}];
 const QUESTIONS=[
  {q:"主帆索（Mainsheet）裝在橫桿末端，最大的好處是？",options:["槓桿較長、所需張力較小，較直接控制後緣張力與扭轉","帆的面積變大","不用絞盤也能升帆","船不會傾斜"],answer:0,why:"末端離鵝頸最遠，力矩效率最好；橫桿左右角度主要由 traveler 決定，順風撐後緣靠 boom vang。"},
  {q:"橫桿放出船側後，為什麼需要 boom vang？",options:["好看而已","主帆索拉力偏水平、拉不住橫桿上抬，vang 接手控制後緣張力與扭轉","防止帆骨斷掉","讓船尾比較輕"],answer:1,why:"帆型變形不會讓升力瞬間歸零，但扭轉過度會降低升力、增加阻力與傾斜；vang 把橫桿向下拉住。"},
@@ -577,7 +577,7 @@ const QUESTIONS=[
  {q:"快卸扣（Snap shackle）最常用在哪裡？為什麼？",options:["錨鏈，因為最便宜","球帆（Spinnaker），因為隨時要裝拆、受力時 D 扣螺絲轉不動","桅頂，因為最輕","舵輪，因為好看"],answer:1,why:"球帆要快速裝拆；D 型卸扣受力後螺絲很難轉，快卸扣一拉就開。"},
  {q:"決定傳統排水型帆船極速（Hull speed）的是？",options:["船總長 LOA","水線長 LWL","船寬 Beam","乾舷 Freeboard"],answer:1,why:"船殼極速約 1.34×√LWL（呎）節，是阻力陡增的經驗法則不是上限；輕船、滑航與水翼船可超過。"},
  {q:"早期沒有自鎖夾繩器（Self-tailer）的絞盤，操作上有什麼麻煩？",options:["轉不動","要一邊搖絞盤、一邊有人拉繩尾，緊急時來不及","繩子會太滑","只能用在小船"],answer:1,why:"沒有夾頭夾繩尾，就要多一個人拉繩；現代絞盤的自鎖夾頭解決了這件事。"},
- {q:"帆船為什麼不能正對風（正頂風）航行？",options:["引擎不夠力","正頂風迎角約為零、升力趨近零，阻力把船往後推；需要迎角使氣流轉向產生升力","船頭太尖","舵會失效"],answer:1,why:"帆要與視風成小迎角才有升力；頂風航行以約 45° 真風角走之字形，效率看 VMG。"},
+ {q:"帆船為什麼不能正對風（正頂風）航行？",options:["引擎不夠力","正頂風迎角約為零、升力趨近零，阻力把船往後推；需要迎角使氣流轉向產生升力","船頭太尖","舵會失效"],answer:1,why:"帆要與視風成小迎角才有升力；頂風航行以約 45° 真風角走之字形，效率看 VMG（Velocity Made Good，往目標方向的有效速度）。"},
  {q:"Weather helm（上風舵）的成因與效果是？",options:["讓帆拍打發出聲音警告","CE 在 CLR 之後加傾斜效應，船傾向頂風；放開舵多半卸壓","自動回港","省油"],answer:1,why:"少量 weather helm 正常，但不是保證的安全裝置；Lee helm 是 CE 太靠前，船傾向 bear away 加速並增加意外換舷風險。"},
  {q:"「上風舷（Windward side）」指的是？",options:["固定的左舷","固定的右舷","先碰到風的那一舷，隨航向改變","船尾那一側"],answer:2,why:"Port／Starboard 是固定的左右；Windward／Leeward 依風向決定，轉向後就互換。"},
  {q:"禁航區（No-go zone）的範圍約是？",options:["正頂風左右各 45°、共 90°","正順風左右各 45°","只有正頂風那一條線","左右各 10°"],answer:0,why:"一般船真風角約 45° 是極限，兩側合計 90° 內無法航行；有些船可以再小一點。"},
@@ -646,34 +646,34 @@ const CHAPTERS=[
   "凸輪夾繩器（Cam cleat）適合小艇或低負荷控制繩；判準是繩索負荷與釋放瞬間人能否控制，不是船長門檻——夾得住的負荷可能遠大於人手拉得住的。羊角結（Cleat hitch）是傳統固定法，但常移動的繩要反覆打拆很麻煩。"]},
  {title:"白努利定律與帆船動力原理",tags:["Bernoulli","Lift","Separation","Weather helm","Leeway"],points:[
   "帆就是立起來的機翼：帆以迎角使氣流轉向，背風面流速較高、壓力較低，迎風面壓力較高，壓力差形成升力（Lift）。原因不是兩側氣流要同時到達後緣——等時通過是錯誤講法，背風面氣流其實先到。帆是軟布，迎角太小會抖動失去升力；正頂風時迎角約為零、升力趨近零且阻力把船往後推，所以無法正對風航行。",
-  "升力垂直於視風、阻力平行於視風，合成力分解為前進推力與側向力。側向力造成傾斜，並由龍骨像水中機翼一樣產生側向升力抵銷大部，剩下數度側滑（Leeway）——不是因為船頭阻力最小力量就自動往前。越貼風前進分量比例越小，要在航向角度與船速間取捨，頂風效率看 VMG（往風方向的實際速度），不是只看船速或角度。",
+  "升力垂直於視風、阻力平行於視風，合成力分解為前進推力與側向力。側向力造成傾斜，並由龍骨像水中機翼一樣產生側向升力抵銷大部，剩下數度側滑（Leeway）——不是因為船頭阻力最小力量就自動往前。越貼風前進分量比例越小，要在航向角度與船速間取捨，頂風效率看 VMG（Velocity Made Good，往風方向的實際速度），不是只看船速或角度。",
   "硬殼翼帆（如 SailGP）本身是剛性翼型加襟翼，升阻比高，配合水翼與高船速，視風角很小；一般帆船 close hauled 約真風 45°。講角度必須分清真風與視風，也不能把翼帆船的數字套到一般帆船。",
   "Weather helm 的成因是帆效中心 CE 在側向阻力中心 CLR 之後，加上傾斜讓帆力偏到下風側；少量 weather helm 正常，舵還能幫龍骨產生升力。放開舵時船多半頂風卸壓，但這不是保證的安全裝置。Lee helm 是 CE 太靠前，船傾向 bear away 加速並增加意外換舷風險，屬不正常平衡。"]},
  {title:"上風／下風、舵效與禁航區",tags:["Windward","Leeward","Head up","Bear away","No-go zone"],points:[
   "Port／Starboard 是固定的左右舷；Windward（上風）是先碰到風的一舷、Leeward（下風）是背風一舷，隨航向互換。教練說「往上風走」要立刻反應。",
   "Head up＝船頭向上風轉；Bear away＝向下風轉。舵柄拉是 Head up、推是 Bear away；舵柄靈敏、舵輪較遲鈍。",
   "禁航區（No-go zone）：正頂風左右各約 45°、共 90°（以真風角計），此範圍內無法航行；有些船能比 45° 再小一點。"]},
- {group:"下午",title:"航向角、真風與視風",tags:["True Wind","Apparent Wind","TWA","AWA","No-go zone"],points:[
+ {group:"航行與操船",title:"航向角、真風與視風",tags:["True Wind","Apparent Wind","TWA","AWA","No-go zone"],points:[
   "禁航區以真風角計：左右各約 45°。這不是絕對不能走，而是帆與船的效應變得很差；性能好的船可以再貼一點。",
   "視風是船移動後感受到的風＝真風向量減船速向量（等於真風加上船自己造成的迎面風）。船速越快視風方向越往船頭偏，一般視風角小於真風角，順風也不例外；視風速在頂風與側風增加，順風則減小，正順風視風速＝真風速−船速、角度維持 180°。Close Hauled 真風角 45° 時視風角取決於船速與真風速的比值：例如真風 12 節、船速 5 節時約 32°，船越快角度越小。講角度一定要分清真風還是視風。",
   "船靜止時視風＝真風。航行中調帆靠視風：桅頂風速風向儀直接量視風；真風由儀表用視風與船速（對水速度，並需校正傾斜與感測器誤差）反算。真風是水面上的實際風、一直存在，只是移動中的船無法直接量到。"]},
- {group:"下午",title:"各航向名稱與空氣動力效應",tags:["Close Hauled","Close Reach","Beam Reach","Broad Reach","Running","Wing-on-wing"],points:[
+ {group:"航行與操船",title:"各航向名稱與空氣動力效應",tags:["Close Hauled","Close Reach","Beam Reach","Broad Reach","Running","Wing-on-wing"],points:[
   "航向名稱依真風角名目分段：Close Hauled 緊航（最貼風還能有效航行，約 45°，依船型與技術而異）→ Close Reach 前側（介於緊航與側風之間）→ Beam Reach 側風（約 90°）→ Broad Reach 後側（約 135°）→ Running 正順風（180°），邊界是慣例不是精確切分。調帆看的是視風迎角，不是把帆與真風保持直角。",
   "升力與阻力在所有航向都同時存在，不是在 90° 突然切換：迎角小、氣流貼附時升力主導；迎角大、氣流大範圍剝離時阻力主導（通俗稱降落傘效應）。Sailing by the lee 是深順風航行到視風越過船尾、從橫桿同一側吹來，風已在主帆背面；某些船型略 by the lee 較快，但極易意外換舷，初學者應立即修正航向。",
   "最快航向依船型極座標圖與風速而定，常在 reaching 到 broad reach；下風也常走角度換舷而非正順風，因為正順風視風被船速抵銷、推力弱，前帆被主帆遮蔽，wing-on-wing 需要撐桿固定前帆才穩定，橫搖與意外換舷風險也高。對稱球帆接近正順風以阻力推進，非對稱球帆走角度時以升力為主；球帆不必然較穩，操作不當一樣會造成 broach 或失控。",
   "側支索與後支索會限制橫桿能放出的角度，帆壓在支索上也會磨損；但多數船不跑正順風主要是 VMG 與安全考量，不只是支索限制。上陌生船先看支索位置與橫桿可放角度，深順風航行加 preventer 防意外換舷。"]},
- {group:"下午",title:"頂風轉向 Tacking 與順風轉向 Jibing",tags:["Tacking","Jibing","Lee-ho","Helms a-lee","Jibe-ho","Figure-8"],points:[
+ {group:"航行與操船",title:"頂風轉向 Tacking 與順風轉向 Jibing",tags:["Tacking","Jibing","Lee-ho","Helms a-lee","Jibe-ho","Figure-8"],points:[
   "差別在過風眼的是哪一頭：Tacking 船頭過風眼，Jibing 船尾過風眼。基本編制：舵手、主帆手、兩位前帆手。",
   "Tacking 口令（ASA）：舵手「Ready about!」→ 船員就緒「Ready!」→ 舵手「Lee-ho!」（Helms a-lee 為同義講法）開始轉向；船頭過風眼後原下風前帆手放繩、新下風手收繩，主帆通常自動換邊。雙體船轉向速度損失大，tack 前保持船速、平順轉舵，並可暫留舊側前帆繩讓前帆反壓（backwind）推船頭過風，過風後再換繩。",
   "Jibing 口令（ASA）：舵手「Prepare to jibe!」→ 船員就緒「Ready!」→ 主帆手先收主帆索把 boom 拉近中線，縮短橫掃距離與能量 → 舵手「Jibe-ho!」打舵，船尾過風眼後主帆手順勢受控放索。橫桿完全放出時才被風甩過來就是意外換舷，橫桿與主帆索掃過駕駛艙非常危險。",
   "八字練習是繞兩個標交替換舷；另有 figure-eight 人員落水回收法，兩者不要混淆。Bear away 只是往下風轉，船尾過風眼、受風舷改變才算 jibe。"]},
- {group:"下午",title:"基礎繩結",tags:["Overhand","Figure-8 Knot","Reef Knot","Clove Hitch","Bowline"],points:[
+ {group:"航行與操船",title:"基礎繩結",tags:["Overhand","Figure-8 Knot","Reef Knot","Clove Hitch","Bowline"],points:[
   "單結（Overhand）：最簡單的 stopper，但結體小、可能穿過滑輪或 fairlead，受力後容易打死；重要繩尾改用八字結或雙單結。不是細繩禁用單結。",
   "八字結（Figure-8）：結體較大的 stopper，受力後較單結容易解開，適合帆索繩尾；無負荷反覆震動仍可能鬆動，重要處加備份結。練習目標：閉眼、背後也能打，靠結構記憶而非視線。",
   "平結（Reef／Square）：把同一條繩兩端綁在包裹或帆布周圍的 binding 結，兩次交叉方向相反才正確，同向變奶奶結。不可用來連接兩條受力繩，會翻轉滑脫。縮帆時 reef points 只鬆鬆整理下垂帆布，負荷由前後 reef cringles 承擔，綁緊受力會撕帆。",
   "雙套結（Clove Hitch）：快速綁欄杆、調整碰墊高度方便，但受力方向改變時會滑、也可能卡死，不可單獨用於關鍵負荷；需要可靠固定時加半結，或改用 round turn and two half hitches。",
   "稱人結（Bowline）：做大小固定的環，受力後仍易解開；但無負荷反覆鬆緊或滑溜繩可能震鬆，重要用途尾巴留足並加 stopper 備份。環被側向拉扯（ring loading）可能滑脫，不可當任意方向都安全的結。練習目標是閉眼也能正確完成並檢查結型。"]},
- {group:"下午",title:"稱人結八種打法方位",tags:["Bowline","打法方位"],points:[
+ {group:"航行與操船",title:"稱人結八種打法方位",tags:["Bowline","打法方位"],points:[
   "八個方向是練習打法方向：正面／反面 × 長短邊互換 × 環在上／環在下，共 8 種起手方位。這是打結方位的練習，不是稱人結能承受八個方向拉力的意思。",
   "船上需要綁繩時，繩子方向不固定：可能從船外拉進來、從裡面拉出去、要趴著打。記住繩結結構本身，就能複製套用到任何方向，不必把繩拉回來繞遠路。",
   "背後能打代表記住的是結構而非手勢；打完仍要檢查結型、尾巴長度與受力方向，重要用途加備份結。"]}
@@ -746,9 +746,17 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   // 船（可旋轉群組）
   const boat=el("g",{},svg);
   el("path",{d:`M${C} ${C-92} Q${C+30} ${C-30} ${C+26} ${C+66} L${C-26} ${C+66} Q${C-30} ${C-30} ${C} ${C-92} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},boat);
-  const sail=el("line",{x1:C,y1:C-6,x2:C,y2:C+78,stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},boat);
-  const jib=el("line",{x1:C,y1:C-6,x2:C,y2:C-78,stroke:"#0e7c9c","stroke-width":5,"stroke-linecap":"round"},boat);
-  el("circle",{cx:C,cy:C-6,r:6,fill:"#33586a"},boat);
+  // 俯視帆形：主帆前緣沿桅桿、橫桿由鵝頸往後下風側放出；
+  // 前帆前緣沿前支索（船頭前角→桅頂帆頭），後角由繚繩拉向後下風側。
+  const MAST={x:C,y:C-6},BOW={x:C,y:C-90};
+  el("line",{x1:BOW.x,y1:BOW.y,x2:MAST.x,y2:MAST.y,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"4 4"},boat); // 前支索
+  const sail=el("path",{fill:"rgba(232,118,45,.30)",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round"},boat);
+  const boom=el("line",{x1:MAST.x,y1:MAST.y,x2:C,y2:C+78,stroke:"#e8762d","stroke-width":4,"stroke-linecap":"round"},boat);
+  const jib=el("path",{fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round"},boat);
+  const jibLabel=el("text",{"text-anchor":"middle","font-size":14,"font-weight":900,fill:"#0e7c9c"},boat);jibLabel.textContent="前帆";
+  const mainLabel=el("text",{"text-anchor":"middle","font-size":14,"font-weight":900,fill:"#c75b16"},boat);mainLabel.textContent="主帆";
+  el("circle",{cx:MAST.x,cy:MAST.y,r:6,fill:"#33586a"},boat);
+  el("circle",{cx:BOW.x,cy:BOW.y,r:4,fill:"#0e7c9c"},boat);
   const bow=el("text",{x:C,y:C-104,"text-anchor":"middle","font-size":15,"font-weight":900,fill:"#0b4f6c"},boat);bow.textContent="船頭";
   function pointOfSail(abs){
     // 回傳 [中文名, 英文名, 說明, 警告, 效應文字, 效應class]
@@ -757,7 +765,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     if(abs<82)return["前側航行","Close Reach","介於緊航與側風之間，風還在前方但比緊航放鬆，帆稍微放出，速度通常比緊航快。",false,"升力主導",""];
     if(abs<=102)return["側風航行","Beam Reach","真風約從正側面吹來（約 90°）。升力與阻力一直並存，此航向通常升力主導、速度快；調帆看視風迎角。",false,"升力主導（阻力並存）","both"];
     if(abs<=158)return["後側航行","Broad Reach","真風從後側方來，帆放得很開。最快航向依極座標圖與風速而定，常在此區間；再深到視風越過船尾、從橫桿同側吹來就是 sailing by the lee，極易意外換舷。",false,"升力與阻力比例改變","drag"];
-    return["正順風","Running","真風正從船尾吹，視風速＝真風速−船速而變弱，前帆被主帆遮蔽；wing-on-wing 需撐桿固定前帆。橫搖與意外換舷風險高，多數船走後側角度換舷追求 VMG。",false,"阻力主導","drag"];
+    return["正順風","Running","真風正從船尾吹，視風速＝真風速−船速而變弱，前帆被主帆遮蔽；wing-on-wing 需撐桿固定前帆。橫搖與意外換舷風險高，多數船走後側角度換舷追求 VMG（往目標方向的有效速度）。",false,"阻力主導","drag"];
   }
   function update(){
     const ang=+slider.value,abs=Math.abs(ang);
@@ -766,11 +774,26 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     const ease=abs<45?6:Math.min(82,(abs-38)*0.62);
     const side=ang>=0?1:-1; // 帆往下風側放
     const sr=ease*Math.PI/180;
-    sail.setAttribute("x2",C+side*84*Math.sin(sr));sail.setAttribute("y2",C-6+84*Math.cos(sr));
-    // 前帆：一般在下風側；正順風時張到另一邊成蝴蝶帆（wing-on-wing）
-    const jibSide=abs>=158?-side:side, jibEase=abs>=158?78:Math.min(70,ease*0.92);
-    const jr=jibEase*Math.PI/180;
-    jib.setAttribute("x2",C+jibSide*72*Math.sin(jr));jib.setAttribute("y2",C-6-72*Math.cos(jr)+ (abs>=158?64:0));
+    // 主帆：帆頭/前角在桅桿，後角在橫桿末端（往後、下風側），帆腹往下風側鼓出
+    const boomEnd={x:C+side*84*Math.sin(sr),y:C-6+84*Math.cos(sr)};
+    boom.setAttribute("x2",boomEnd.x);boom.setAttribute("y2",boomEnd.y);
+    const camber=16+Math.min(16,ease*0.2);
+    const midX=(MAST.x+boomEnd.x)/2+side*camber*Math.cos(sr),midY=(MAST.y+boomEnd.y)/2+camber*Math.sin(sr);
+    sail.setAttribute("d",`M${MAST.x} ${MAST.y} Q${midX} ${midY} ${boomEnd.x} ${boomEnd.y} L${MAST.x} ${MAST.y} Z`);
+    const mlx=(MAST.x+boomEnd.x)/2+side*20,mly=(MAST.y+boomEnd.y)/2+14*Math.sin(sr)+5;
+    mainLabel.setAttribute("x",mlx);mainLabel.setAttribute("y",mly);
+    mainLabel.setAttribute("transform",`rotate(${-ang} ${mlx} ${mly})`);
+    // 前帆：前角固定在船頭、帆頭在桅頂（俯視投影為桅桿點），後角隨放帆往下風側張開；
+    // 正順風時後角張到另一邊成蝴蝶帆（wing-on-wing）
+    const wing=abs>=158, jibSide=wing?-side:side;
+    const clew=wing?{x:C+jibSide*74,y:C-2}
+      :{x:C+jibSide*(10+ease*0.72),y:C+16-ease*0.34};
+    const footMidX=(BOW.x+clew.x)/2+jibSide*6,footMidY=(BOW.y+clew.y)/2+8;
+    const leechMidX=(MAST.x+clew.x)/2+jibSide*7,leechMidY=(MAST.y+clew.y)/2;
+    jib.setAttribute("d",`M${BOW.x} ${BOW.y} L${MAST.x} ${MAST.y} Q${leechMidX} ${leechMidY} ${clew.x} ${clew.y} Q${footMidX} ${footMidY} ${BOW.x} ${BOW.y} Z`);
+    const jlx=(BOW.x+MAST.x+clew.x)/3,jly=(BOW.y+MAST.y+clew.y)/3+5;
+    jibLabel.setAttribute("x",jlx);jibLabel.setAttribute("y",jly);
+    jibLabel.setAttribute("transform",`rotate(${-ang} ${jlx} ${jly})`);
     $("#windAngleVal").textContent=ang+"°";
     const [zh,en,desc,warn,effect,effCls]=pointOfSail(abs);
     const eff=$("#windEffect");eff.textContent=effect;eff.className="effect "+effCls;
@@ -959,49 +982,55 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     e.textContent=t;return e;
   }
   function arc(r,deg,color){
-    if(deg<2)return;
+    if(Math.abs(deg)<2)return;
     const a=(deg-90)*Math.PI/180;
-    el("path",{d:`M${C.x} ${C.y-r} A${r} ${r} 0 ${deg>180?1:0} 1 ${C.x+r*Math.cos(a)} ${C.y+r*Math.sin(a)}`,fill:"none",stroke:color,"stroke-width":3},dyn);
+    el("path",{d:`M${C.x} ${C.y-r} A${r} ${r} 0 ${Math.abs(deg)>180?1:0} ${deg>=0?1:0} ${C.x+r*Math.cos(a)} ${C.y+r*Math.sin(a)}`,fill:"none",stroke:color,"stroke-width":3},dyn);
+    const m=(deg/2-90)*Math.PI/180;
+    label(C.x+(r+18)*Math.cos(m),C.y+(r+18)*Math.sin(m)+5,color==="#0e7c9c"?"TWA":"AWA",color,14);
   }
   function update(){
-    const vt=+$("#twSpeed").value, vs=+$("#boatSpeed").value, twa=+$("#twaAngle").value;
-    $("#twVal").textContent=vt+" 節";$("#boatVal").textContent=vs+" 節";$("#twaVal").textContent=twa+"°";
+    const vt=+$("#twSpeed").value, vs=+$("#boatSpeed").value, twa=+$("#twaAngle").value, atwa=Math.abs(twa), side=twa<0?-1:1;
+    $("#twVal").textContent=vt+" 節";$("#boatVal").textContent=vs+" 節";$("#twaVal").textContent=atwa+"°（風從"+(twa<0?"左":"右")+"舷）";
     const rad=twa*Math.PI/180;
     // 視風來向向量（右, 前）= 真風來向分量 + 船速；船速0時視風=真風
     const ax=vt*Math.sin(rad), ay=vt*Math.cos(rad)+vs;
     const aws=Math.hypot(ax,ay);
-    const awa=aws<0.01?0:Math.atan2(ax,ay)*180/Math.PI;
+    const awa=aws<0.01?0:Math.atan2(ax,ay)*180/Math.PI, aawa=Math.abs(awa);
     dyn.innerHTML="";
     // 船頭方向虛線
     el("line",{x1:C.x,y1:C.y,x2:C.x,y2:C.y-196,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"6 6"},dyn);
     label(C.x-44,C.y-182,"船頭","#5b7482",15);
     // 角度弧
     arc(150,twa,"#0e7c9c");arc(112,awa,"#e8762d");
-    // 真風箭頭（由來向吹向船）
-    const tsx=Math.sin(rad),tsy=-Math.cos(rad);
-    if(vt>0){arrow(C.x+tsx*196,C.y+tsy*196,C.x+tsx*58,C.y+tsy*58,"#0e7c9c",6);
-      label(C.x+tsx*196,C.y+tsy*196-12,"真風","#0b4f6c");}
-    // 視風箭頭
-    if(aws>0.01){const ux=ax/aws,uy=-ay/aws;
-      arrow(C.x+ux*196,C.y+uy*196,C.x+ux*58,C.y+uy*58,"#e8762d",6);
-      label(C.x+ux*196,C.y+uy*196+26,"視風","#c85a17");}
-    // 船速箭頭（船左側，指向船頭方向，長度隨船速）
-    if(vs>0){arrow(C.x-92,C.y+66,C.x-92,C.y+66-Math.max(36,vs*15),"#1d8a5f",6);
-      label(C.x-92,C.y+92,"船速","#1d8a5f");}
+    // 箭頭長度與速度成比例（8px/節，上限避免出圖）；尾端位置＝來向向量，
+    // 兩尾端連線即船速向量（視風來向＝真風來向＋船速，首尾相接）
+    const SC=Math.min(8,190/Math.max(vt,aws,1));
+    const tTail={x:C.x+vt*Math.sin(rad)*SC,y:C.y-vt*Math.cos(rad)*SC};
+    const aTail={x:C.x+ax*SC,y:C.y-ay*SC};
+    if(vs>0&&vt>0){el("line",{x1:tTail.x,y1:tTail.y,x2:aTail.x,y2:aTail.y,stroke:"#1d8a5f","stroke-width":4,"stroke-dasharray":"7 5","stroke-linecap":"round"},dyn);
+      label((tTail.x+aTail.x)/2+side*62,(tTail.y+aTail.y)/2+5,"船速","#1d8a5f",15);}
+    if(vt>0){arrow(tTail.x,tTail.y,C.x,C.y,"#0e7c9c",6);
+      label(tTail.x+side*30,tTail.y+18,"真風","#0b4f6c");}
+    if(aws>0.01){arrow(aTail.x,aTail.y,C.x,C.y,"#e8762d",6);
+      label(aTail.x-side*6,aTail.y-14,"視風","#c85a17");}
     // 船體（俯視，船頭朝上）
     el("path",{d:`M${C.x} ${C.y-88} Q${C.x+30} ${C.y-26} ${C.x+25} ${C.y+64} L${C.x-25} ${C.y+64} Q${C.x-30} ${C.y-26} ${C.x} ${C.y-88} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},dyn);
-    const ease=twa<45?6:Math.min(82,(twa-38)*0.62),sr=ease*Math.PI/180;
-    el("line",{x1:C.x,y1:C.y-6,x2:C.x+80*Math.sin(sr),y2:C.y-6+80*Math.cos(sr),stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},dyn);
+    const ease=atwa<45?6:Math.min(82,(atwa-38)*0.62),sr=ease*Math.PI/180,lee=-side;
+    el("line",{x1:C.x,y1:C.y-6,x2:C.x+lee*80*Math.sin(sr),y2:C.y-6+80*Math.cos(sr),stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},dyn);
+    // 前帆：前角在船頭、帆頭在桅桿、後角往下風側（正順風張到另一邊）
+    const wing=atwa>=158,js=wing?side:lee;
+    const clew=wing?{x:C.x+js*70,y:C.y-2}:{x:C.x+js*(10+ease*0.68),y:C.y+14-ease*0.32};
+    el("path",{d:`M${C.x} ${C.y-88} L${C.x} ${C.y-6} Q${(C.x+clew.x)/2+js*7} ${(C.y-6+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+js*6} ${(C.y-88+clew.y)/2+8} ${C.x} ${C.y-88} Z`,fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round"},dyn);
     el("circle",{cx:C.x,cy:C.y-6,r:6,fill:"#33586a"},dyn);
-    $("#roTwa").textContent=twa+"°";
-    $("#roAwa").textContent=Math.round(awa)+"°";
+    $("#roTwa").textContent=atwa+"°";
+    $("#roAwa").textContent=Math.round(aawa)+"°";
     $("#roAws").textContent=aws.toFixed(1);
     let note;
     if(vs===0)note="船速 0：視風＝真風，角度與風速完全相同。把船速拉起來，看橘色視風箭頭如何往船頭靠。";
-    else if(twa<45)note="真風角在禁航區（<45°）：帆撐不起來。視風角更小，船速也維持不住——先 Bear away 到 45° 以外。";
-    else if(twa<=60)note=`Close Hauled 附近：真風角 ${twa}°，視風角約 ${Math.round(awa)}°，取決於船速與真風速比值，沒有固定數字。調帆看視風，桅頂儀器直接量視風，真風由視風與對水船速反算。`;
-    else if(twa>=160)note="正順風：視風速＝真風速減船速，角度維持 180°。視風變弱、前帆被主帆遮蔽，是正順風推力弱且不穩定的原因。";
-    else note=`船速把視風拉向船頭：真風角 ${twa}° → 視風角約 ${Math.round(awa)}°，視風速 ${aws.toFixed(1)} 節。船越快，視風越靠船頭、也越強。`;
+    else if(atwa<45)note="真風角在禁航區（<45°）：帆撐不起來。視風角更小，船速也維持不住——先 Bear away 到 45° 以外。";
+    else if(atwa<=60)note=`Close Hauled 附近：真風角 ${atwa}°，視風角約 ${Math.round(aawa)}°，取決於船速與真風速比值，沒有固定數字。調帆看視風，桅頂儀器直接量視風，真風由視風與對水船速反算。`;
+    else if(atwa>=175)note=vs<vt?"正順風：視風速＝真風速減船速，視風仍從正後方來（180°）。視風變弱、前帆被主帆遮蔽，是正順風推力弱且不穩定的原因。":"船速已超過真風速：視風改從船頭方向來，帆反而要當迎風帆用。";
+    else note=`船速把視風拉向船頭：真風角 ${atwa}° → 視風角約 ${Math.round(aawa)}°，視風速 ${aws.toFixed(1)} 節。${atwa<90?"船越快，視風越靠船頭、也越強。":"順風側船速會抵銷一部分真風，視風速較弱。 "}`;
     $("#apparentNote").textContent=note;
   }
   ["twSpeed","boatSpeed","twaAngle"].forEach(id=>$("#"+id).addEventListener("input",update));
@@ -1129,7 +1158,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     answered=false;
     if(idx>=QUESTIONS.length){
       box.innerHTML=`<div class="status">測驗完成：${score} / ${QUESTIONS.length} 題答對</div>
-        <p>${score===QUESTIONS.length?"全對，上／下午內容掌握得很好。":score>=QUESTIONS.length*0.7?"不錯，把答錯的題目解析再看一次。":"建議先翻閃卡與課程筆記，再重測一次。"}</p>
+        <p>${score===QUESTIONS.length?"全對，課程內容掌握得很好。":score>=QUESTIONS.length*0.7?"不錯，把答錯的題目解析再看一次。":"建議先翻閃卡與課程筆記，再重測一次。"}</p>
         <button type="button" class="bigbtn" id="quizRestart">重新測驗</button>`;
       $("#quizRestart").addEventListener("click",()=>{idx=0;score=0;render();});
       return;
@@ -1166,8 +1195,8 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   const list=$("#notesList");
   let lastGroup="";
   CHAPTERS.forEach((ch,i)=>{
-    const g=ch.group||"上午";
-    if(g!==lastGroup){lastGroup=g;const h=document.createElement("h3");h.className="group-title";h.textContent=g+"課程";list.appendChild(h);}
+    const g=ch.group||"帆具與原理";
+    if(g!==lastGroup){lastGroup=g;const h=document.createElement("h3");h.className="group-title";h.textContent=g;list.appendChild(h);}
     const d=document.createElement("details");d.className="chapter";if(i===0)d.open=true;
     d.innerHTML=`<summary>${ch.title}</summary><div class="body">
       <div>${ch.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>

@@ -42,7 +42,7 @@ export const VOYAGE_ROUTES = {
     windSpeed: 14,
     startHeading: 42,
     parSec: 90,
-    skills: ['逆風搶風 Close-Hauled', '迎風轉向 Tacking', 'VMG 航向取捨'],
+    skills: ['逆風搶風 Close-Hauled', '迎風轉向 Tacking', '有效速度 VMG 航向取捨'],
     summary: '頂著北風逆風搶上兩個浮標門並抵達北港燈塔。直衝航海禁區會失速，需把握約 ±42° 搶風角分段折帆，同時避開航道兩側暗礁。',
     waypoints: [
       { id: 'WP1', label: '東側導航浮標', x: 95, z: -95, radius: 22 },

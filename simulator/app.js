@@ -2269,7 +2269,7 @@ function updateReadouts() {
   if ($('miniSpeed')) $('miniSpeed').textContent = state.speed.toFixed(1);
   const speedRatio = clamp(state.speed / 8.6, 0, 1);
   $('speedArc').setAttribute('stroke-dashoffset', (53.4 * (1 - speedRatio)).toFixed(1));
-  $('vmgValue').textContent = `VMG ${derived.vmg >= 0 ? '+' : ''}${derived.vmg.toFixed(1)} kn`;
+  $('vmgValue').textContent = `VMG 有效速度 ${derived.vmg >= 0 ? '+' : ''}${derived.vmg.toFixed(1)} kn`;
 
   const awaRounded = String(Math.round(Math.abs(derived.awa.angle)));
   $('awaValue').textContent = awaRounded;
@@ -3688,9 +3688,9 @@ if ($('noGoRecoverBtn')) {
 // Glossary Popover (?) Tooltips & Coach Beginner CTA
 const GLOSSARY_ENTRIES = {
   sog: {
-    title: '對地船速', titleEn: 'Speed over ground',
-    body: '就像汽車時速表，只是單位換成節，1 節約等於時速 1.85 公里。下方有效速度代表真正朝迎風方向推進的速度。',
-    bodyEn: 'Like a car speedometer, in knots. One knot is about 1.85 km/h. The value below is progress made good to windward.',
+    title: '對地船速 SOG', titleEn: 'SOG (Speed Over Ground)',
+    body: '就像汽車時速表，只是單位換成節，1 節約等於時速 1.85 公里。下方 VMG（Velocity Made Good，往目標方向的有效速度）代表真正朝迎風目標推進的速度，頂風時看它而不是船速本身。',
+    bodyEn: 'Like a car speedometer, in knots. One knot is about 1.85 km/h. VMG (velocity made good) below is progress toward the windward target; upwind, judge by VMG, not boat speed alone.',
   },
   heel: {
     title: '船身橫傾角', titleEn: 'Heel angle',
@@ -3698,12 +3698,12 @@ const GLOSSARY_ENTRIES = {
     bodyEn: 'Wind pressure heels the boat like a bicycle leaning into a turn. Ten to eighteen degrees is powerful and healthy; beyond 23 degrees, reef or ease.',
   },
   awa: {
-    title: '視風角度', titleEn: 'Apparent wind angle',
+    title: '視風角 AWA', titleEn: 'AWA (Apparent Wind Angle)',
     body: '視風是真實風加上船前進產生的風之後的合成風向，所以迎風時感覺風從更前方吹來。',
     bodyEn: 'Apparent wind combines the true wind with the wind created by the boat moving, so it feels further ahead upwind.',
   },
   aws: {
-    title: '視風風速', titleEn: 'Apparent wind speed',
+    title: '視風速 AWS', titleEn: 'AWS (Apparent Wind Speed)',
     body: '船上的風速計實際量到的風速。迎風航行時船速會疊加進去，所以感覺風比靜止時更大；順風航行時感覺風會變小。',
     bodyEn: 'The wind speed measured on board. It builds upwind as boat speed adds in, and drops downwind.',
   },

@@ -8,7 +8,7 @@ ASA 101／103 帆船課程的互動學習站，支援手機觸控，內容依課
 ## 結構
 
 - `index.html`：課程入口（101／103／模擬器）。
-- `asa101/`：ASA 101 互動網站（部位圖、航向與效應、真風與視風、控帆索具、氣流升力、換舷流程、術語閃卡、小測驗、課程筆記；上午八段＋下午五段）。新增內容的方法見 `asa101/README.md`。
+- `asa101/`：ASA 101 互動網站（部位圖、航向與效應、真風與視風、控帆索具、氣流升力、換舷流程、術語閃卡、小測驗、課程筆記；課程筆記 13 章）。新增內容的方法見 `asa101/README.md`。
 - `asa103/`：ASA 103 Standard Guide（53 項英文為主說明＋勾選進度）與巡航術語閃卡（42 張）；課程逐字稿筆記之後補上。
 - `simulator/`：3D 帆船航行與調帆模擬器，整合自首頁 repo 的 `sailing-model/`（程式檔全搬入，Three.js 函式庫放在 `simulator/lib/`）。原站 https://chihhsiangchien.github.io/sailing-model/ 已改為轉址到本 repo 的 `simulator/`，舊連結不會壞；兩份課程 PDF（光華i航海教師指導手冊、風之使者）體積大不複製，仍在原站 `sailing-model/doc/` 下。
 
