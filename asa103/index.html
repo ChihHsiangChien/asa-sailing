@@ -309,7 +309,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 
 <section id="rules" class="pmodsec">
   <h2>練習：避碰規則情境</h2>
-  <p class="lead">Navigation Rules — 看圖判斷誰讓路、怎麼避。俯視圖，箭頭是各船航向。</p>
+  <p class="lead">Navigation Rules — 看圖判斷誰讓路、怎麼避。俯視圖：貼著船頭的箭頭是航向，橘色箭頭是真風，帆與橫桿在下風側。</p>
   <div class="card pmod" id="rulesMod">
     <div class="seg" id="rulesScenes"></div>
     <svg class="diagram" id="rulesSvg" viewBox="0 0 360 200" role="img" aria-label="避碰情境俯視圖"></svg>
@@ -793,31 +793,59 @@ function choiceWire(box,opts,answer,fb,why){
 /* Rules scenarios */
 (function(){
   const mod=$('#rulesMod'); if(!mod)return;
-  function boat(x,y,rot,color,label){
-    return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><path d="M0 -32 Q12 -10 10 20 Q9 30 0 32 Q-9 30 -10 20 Q-12 -10 0 -32 Z" fill="'+color+'"/></g>'
-      +'<text x="'+x+'" y="'+(y+50)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+color+'">'+label+'</text>';
+  /* rot: 船首向（0=上/北，正值順時鐘）；boomSide: +1 橫桿在右舷、-1 在左舷、0 無帆（動力船） */
+  function boat(x,y,rot,color,label,boomSide,labelDy){
+    var sail='';
+    if(boomSide){
+      var s=boomSide;
+      sail='<path d="M0 -30 L0 -4 L'+(15*s)+' 8 Z" fill="#ffffff" opacity="0.92" stroke="#5b7482" stroke-width="1.2"/>' /* 前帆：前角在船頭 */
+        +'<path d="M0 -6 Q'+(13*s)+' 2 '+(22*s)+' 16 L0 12 Z" fill="#ffffff" opacity="0.92" stroke="#5b7482" stroke-width="1.2"/>' /* 主帆 */
+        +'<path d="M0 -4 L'+(23*s)+' 17" stroke="#17323f" stroke-width="3" stroke-linecap="round"/>' /* 橫桿在下風側 */
+        +'<circle cx="0" cy="-5" r="2.6" fill="#17323f"/>'; /* 桅桿 */
+    }else{
+      sail='<rect x="-6" y="-14" width="12" height="26" rx="4" fill="#ffffff" opacity="0.85"/>'; /* 艙房，動力船無帆 */
+    }
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><path d="M0 -32 Q12 -10 10 20 Q9 30 0 32 Q-9 30 -10 20 Q-12 -10 0 -32 Z" fill="'+color+'"/>'+sail+'</g>'
+      +(label?'<text x="'+x+'" y="'+(y+(labelDy||52))+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+color+'">'+label+'</text>':'');
   }
-  function arrow(x1,y1,x2,y2,color){
-    return '<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" stroke="'+color+'" stroke-width="3.5" marker-end="url(#rlArr)"/>';
+  /* 航向箭頭貼船頭往外，len 可表速度 */
+  function headingArrow(x,y,rot,color,len){
+    var r=rot*Math.PI/180, dx=Math.sin(r), dy=-Math.cos(r), L=len||30;
+    return '<path d="M'+(x+dx*36)+' '+(y+dy*36)+' L'+(x+dx*(36+L))+' '+(y+dy*(36+L))+'" stroke="'+color+'" stroke-width="3.5" marker-end="url(#rlArr)"/>';
+  }
+  /* 虛線預測航跡：從船頭沿航向到交會點 */
+  function track(x,y,rot,tx,ty,color){
+    var r=rot*Math.PI/180, dx=Math.sin(r), dy=-Math.cos(r);
+    return '<path d="M'+(x+dx*34)+' '+(y+dy*34)+' L'+tx+' '+ty+'" stroke="'+color+'" stroke-width="3" stroke-dasharray="8 5" opacity="0.9"/>';
+  }
+  function meet(x,y,label,dx,dy){
+    return '<circle cx="'+x+'" cy="'+y+'" r="9" fill="none" stroke="#c0392b" stroke-width="2.5"/>'
+      +'<path d="M'+(x-6)+' '+(y-6)+' L'+(x+6)+' '+(y+6)+' M'+(x+6)+' '+(y-6)+' L'+(x-6)+' '+(y+6)+'" stroke="#c0392b" stroke-width="2.5"/>'
+      +'<text x="'+(x+dx)+'" y="'+(y+dy)+'" font-size="13" font-weight="800" fill="#c0392b">'+label+'</text>';
+  }
+  function windFromTop(){
+    var a='';
+    [36,180,324].forEach(function(x){a+='<path d="M'+x+' 6 L'+x+' 30" stroke="#e8762d" stroke-width="3.5" marker-end="url(#rlWind)"/>';});
+    return a+'<text x="58" y="22" font-size="14" font-weight="800" fill="#c2551a">真風</text>';
   }
   const SCENES=[
-    {name:'帆船對遇',svg:boat(120,120,-45,'#0b4f6c','你：左舷受風')+boat(240,120,45,'#c0392b','對方：右舷受風')+arrow(120,86,150,56,'#0b4f6c')+arrow(240,86,210,56,'#c0392b'),
+    {name:'帆船對遇',svg:windFromTop()+track(102,134,45,180,56,'#0b4f6c')+track(258,134,-45,180,56,'#c0392b')+boat(102,134,45,'#0b4f6c','你：左舷受風',1,50)+boat(258,134,-45,'#c0392b','對方：右舷受風',-1,50)+headingArrow(102,134,45,'#0b4f6c',20)+headingArrow(258,134,-45,'#c0392b',20)+meet(180,56,'交會點',14,-8),
      q:'兩艘帆船迎面接近，你左舷受風、對方右舷受風。誰讓路？',
      opts:['對方讓路','你讓路，及早大幅改變航向避開','兩船都保持航向','風大的船讓路'],a:1,
      why:'規則 12：左舷受風（port tack）讓右舷受風（starboard tack）。讓路要及早、大幅、讓對方看得出來。'},
-    {name:'動力交叉',svg:boat(120,132,0,'#0b4f6c','你（動力）')+boat(238,84,90,'#c0392b','對方在你右舷')+arrow(120,96,120,58,'#0b4f6c')+arrow(202,84,164,84,'#c0392b'),
+    {name:'動力交叉',svg:track(138,154,0,138,62,'#0b4f6c')+track(248,62,-90,138,62,'#c0392b')+boat(138,154,0,'#0b4f6c','你（動力）',0,42)+boat(248,62,-90,'#c0392b','對方在你右舷',0,52)+headingArrow(138,154,0,'#0b4f6c',14)+headingArrow(248,62,-90,'#c0392b',20)+meet(138,62,'交會點',-66,-14),
      q:'動力航行交叉相遇，對方在你的右舷側並接近中。你應該？',
      opts:['保持航向速度，你是直航船','讓路：右轉從對方船尾後通過或減速','加速從對方船頭前衝過','左轉迎向對方'],a:1,
      why:'規則 15：對方在你右舷，你是讓路船；避免從對方船首前方橫越，右轉走船尾後或減速。'},
-    {name:'追越',svg:boat(180,150,0,'#0b4f6c','你（追越船）')+boat(180,66,0,'#c0392b','前方慢船')+arrow(180,114,180,102,'#0b4f6c'),
+    {name:'追越',svg:track(180,148,0,180,60,'#0b4f6c')+'<ellipse cx="180" cy="60" rx="20" ry="38" fill="none" stroke="#0b4f6c" stroke-width="2.5" stroke-dasharray="6 5"/><text x="206" y="54" font-size="13" font-weight="800" fill="#0b4f6c">你追上的位置</text>'+boat(180,148,0,'#0b4f6c','你（追越船，較快）',0,46)+boat(180,60,0,'#c0392b','前方慢船',1,-44)+headingArrow(180,148,0,'#0b4f6c',24)+headingArrow(180,60,0,'#c0392b',10),
      q:'你從正後方追上前方慢船（帆或動力都一樣）。誰讓路？',
      opts:['前方慢船讓開','你讓路，保持淨空直到完全駛過','看誰的船大','按五短聲要求讓路'],a:1,
      why:'規則 13：追越船（overtaking vessel）不論帆或動力都要讓路，直到駛過並完全脫離。'},
-    {name:'霧中聲號',svg:'<text x="180" y="74" text-anchor="middle" font-size="30" font-weight="900" fill="#0b4f6c">— • •</text><text x="180" y="112" text-anchor="middle" font-size="15" font-weight="800" fill="#5b7482">每兩分鐘內：一長聲＋兩短聲</text>',
+    {name:'霧中聲號',svg:'<rect x="0" y="26" width="360" height="16" fill="#ffffff" opacity="0.55"/><rect x="0" y="86" width="360" height="16" fill="#ffffff" opacity="0.55"/><rect x="0" y="146" width="360" height="16" fill="#ffffff" opacity="0.55"/>'+boat(104,104,30,'#0b4f6c','霧中帆船',1,54)+headingArrow(104,104,30,'#0b4f6c',22)+'<path d="M150 66 Q168 88 150 110 M168 52 Q196 88 168 124" fill="none" stroke="#0b4f6c" stroke-width="3" stroke-linecap="round"/><text x="262" y="80" text-anchor="middle" font-size="30" font-weight="900" fill="#0b4f6c">— • •</text><text x="262" y="112" text-anchor="middle" font-size="14" font-weight="800" fill="#5b7482">每兩分鐘內</text><text x="262" y="134" text-anchor="middle" font-size="14" font-weight="800" fill="#5b7482">一長聲＋兩短聲</text>',
      q:'濃霧中聽見附近每兩分鐘內「一長聲接兩短聲」，沒有引擎聲。最可能是？',
      opts:['動力船航行中','帆船航行中','錨泊船敲鐘','遇險求救'],a:1,
      why:'能見度受限時：帆船是一長兩短；動力船航行中一長聲；在航不進兩長聲；錨泊敲鐘。自己也要減速、加強瞭望、開航行燈。'},
-    {name:'五短聲',svg:'<text x="180" y="74" text-anchor="middle" font-size="30" font-weight="900" fill="#c0392b">• • • • •</text><text x="180" y="112" text-anchor="middle" font-size="15" font-weight="800" fill="#5b7482">視線可及水道中，五聲以上短促號角</text>',
+    {name:'五短聲',svg:boat(104,112,0,'#c0392b','前方動力船',0,54)+headingArrow(104,112,0,'#c0392b',22)+'<path d="M140 74 Q156 96 140 118 M156 60 Q180 96 156 132" fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/><text x="268" y="84" text-anchor="middle" font-size="30" font-weight="900" fill="#c0392b">• • • • •</text><text x="268" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#5b7482">視線可及水道中</text><text x="268" y="138" text-anchor="middle" font-size="14" font-weight="800" fill="#5b7482">五聲以上短促號角</text>',
      q:'在彼此看得見的水道中，前方動力船鳴五短聲以上。意思是什麼？',
      opts:['我要右轉','我要倒車','危險或對你的意圖存疑','我要靠岸'],a:2,
      why:'五短聲以上是危險／存疑信號（danger/doubt）。內水聲號：一短＝讓你從我左舷通過，兩短＝右舷通過，三短＝倒車。'}
@@ -826,7 +854,7 @@ function choiceWire(box,opts,answer,fb,why){
   SCENES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=s.name;if(i===0)b.classList.add('active');seg.appendChild(b);});
   function show(){
     const s=SCENES[cur];
-    $('#rulesSvg').innerHTML='<defs><marker id="rlArr" markerWidth="11" markerHeight="11" refX="7" refY="3.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 3.5 L0 7 Z" fill="#17323f"/></marker></defs><rect x="0" y="0" width="360" height="200" fill="#dff0f7"/>'+s.svg;
+    $('#rulesSvg').innerHTML='<defs><marker id="rlArr" markerWidth="11" markerHeight="11" refX="7" refY="3.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 3.5 L0 7 Z" fill="#17323f"/></marker><marker id="rlWind" markerWidth="11" markerHeight="11" refX="7" refY="3.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 3.5 L0 7 Z" fill="#e8762d"/></marker></defs><rect x="0" y="0" width="360" height="200" fill="#dff0f7"/>'+s.svg;
     $('#rulesQ').textContent=s.q;
     choiceWire($('#rulesChoices'),s.opts,s.a,$('#rulesFb'),s.why);
   }
