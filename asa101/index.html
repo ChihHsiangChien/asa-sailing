@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6v34H14zm4 8 16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6L14 40L34 38Z M36 14l16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ASA 101 帆船課程互動程式</title>
 <meta name="description" content="ASA 101 帆船課程互動學習站：帆船部位圖、航向與效應、真風與視風、控帆索具、氣流升力、換舷流程、術語閃卡與測驗、課程筆記。支援手機觸控。">
@@ -775,10 +775,10 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   el("rect",{x:0,y:0,width:640,height:470,fill:"#eaf6fb"},svg);
   el("rect",{x:0,y:470,width:640,height:70,fill:"#bfe0ee"},svg);
   for(let i=0;i<7;i++)el("path",{d:`M${20+i*92} 492 q22 -10 44 0 q22 10 44 0`,fill:"none",stroke:"#7fb8cf","stroke-width":3,"stroke-linecap":"round"},svg);
-  // 前帆
-  el("path",{d:"M300 66 L128 398 Q235 372 292 398 Z",fill:"#ffffff",stroke:"#0e7c9c","stroke-width":2.5},svg);
   // 主帆
   el("path",{d:"M300 62 Q512 190 522 400 L300 400 Z",fill:"#fff7ea",stroke:"#e8762d","stroke-width":2.5},svg);
+  // 前帆 jib：帆頭接前支索上端、前角在前支索根部、後角在桅桿附近（LP/J≈92%）
+  el("path",{d:"M300 60 L112 402 Q215 390 314 392 Z",fill:"#ffffff",stroke:"#0e7c9c","stroke-width":2.5},svg);
   // 帆骨
   [[308,150,448,178],[306,235,486,258],[304,318,508,332]].forEach(b=>el("line",{x1:b[0],y1:b[1],x2:b[2],y2:b[3],stroke:"#e8a15c","stroke-width":5,"stroke-linecap":"round"},svg));
   // 前支索
@@ -872,8 +872,10 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     // 前帆：前角固定在船頭、帆頭在桅頂（俯視投影為桅桿點），後角隨放帆往下風側張開；
     // 正順風時後角張到另一邊成蝴蝶帆（wing-on-wing）
     const wing=abs>=158, jibSide=wing?-side:side;
-    const clew=wing?{x:C+jibSide*74,y:C-2}
-      :{x:C+jibSide*(10+ease*0.72),y:C+16-ease*0.34};
+    // 前帆 jib：下緣長度固定（約 1.02J），後角繞前角張開——緊航在桅桿站位、
+    // 放帆往外且往前（不越桅與主帆重疊）；蝴蝶帆張到反側，尺寸不跳變。
+    const jibPhi=(wing?70:Math.min(64,10+ease*0.72))*Math.PI/180, jibFoot=86;
+    const clew={x:C+jibSide*jibFoot*Math.sin(jibPhi),y:BOW.y+jibFoot*Math.cos(jibPhi)};
     const footMidX=(BOW.x+clew.x)/2+jibSide*6,footMidY=(BOW.y+clew.y)/2+8;
     const leechMidX=(MAST.x+clew.x)/2+jibSide*7,leechMidY=(MAST.y+clew.y)/2;
     jib.setAttribute("d",`M${BOW.x} ${BOW.y} L${MAST.x} ${MAST.y} Q${leechMidX} ${leechMidY} ${clew.x} ${clew.y} Q${footMidX} ${footMidY} ${BOW.x} ${BOW.y} Z`);
@@ -1142,7 +1144,9 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     const camber=luffing?2:14+Math.min(14,ease*0.18);
     el("path",{d:`M${cx} ${cy-6} Q${(cx+boomEnd.x)/2+side*camber*Math.cos(sr)} ${(cy-6+boomEnd.y)/2+camber*Math.sin(sr)} ${boomEnd.x} ${boomEnd.y} L${cx} ${cy-6} Z`,fill:"rgba(232,118,45,.30)",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
     const wing=atwa>=158,js=wing?-side:side;
-    const clew=wing?{x:cx+js*70,y:cy-2}:{x:cx+js*(10+ease*0.68),y:cy+14-ease*0.32};
+    // 前帆 jib：下緣長度固定（約 1.02J），緊航後角在桅桿站位，放帆往外且往前不越桅
+    const jibPhi=(wing?70:Math.min(64,10+ease*0.72))*Math.PI/180,jibFoot=84;
+    const clew={x:cx+js*jibFoot*Math.sin(jibPhi),y:cy-88+jibFoot*Math.cos(jibPhi)};
     el("path",{d:`M${cx} ${cy-88} L${cx} ${cy-6} Q${(cx+clew.x)/2+js*7} ${(cy-6+clew.y)/2} ${clew.x} ${clew.y} Q${(cx+clew.x)/2+js*6} ${(cy-88+clew.y)/2+8} ${cx} ${cy-88} Z`,fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
     el("circle",{cx:cx,cy:cy-6,r:6,fill:"#33586a"},g);
     el("circle",{cx:cx,cy:cy-88,r:4,fill:"#0e7c9c"},g);
@@ -1398,7 +1402,9 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     boom.setAttribute("x2",C.x+88*Math.sin(br));boom.setAttribute("y2",C.y-8+88*Math.cos(br));
     // 前帆三角形：前角在船頭、帆頭在桅桿、後角往下風側（與橫桿同側）
     const js=Math.sign(boomDeg)||1,je=Math.abs(boomDeg);
-    const clew={x:C.x+js*(8+je*0.85),y:C.y+10-je*0.22};
+    // 前帆 jib：下緣長度固定（約 1.02J），緊航後角在桅桿站位，放帆往外且往前不越桅
+    const jibPhi=Math.min(66,10+je*0.72)*Math.PI/180,jibFoot=88;
+    const clew={x:C.x+js*jibFoot*Math.sin(jibPhi),y:C.y-94+jibFoot*Math.cos(jibPhi)};
     jib.setAttribute("d",`M${C.x} ${C.y-94} L${C.x} ${C.y-8} Q${(C.x+clew.x)/2+js*7} ${(C.y-8+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+js*6} ${(C.y-94+clew.y)/2+8} ${C.x} ${C.y-94} Z`);
     // 船員：舵手在船尾、主帆手在駕駛艙、前帆手在上風側（換舷後換邊）
     const crewPos=[[0,56],[js*13,34],[-js*17,6]];
@@ -1466,32 +1472,32 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   // rudder 舵葉側（-1 左舷、+1 右舷）；bulge 帆腹凸向下風側
   const DATA={
     back:{name:"反打前帆 Backing",steps:[
-      {h:0,boom:0,jib:0,rudder:0,luff:1,force:"none",twa:0,fwd:0,drift:0.4,
+      {h:0,boom:0,jib:0,jibPhi:0,rudder:0,luff:1,force:"none",twa:0,fwd:0,drift:0.4,
        call:"卡在禁航區 In irons",sub:"換舷沒過、船速掉光，舵也沒效",
        text:"船頭正對風（真風角 0°），兩面帆都抖動失風（虛線），船停住還被風往後推。這時打舵沒用，因為沒有水流過舵面——要靠前帆把船頭推開。"},
-      {h:6,boom:2,jib:-1,rudder:0,luff:0,force:"back",twa:6,fwd:0,drift:0.4,
+      {h:6,boom:2,jib:-1,jibPhi:24,rudder:0,luff:0,force:"back",twa:6,fwd:0,drift:0.4,
        call:"反打前帆 Back the jib",sub:"前帆繚繩不換邊，把後角拉到上風側（左舷）固定",
        text:"故意不放舊邊的前帆繚繩（或把後角拉到上風側），風直接吹在前帆的迎風面上，整面帆像一面牆把船頭推向下風（橘色箭頭）。這就是 backing：用風推船頭，不靠舵。"},
-      {h:32,boom:6,jib:-1,rudder:0,luff:0,force:"back",twa:32,fwd:0.6,drift:0.5,
+      {h:32,boom:6,jib:-1,jibPhi:24,rudder:0,luff:0,force:"back",twa:32,fwd:0.6,drift:0.5,
        call:"船頭被推離風向",sub:"真風角打開到約 30°，船開始有速度",
        text:"船頭被推離風眼，真風角逐漸打開。等角度夠了、帆能重新吃風，就放開反打的繚繩、換到下風側收緊。"},
-      {h:45,boom:10,jib:1,rudder:0,luff:0,force:"none",twa:45,fwd:3.8,drift:0.2,
+      {h:45,boom:10,jib:1,jibPhi:11,rudder:0,luff:0,force:"none",twa:45,fwd:3.8,drift:0.2,
        call:"放開反打，航行出去",sub:"前帆換到下風側收緊，Close Hauled",
        text:"脫困完成。同樣原理也用在：換舷卡住時暫留舊繩推船頭過風眼（雙體船常用）、接近浮標或停船時反打減速推頭，以及下一步的頂風停留——先學會 backing，heave-to 就只差主帆與舵的配合。"}]},
     heave:{name:"頂風停留 Heave-to",steps:[
-      {h:-45,boom:-10,jib:-1,rudder:0,luff:0,force:"none",twa:45,fwd:4.6,drift:0.2,
+      {h:-45,boom:-10,jib:-1,jibPhi:11,rudder:0,luff:0,force:"none",twa:45,fwd:4.6,drift:0.2,
        call:"Ready about!",sub:"先在 Close Hauled 航行（右舷受風），準備換舷",
        text:"從緊航開始。口令照常：Ready about! → Ready! → Lee-ho!（Helms a-lee 為同義講法）。差別只在前帆手：這次不放繩。"},
-      {h:0,boom:0,jib:-1,rudder:0,luff:1,force:"none",twa:0,fwd:1.2,drift:0.3,
+      {h:0,boom:0,jib:-1,jibPhi:11,rudder:0,luff:1,force:"none",twa:0,fwd:1.2,drift:0.3,
        call:"Lee-ho! 船頭過風眼",sub:"前帆繚繩不放——後角留在原來的左舷",
        text:"船頭穿過風眼，主帆自動換到右舷；但前帆繚繩沒放，後角被固定在左舷。換完舷後左舷變成上風側，前帆就成了反打狀態。"},
-      {h:50,boom:34,jib:-1,rudder:-1,luff:0,force:"balance",twa:50,fwd:1.4,drift:0.8,
+      {h:50,boom:34,jib:-1,jibPhi:20,rudder:-1,luff:0,force:"balance",twa:50,fwd:1.4,drift:0.8,
        call:"主帆放鬆＋舵打向上風",sub:"舵柄推向下風（右舷）、舵輪轉向上風（左舷），固定住",
        text:"三個動作同時成立：①前帆反打，把船頭推向下風；②主帆繚繩放鬆，橫桿放出、主帆半失風，只剩少量推力；③舵打向上風並固定（圖中舵葉偏左舷、舵柄在右舷），水流把船尾推向下風、船頭轉向上風。注意舵柄與舵輪方向相反，講法不要混。"},
-      {h:55,boom:36,jib:-1,rudder:-1,luff:0,force:"balance",driftArrow:1,slick:1,twa:55,fwd:1.0,drift:1.0,
+      {h:55,boom:36,jib:-1,jibPhi:20,rudder:-1,luff:0,force:"balance",driftArrow:1,slick:1,twa:55,fwd:1.0,drift:1.0,
        call:"平衡停留 Fore-reaching",sub:"真風角約 55°，緩慢前進＋向下風橫漂",
        text:"反打前帆推船頭向下風、主帆與舵把船頭轉向上風，兩股力矩平衡，船自己維持約 50–60° 真風角，不用一直操舵。船以約 1 節緩慢前進（fore-reaching）並向下風橫漂，上風側形成亂流帶（slick），浪被壓平、船身安靜。休息、用餐、等候、縮帆或惡劣天氣減速都用它；先確認下風有足夠漂移空間。"},
-      {h:45,boom:10,jib:1,rudder:0,luff:0,force:"none",twa:45,fwd:4.2,drift:0.2,
+      {h:45,boom:10,jib:1,jibPhi:11,rudder:0,luff:0,force:"none",twa:45,fwd:4.2,drift:0.2,
        call:"解除停留 Sail away",sub:"放反打繚繩、收主帆、舵回正",
        text:"解除順序：放開反打的前帆繚繩、把前帆換到下風側收緊，主帆繚繩收回，舵回正，船就回到 Close Hauled 航行。先看好下風淨空再解除，不要在礙航物上風側太近處停留。"}]}
   };
@@ -1519,7 +1525,10 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     el("path",{d:`M${C.x} ${C.y-8} Q${(C.x+boomEnd.x)/2+lee*13*Math.cos(br)} ${(C.y-8+boomEnd.y)/2+13*Math.sin(br)} ${boomEnd.x} ${boomEnd.y} L${C.x} ${C.y-8} Z`,fill:"rgba(232,118,45,.30)",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":st.luff?"7 6":""},boat);
     el("line",{x1:C.x,y1:C.y-8,x2:boomEnd.x,y2:boomEnd.y,stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},boat);
     // 前帆（前角固定船頭；後角側由 jib 決定，帆腹凸向下風）
-    const clew={x:C.x+st.jib*58,y:C.y+2};
+    // 前帆 jib：下緣長度固定（約 1.02J），後角在桅桿站位附近不越桅；
+    // 緊航張角小，反打時拉到上風側張角較大（jibPhi 依步驟）
+    const jibPhi=(st.jibPhi||0)*Math.PI/180,jibFoot=90;
+    const clew={x:C.x+st.jib*jibFoot*Math.sin(jibPhi),y:C.y-96+jibFoot*Math.cos(jibPhi)};
     const bulge=(st.jib===0?0:(st.force==="back"||st.force==="balance"?1:st.jib))*10;
     el("path",{d:`M${C.x} ${C.y-96} L${C.x} ${C.y-8} Q${(C.x+clew.x)/2+bulge} ${(C.y-8+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+bulge} ${(C.y-96+clew.y)/2+8} ${C.x} ${C.y-96} Z`,fill:"rgba(14,124,156,.34)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":st.luff?"7 6":""},boat);
     el("line",{x1:C.x,y1:C.y-94,x2:C.x,y2:C.y-8,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"4 4"},boat);
@@ -1563,7 +1572,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     (function frame(t){
       const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
       const mix={...st};
-      ["h","boom","jib","rudder"].forEach(key=>{mix[key]=from[key]+(st[key]-from[key])*e;});
+      ["h","boom","jib","jibPhi","rudder"].forEach(key=>{mix[key]=(from[key]||0)+((st[key]||0)-(from[key]||0))*e;});
       draw(mix);
       if(k<1)requestAnimationFrame(frame);else{cur={...st};draw(cur);}
     })(t0);

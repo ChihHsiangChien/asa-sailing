@@ -1111,7 +1111,7 @@ export function createVessel(heelGroup) {
   // Reusable scratch vectors (zero per-frame heap allocations)
   const _yAxis = new THREE.Vector3(0, 1, 0);
   const _luffVec = forestayTop.clone().sub(jibOrigin);
-  const _clewLocal = new THREE.Vector3(0, 1.25, 4.95);
+  const _clewLocal = new THREE.Vector3(0, 0.55, 5.35); // jib 後角在桅桿附近（LP/J≈92%），繚繩/捲帆/高亮都跟隨此點
   const _boomEnd = new THREE.Vector3();
   const _jibClewScratch = new THREE.Vector3();
 

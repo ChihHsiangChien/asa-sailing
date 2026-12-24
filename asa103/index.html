@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6v34H14zm4 8 16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6L14 40L34 38Z M36 14l16 26H36zM10 46h44l-8 8H18z' fill='%230e7c9c'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ASA 103 Coastal Cruising — Standard Guide &amp; Flashcards</title>
 <meta name="description" content="ASA 103 Coastal Cruising standard guide (53 elements, bilingual English/Chinese), progress checklist and terminology flashcards.">
@@ -214,7 +214,8 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 <body>
 <header>
   <svg viewBox="0 0 320 170" role="img" aria-label="Sailboat illustration">
-    <path d="M160 12 L160 118 L96 118 Z" fill="#0e7c9c"/>
+    <path d="M162 14 L86 124 L172 120 Z" fill="#0e7c9c"/>
+    <path d="M162 12 L86 126" fill="none" stroke="#5b7482" stroke-width="2"/>
     <path d="M170 30 L170 118 L232 118 Z" fill="#e8762d"/>
     <rect x="157" y="8" width="5" height="116" rx="2" fill="#17323f"/>
     <path d="M78 128 L246 128 L224 150 L102 150 Z" fill="#0b4f6c"/>
@@ -266,6 +267,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
       <svg class="diagram" viewBox="0 0 360 190" role="img" aria-label="帆組合示意">
         <path d="M0 158 q22-9 45 0 t45 0 t45 0 t45 0 t45 0 t45 0 t45 0 t45 0" fill="none" stroke="#0e7c9c" stroke-width="3.5" stroke-linecap="round"/>
         <g id="wxBoat">
+          <path d="M184 24 L250 138" fill="none" stroke="#5b7482" stroke-width="2"/>
           <path id="wxMain" fill="#0e7c9c" opacity="0.92"/>
           <path id="wxJib" fill="#e8762d" opacity="0.92"/>
           <rect x="178" y="18" width="4" height="122" rx="2" fill="#17323f"/>
@@ -670,15 +672,16 @@ function choiceWire(box,opts,answer,fb,why){
   const wind=$('#wxWind'), out=$('#wxWindOut'), adv=$('#wxAdvice'), heel=$('#wxHeel');
   function sail(){
     const w=+wind.value; out.textContent=w+' 節';
-    let mainH, jibW, txt, heelDeg;
-    if(w<10){mainH=118;jibW=64;heelDeg=Math.round(w*1.2);txt='<strong>輕風：全幅主帆＋最大合適的熱那亞前帆（genoa）。</strong>帆腹可放深一點增加動力，船員重量往下風側幫助帆形。';}
-    else if(w<17){mainH=118;jibW=54;heelDeg=Math.round(8+w*0.7);txt='<strong>中風：全幅主帆＋工作前帆。</strong>側傾與迎風舵壓（weather helm）變大時，先放旅行器（traveler）、拉平帆形。';}
-    else if(w<22){mainH=96;jibW=42;heelDeg=Math.round(14+w*0.35);txt='<strong>縮帆第一段（Reef 1）＋前帆捲小。</strong>在動力過強之前就縮，不要等船被壓到失控。';}
-    else if(w<28){mainH=76;jibW=30;heelDeg=Math.round(16+w*0.3);txt='<strong>縮帆第二段（Reef 2）＋小前帆。</strong>船員穿安全帶扣繫繩，甲板散物固定，考慮避風港。';}
-    else{mainH=58;jibW=0;heelDeg=24;txt='<strong>暴風帆或只用縮小的主帆，並認真考慮不出航／進避風港／頂風停船（heave-to）。</strong>小船注意報約 18–33 節、烈風警報 34–47 節（美國常用定義，依地區而異）。';}
+    let mainH, clew, txt, heelDeg;
+    // 前帆 jib：前角固定船頭、帆頭在前支索上端；捲帆靠後角前移／上移縮小（LP/J 輕風約 95%）
+    if(w<10){mainH=118;clew=[172,136];heelDeg=Math.round(w*1.2);txt='<strong>輕風：全幅主帆＋全幅工作前帆（jib）。</strong>帆腹可放深一點增加動力，船員重量往下風側幫助帆形。';}
+    else if(w<17){mainH=118;clew=[182,130];heelDeg=Math.round(8+w*0.7);txt='<strong>中風：全幅主帆＋工作前帆（jib）。</strong>側傾與迎風舵壓（weather helm）變大時，先放旅行器（traveler）、拉平帆形。';}
+    else if(w<22){mainH=96;clew=[194,122];heelDeg=Math.round(14+w*0.35);txt='<strong>縮帆第一段（Reef 1）＋前帆捲小。</strong>在動力過強之前就縮，不要等船被壓到失控。';}
+    else if(w<28){mainH=76;clew=[206,114];heelDeg=Math.round(16+w*0.3);txt='<strong>縮帆第二段（Reef 2）＋小前帆。</strong>船員穿安全帶扣繫繩，甲板散物固定，考慮避風港。';}
+    else{mainH=58;clew=null;heelDeg=24;txt='<strong>暴風帆或只用縮小的主帆，並認真考慮不出航／進避風港／頂風停船（heave-to）。</strong>小船注意報約 18–33 節、烈風警報 34–47 節（美國常用定義，依地區而異）。';}
     const top=140-mainH;
     $('#wxMain').setAttribute('d','M180 '+top+' L180 140 L'+(180-mainH*0.55)+' 140 Z');
-    $('#wxJib').setAttribute('d', jibW?('M186 '+(top+16)+' L186 140 L'+(186+jibW)+' 140 Z'):'M186 140 L186 140 L186 140 Z');
+    $('#wxJib').setAttribute('d', clew?('M184 24 L250 138 L'+clew[0]+' '+clew[1]+' Z'):'M250 138 L250 138 L250 138 Z');
     $('#wxBoat').setAttribute('transform','rotate('+Math.min(heelDeg,26)+' 180 150)');
     heel.textContent='預估側傾約 '+Math.min(heelDeg,26)+'°';
     adv.innerHTML=txt;
@@ -738,7 +741,7 @@ function choiceWire(box,opts,answer,fb,why){
       +'<line x1="0" y1="'+water+'" x2="360" y2="'+water+'" stroke="#0e7c9c" stroke-width="2.5"/>'
       +'<path d="M'+anchorX+' '+seabed+' q-4-14 6-20 M'+anchorX+' '+seabed+' q10-4 14-14 M'+anchorX+' '+seabed+' q-12-2-16-12" fill="none" stroke="#17323f" stroke-width="4" stroke-linecap="round"/>'
       +'<path d="M'+anchorX+' '+(seabed-16)+' Q '+((anchorX+bowX)/2)+' '+(seabed-34)+' '+bowX+' '+bowY+'" fill="none" stroke="'+(cls==='bad'?'#c0392b':'#17323f')+'" stroke-width="3"/>'
-      +'<g transform="translate('+boatX+' '+bowY+')"><path d="M-58 14 L14 14 L2 30 L-44 30 Z" fill="#0b4f6c"/><rect x="-34" y="-38" width="4" height="52" fill="#17323f"/><path d="M-30 -36 L-30 12 L6 12 Z" fill="#0e7c9c" opacity="0.85"/></g>'
+      +'<g transform="translate('+boatX+' '+bowY+')"><path d="M-58 14 L14 14 L2 30 L-44 30 Z" fill="#0b4f6c"/><rect x="-34" y="-38" width="4" height="52" fill="#17323f"/><path d="M-32 -38 L10 13 M-32 -38 L-56 13" fill="none" stroke="#5b7482" stroke-width="2"/></g>'
       +'<text x="14" y="24" font-size="14" font-weight="800" fill="#0b4f6c">水深＋乾舷 '+d+' ft</text>'
       +'<text x="14" y="198" font-size="14" font-weight="800" fill="#7a5c1e">海床（沙泥底佳）</text>'
       +'<text x="14" y="44" font-size="14" font-weight="800" fill="'+(cls==='bad'?'#c0392b':'#0f5c3d')+'">'+verdict+' '+scope.toFixed(1)+':1</text>';
@@ -958,24 +961,37 @@ function choiceWire(box,opts,answer,fb,why){
   const svg=$('#mobSvg');
   const DATA={
     power:{label:'動力救援',steps:[
-      ['大喊「人員落水！」拋出浮具，指定專人盯住落水者不移開視線，記錄位置。',180,150,-90],
-      ['減速並轉向，螺旋槳遠離落水者；不要在落水者附近大角度急轉。',120,128,-40],
-      ['繞到落水者的下風側，逆風或逆流緩慢接近，控制速度。',196,96,180],
-      ['在落水者旁停住，引擎空檔（接近時熄火更安全），拋繩或伸船鉤固定。',196,66,180],
-      ['用登船梯、平台或救援吊帶（Lifesling）加絞盤把人救回，檢查受傷與失溫。',176,62,180]]},
+      ['大喊「人員落水！」拋出浮具，指定專人盯住落水者不移開視線，記錄位置。',180,150,-90,null],
+      ['減速並轉向，螺旋槳遠離落水者；不要在落水者附近大角度急轉。',120,128,-40,null],
+      ['繞到落水者的下風側，逆風或逆流緩慢接近，控制速度。',196,96,180,null],
+      ['在落水者旁停住，引擎空檔（接近時熄火更安全），拋繩或伸船鉤固定。',196,66,180,null],
+      ['用登船梯、平台或救援吊帶（Lifesling）加絞盤把人救回，檢查受傷與失溫。',176,62,180,null]]},
     fig8:{label:'帆航 8 字法',steps:[
-      ['大喊、拋浮具、專人盯住。維持原航向先駛離一段距離，不要立刻迎風轉向卡住。',120,168,-55],
-      ['轉到寬側風（broad reach）駛離，拉開足夠距離準備繞回。',86,110,-15],
-      ['順風換舷（jibe）轉向，口令清楚，橫桿受控換邊。',128,64,55],
-      ['以近側風（close reach）慢速接近落水者，帆可隨時放鬆減速。',196,70,140],
-      ['迎風轉向在落水者下風側停住（luff to stop），固定並救回船上。',176,64,180]]},
+      ['大喊、拋浮具、專人盯住。維持原航向先駛離一段距離，不要立刻迎風轉向卡住。',120,168,-55,[-1,10,-1,12]],
+      ['轉到寬側風（broad reach）駛離，拉開足夠距離準備繞回。',86,110,-15,[-1,55,-1,38]],
+      ['順風換舷（jibe）轉向，口令清楚，橫桿受控換邊。',128,64,55,[1,55,1,38]],
+      ['以近側風（close reach）慢速接近落水者，帆可隨時放鬆減速。',196,70,140,[1,25,1,20]],
+      ['迎風轉向在落水者下風側停住（luff to stop），固定並救回船上。',176,64,180,[1,8,1,10]]]},
     quick:{label:'帆航快速停船法',steps:[
-      ['大喊、拋浮具、專人盯住。立刻迎風轉向並換舷，前帆不換邊形成反帆（backed jib）。',180,150,-90],
-      ['主帆放鬆、舵打向上風，進入頂風停船（heave-to），船在落水者附近慢下來。',196,116,-55],
-      ['評估距離：太遠就解開反帆、繞一小圈再接近；不要失去落水者位置。',222,88,20],
-      ['以近側風慢速滑向落水者，速度用主帆繚繩控制。',206,68,150],
-      ['在落水者旁停住，固定並救回；懷疑失溫時盡量水平吊升。',176,62,180]]}
+      ['大喊、拋浮具、專人盯住。立刻迎風轉向並換舷，前帆不換邊形成反帆（backed jib）。',180,150,-90,[-1,35,1,22]],
+      ['主帆放鬆、舵打向上風，進入頂風停船（heave-to），船在落水者附近慢下來。',196,116,-55,[-1,42,1,22]],
+      ['評估距離：太遠就解開反帆、繞一小圈再接近；不要失去落水者位置。',222,88,20,[-1,25,-1,20]],
+      ['以近側風慢速滑向落水者，速度用主帆繚繩控制。',206,68,150,[1,20,1,16]],
+      ['在落水者旁停住，固定並救回；懷疑失溫時盡量水平吊升。',176,62,180,[1,8,1,10]]]}
   };
+  /* 兩面帆俯視：主帆在桅桿後、前帆 jib 後角在桅桿附近不與主帆重疊；
+     cfg=[主帆側,橫桿放出角,前帆後角側,前帆張角]，null=動力救援收帆；
+     前帆與主帆不同側＝反打前帆（backed jib） */
+  function sails(cfg){
+    if(!cfg)return '<rect x="-6" y="-14" width="12" height="26" rx="4" fill="#ffffff" opacity="0.85"/><circle cx="0" cy="-6" r="2.4" fill="#17323f"/>';
+    var ms=cfg[0],br=cfg[1]*Math.PI/180,js=cfg[2],jp=cfg[3]*Math.PI/180;
+    var bx=ms*23*Math.sin(br),by=-6+23*Math.cos(br);
+    var cx=js*24.5*Math.sin(jp),cy=-30+24.5*Math.cos(jp);
+    return '<path d="M0 -30 L0 -6 Q'+(cx/2+js*3)+' '+((-6+cy)/2)+' '+cx.toFixed(1)+' '+cy.toFixed(1)+' Q'+(cx/2+js*2.5)+' '+((-30+cy)/2+3)+' 0 -30 Z" fill="#7fc6de" stroke="#0e7c9c" stroke-width="1.4"/>'
+      +'<path d="M0 -6 Q'+((bx/2)+ms*8*Math.cos(br)).toFixed(1)+' '+(((-6+by)/2)-8*Math.sin(br)).toFixed(1)+' '+bx.toFixed(1)+' '+by.toFixed(1)+' L0 -6 Z" fill="#f5b26b" stroke="#c75b16" stroke-width="1.4"/>'
+      +'<path d="M0 -6 L'+bx.toFixed(1)+' '+by.toFixed(1)+'" stroke="#17323f" stroke-width="3" stroke-linecap="round"/>'
+      +'<circle cx="0" cy="-6" r="2.4" fill="#17323f"/>';
+  }
   function draw(){
     const d=DATA[mode], st=d.steps[step];
     const pts=d.steps.slice(0,step+1).map(s=>s[1]+','+s[2]).join(' ');
@@ -984,7 +1000,8 @@ function choiceWire(box,opts,answer,fb,why){
       +'<path d="M36 14 L36 52" stroke="#e8762d" stroke-width="4" marker-end="url(#mobArr)"/><text x="46" y="36" font-size="14" font-weight="800" fill="#e8762d">真風</text>'
       +(step>0?'<polyline points="'+pts+'" fill="none" stroke="#0e7c9c" stroke-width="3.5" stroke-dasharray="8 5"/>':'')
       +'<circle cx="196" cy="52" r="9" fill="#e8762d" stroke="#fff" stroke-width="3"/><text x="212" y="57" font-size="14" font-weight="800" fill="#c2551a">落水者</text>'
-      +'<g transform="translate('+st[1]+' '+st[2]+') rotate('+st[3]+')"><path d="M0 -32 C7 -24 11.5 -12 12 0 C12.3 10 11 20 9.5 28 L-9.5 28 C-11 20 -12.3 10 -12 0 C-11.5 -12 -7 -24 0 -32 Z" fill="#0b4f6c"/><path d="M0 -27 C5.5 -20 9 -11 9.4 0 C9.6 9 8.6 18 7.4 24.5 L-7.4 24.5 C-8.6 18 -9.6 9 -9.4 0 C-9 -11 -5.5 -20 0 -27 Z" fill="#eaf4f8"/><path d="M0 -24 L0 14 L15 14 Z" fill="#fff" opacity="0.92" stroke="#5b7482" stroke-width="1.2"/><circle cx="0" cy="-6" r="2.4" fill="#17323f"/></g>';
+      +'<g transform="translate('+st[1]+' '+st[2]+') rotate('+st[3]+')"><path d="M0 -32 C7 -24 11.5 -12 12 0 C12.3 10 11 20 9.5 28 L-9.5 28 C-11 20 -12.3 10 -12 0 C-11.5 -12 -7 -24 0 -32 Z" fill="#0b4f6c"/><path d="M0 -27 C5.5 -20 9 -11 9.4 0 C9.6 9 8.6 18 7.4 24.5 L-7.4 24.5 C-8.6 18 -9.6 9 -9.4 0 C-9 -11 -5.5 -20 0 -27 Z" fill="#eaf4f8"/>'+sails(st[4])+'</g>'
+      +(st[4]&&st[4][0]!==st[4][2]?'<text x="'+(st[1]+36)+'" y="'+(st[2]-16)+'" font-size="14" font-weight="800" fill="#c2551a">反打前帆</text>':'');
     $('#mobStep').innerHTML='<strong>'+d.label+' 步驟 '+(step+1)+'：</strong>'+st[0];
     $('#mobStepInfo').textContent='步驟 '+(step+1)+' / '+d.steps.length;
   }
@@ -1002,8 +1019,8 @@ function choiceWire(box,opts,answer,fb,why){
     var sail='';
     if(boomSide){
       var s=boomSide;
-      sail='<path d="M0 -30 L0 -4 L'+(15*s)+' 8 Z" fill="#ffffff" opacity="0.92" stroke="#5b7482" stroke-width="1.2"/>' /* 前帆：前角在船頭 */
-        +'<path d="M0 -6 Q'+(13*s)+' 2 '+(22*s)+' 16 L0 12 Z" fill="#ffffff" opacity="0.92" stroke="#5b7482" stroke-width="1.2"/>' /* 主帆 */
+      sail='<path d="M0 -30 L0 -5 Q'+(8*s)+' -6 '+(12*s)+' -6 Q'+(7*s)+' -18 0 -30 Z" fill="#7fc6de" stroke="#0e7c9c" stroke-width="1.2"/>' /* 前帆 jib：前角在船頭、後角在桅桿站位，不與主帆重疊 */
+        +'<path d="M0 -6 Q'+(18*s)+' 0 '+(22*s)+' 15 L0 -6 Z" fill="#f5b26b" stroke="#c75b16" stroke-width="1.2"/>' /* 主帆（帆腹凸向下風側） */
         +'<path d="M0 -4 L'+(23*s)+' 17" stroke="#17323f" stroke-width="3" stroke-linecap="round"/>' /* 橫桿在下風側 */
         +'<circle cx="0" cy="-5" r="2.6" fill="#17323f"/>'; /* 桅桿 */
     }else{
