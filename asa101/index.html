@@ -373,7 +373,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 /* 風向指示帶 telltale */
 #ttSvg{height:330px;width:auto;margin:0 auto}
 .tt-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:800;margin-top:6px}
-.tt-legend i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.tt-legend i{display:inline-block;width:22px;height:2.5px;border-radius:2px;vertical-align:middle;margin-right:6px}
 #telltale .status{margin-top:2px}
 @media(max-width:759px){
   #ttSvg{height:202px}
@@ -1183,8 +1183,8 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
       const cx=x+dirx*len*t+px*(w+curl*t*t),cy=y+diry*len*t+py*(w+curl*t*t);
       d+=` L${cx.toFixed(1)} ${cy.toFixed(1)}`;
     }
-    el("path",{d,fill:"none",stroke:color,"stroke-width":6.5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
-    el("circle",{cx:x,cy:y,r:3.4,fill:color},g);
+    el("path",{d,fill:"none",stroke:color,"stroke-width":1.7,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+    el("circle",{cx:x,cy:y,r:1.8,fill:color},g);
   }
   function draw(now){
     const c=calc(),t=now/1000;
