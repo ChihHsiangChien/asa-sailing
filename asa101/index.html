@@ -333,6 +333,26 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 .term-speak svg{width:15px;height:15px;vertical-align:-2px;margin-left:2px;pointer-events:none}
 .speak-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17323f;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .guide-item h4 .speak-btn{width:40px;height:40px;min-width:40px}
+
+/* 真風視風雙模式 */
+#apparent .seg{margin:0 0 10px}
+#apparent .readouts6 .readout span{font-size:11.5px}
+@media(max-width:759px){
+  #apparentSvg{height:228px}
+  #apparent .slider-row{grid-template-columns:152px 1fr}
+  #apparentNote{max-height:58px}
+  #apparent .seg button{font-size:14.5px;padding:6px 4px}
+  #apparent .readout{padding:5px 2px}
+  #apparent .readout b{font-size:17px}
+}
+@media(min-width:600px) and (max-height:500px){
+  #apparent .seg{margin:0 0 6px}
+  #apparent .seg button{font-size:14px}
+  #apparentSvg{height:126px}
+  #apparent .readout{padding:3px 2px}
+  #apparent .readout b{font-size:15px}
+  #apparent .readout b{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -387,14 +407,22 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 
 <section id="apparent">
   <h2>真風與視風（True / Apparent Wind）</h2>
-  <p class="lead">重點觀念：視風＝真風－船速（向量相減）。船一動，你感受到的就不是真風，而是合成的視風。拉三個滑桿，看視風角如何被船速「拉」向船頭；箭頭長度與風速成比例，綠色虛線是船速向量。</p>
-  <div class="card split">
+  <p class="lead">真風固定從上方吹來，拖曳船身或拉滑桿改變船首向，看船速與視風如何隨航向變化（船速為教學近似極座標，非特定船型數據）。TWA（True Wind Angle，真風角）、AWA（Apparent Wind Angle，視風角）、AWS（Apparent Wind Speed，視風速）、VMG（Velocity Made Good，往目標方向的有效速度）。</p>
+  <div class="card">
+    <div class="seg" role="group" aria-label="真風與視風模式">
+      <button type="button" id="apModeHeading" class="active" aria-pressed="true">改變船向（真風固定）</button>
+      <button type="button" id="apModeVector" aria-pressed="false">向量分解</button>
+    </div>
+    <div class="split">
     <div>
-      <div class="svgbox"><svg id="apparentSvg" viewBox="0 0 520 420" role="img" aria-label="真風視風向量圖"></svg></div>
-      <div class="readouts">
-        <div class="readout"><b id="roTwa">–</b><span>真風角 TWA（True Wind Angle）</span></div>
-        <div class="readout"><b id="roAwa">–</b><span>視風角 AWA（Apparent Wind Angle）</span></div>
-        <div class="readout"><b id="roAws">–</b><span>視風速 AWS（Apparent Wind Speed，節）</span></div>
+      <div class="svgbox"><svg id="apparentSvg" viewBox="0 0 520 420" role="img" aria-label="真風視風圖：真風固定從上方吹來，可拖曳船身改變船首向"></svg></div>
+      <div class="readouts readouts6">
+        <div class="readout"><b id="roHeading">–</b><span>船首向（相對真風）</span></div>
+        <div class="readout"><b id="roTwa">–</b><span>真風角 TWA</span></div>
+        <div class="readout"><b id="roBoat">–</b><span>船速（節）</span></div>
+        <div class="readout"><b id="roAwa">–</b><span>視風角 AWA</span></div>
+        <div class="readout"><b id="roAws">–</b><span>視風速 AWS（節）</span></div>
+        <div class="readout"><b id="roVmg">–</b><span id="roVmgLabel">VMG 有效速度（節）</span></div>
       </div>
     </div>
     <div>
@@ -402,17 +430,27 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
         <label>真風速 <span class="val" id="twVal"></span></label>
         <input type="range" id="twSpeed" min="0" max="25" step="0.5" value="12" aria-label="真風速（節）">
       </div>
-      <div class="slider-row">
-        <label>船速 <span class="val" id="boatVal"></span></label>
-        <input type="range" id="boatSpeed" min="0" max="10" step="0.5" value="5" aria-label="船速（節）">
-        <div class="hint">船速拉到 0：視風＝真風（靜止時兩者相同）。</div>
+      <div id="headingControls">
+        <div class="slider-row">
+          <label>船首向 <span class="val" id="headingVal"></span></label>
+          <input type="range" id="headingAngle" min="-180" max="180" step="1" value="45" aria-label="船首向相對真風角度（0度正對真風，負值船頭偏左、正值偏右）">
+          <div class="hint">0°＝船頭正對真風（禁航區）；也可以直接拖曳圖上的船身轉向。±45° 緊航、±90° 側風、±180° 正順風。</div>
+        </div>
       </div>
-      <div class="slider-row">
-        <label>航向真風角 <span class="val" id="twaVal"></span></label>
-        <input type="range" id="twaAngle" min="-180" max="180" step="1" value="45" aria-label="航向相對真風角度（正值風從右舷、負值風從左舷）">
-        <div class="hint">正值風從右舷來、負值風從左舷來；45°＝Close Hauled 附近，±180°＝正順風。</div>
+      <div id="vectorControls" hidden>
+        <div class="slider-row">
+          <label>船速 <span class="val" id="boatVal"></span></label>
+          <input type="range" id="boatSpeed" min="0" max="10" step="0.5" value="5" aria-label="船速（節）">
+          <div class="hint">船速拉到 0：視風＝真風（靜止時兩者相同）。</div>
+        </div>
+        <div class="slider-row">
+          <label>航向真風角 <span class="val" id="twaVal"></span></label>
+          <input type="range" id="twaAngle" min="-180" max="180" step="1" value="45" aria-label="航向相對真風角度（正值風從右舷、負值風從左舷）">
+          <div class="hint">正值風從右舷來、負值風從左舷來；45°＝Close Hauled 附近，±180°＝正順風。視風＝真風－船速（向量相減），綠色虛線是船速向量。</div>
+        </div>
       </div>
       <div class="note" id="apparentNote" aria-live="polite"></div>
+    </div>
     </div>
   </div>
 </section>
@@ -938,7 +976,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   function arrow(x1,y1,x2,y2,color,w,dash){
     el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w,"stroke-linecap":"round","stroke-dasharray":dash||""},forces);
     const a=Math.atan2(y2-y1,x2-x1);
-    el("path",{d:`M${x2} ${y2} L${x2-15*Math.cos(a-.45)} ${y2-15*Math.sin(a-.45)} L${x2-15*Math.cos(a+.45)} ${y2-15*Math.sin(a+.45)} Z`,fill:color},forces);
+    el("path",{d:`M${x2} ${y2} L${x2-18*Math.cos(a-.5)} ${y2-18*Math.sin(a-.5)} L${x2-18*Math.cos(a+.5)} ${y2-18*Math.sin(a+.45)} Z`,fill:color},forces);
   }
   function flabel(x,y,t,color){
     const e=el("text",{x:x,y:y,"font-size":16,"font-weight":900,fill:color,style:"paint-order:stroke;stroke:#f2fafd;stroke-width:4"},forces);
@@ -994,74 +1032,192 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
 })();
 
 
-/* ---------- 真風與視風向量 ---------- */
+/* ---------- 真風與視風：改變船向（預設）／向量分解 ---------- */
 (function(){
-  const svg=$("#apparentSvg"),C={x:260,y:238};
+  const svg=$("#apparentSvg"),C={x:260,y:232};
   el("rect",{x:0,y:0,width:520,height:420,fill:"#eaf6fb"},svg);
-  for(let i=0;i<6;i++)el("path",{d:`M${16+i*88} 392 q20 -9 40 0 q20 9 40 0`,fill:"none",stroke:"#9fd3e4","stroke-width":3,"stroke-linecap":"round"},svg);
+  for(let i=0;i<6;i++)el("path",{d:`M${16+i*88} 398 q20 -9 40 0 q20 9 40 0`,fill:"none",stroke:"#9fd3e4","stroke-width":3,"stroke-linecap":"round"},svg);
   const dyn=el("g",{},svg);
-  function arrow(x1,y1,x2,y2,color,w){
-    el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w,"stroke-linecap":"round"},dyn);
+  let mode="heading"; // 預設：真風固定從上方、改變船向
+  function arrow(g,x1,y1,x2,y2,color,w,dash){
+    el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w,"stroke-linecap":"round","stroke-dasharray":dash||""},g);
     const a=Math.atan2(y2-y1,x2-x1);
-    el("path",{d:`M${x2} ${y2} L${x2-16*Math.cos(a-.45)} ${y2-16*Math.sin(a-.45)} L${x2-16*Math.cos(a+.45)} ${y2-16*Math.sin(a+.45)} Z`,fill:color},dyn);
+    el("path",{d:`M${x2} ${y2} L${x2-20*Math.cos(a-.5)} ${y2-20*Math.sin(a-.5)} L${x2-20*Math.cos(a+.5)} ${y2-20*Math.sin(a+.5)} Z`,fill:color},g);
   }
-  function label(x,y,t,color,size){
-    const e=el("text",{x:x,y:y,"text-anchor":"middle","font-size":size||17,"font-weight":900,fill:color,style:"paint-order:stroke;stroke:#eaf6fb;stroke-width:4"},dyn);
+  function label(g,x,y,t,color,size,anchor){
+    const e=el("text",{x:x,y:y,"text-anchor":anchor||"middle","font-size":size||17,"font-weight":900,fill:color,style:"paint-order:stroke;stroke:#eaf6fb;stroke-width:4"},g);
     e.textContent=t;return e;
+  }
+  // 教學近似極座標：真風 12 節時各真風角的船速（節），非特定船型數據
+  const POLAR=[[0,0],[30,0],[40,2.2],[45,4.6],[60,5.6],[75,6.2],[90,6.6],[110,6.5],[135,6.1],[150,5.6],[165,5.0],[180,4.6]];
+  function polarSpeed(atwa,vt){
+    if(vt<=0)return 0;
+    let base=0;
+    for(let i=1;i<POLAR.length;i++){
+      if(atwa<=POLAR[i][0]){
+        const [a0,v0]=POLAR[i-1],[a1,v1]=POLAR[i];
+        const t=(atwa-a0)/(a1-a0),sm=t*t*(3-2*t); // smoothstep 內插
+        base=v0+(v1-v0)*sm;break;
+      }
+      base=POLAR[POLAR.length-1][1];
+    }
+    return Math.min(7.8,base*Math.sqrt(vt/12));
+  }
+  function pointName(atwa){
+    if(atwa<40)return"禁航區 No-go zone";
+    if(atwa<52)return"緊航 Close Hauled";
+    if(atwa<82)return"前側航行 Close Reach";
+    if(atwa<=102)return"側風航行 Beam Reach";
+    if(atwa<=158)return"後側航行 Broad Reach";
+    return"正順風 Running";
+  }
+  function setReadouts(heading,twa,vs,awa,aws){
+    $("#roHeading").textContent=heading;
+    $("#roTwa").textContent=Math.round(Math.abs(twa))+"°";
+    $("#roBoat").textContent=vs.toFixed(1);
+    $("#roAwa").textContent=Math.round(Math.abs(awa))+"°";
+    $("#roAws").textContent=aws.toFixed(1);
+    const vmg=vs*Math.cos(Math.abs(twa)*Math.PI/180);
+    $("#roVmg").textContent=Math.abs(vmg).toFixed(1);
+    $("#roVmgLabel").textContent=(Math.abs(twa)<=90?"上風 VMG":"下風 VMG")+"（節）";
+  }
+  // 船體＋帆（俯視，船頭朝上繪製，之後整組旋轉）：帆在下風側，前帆前角固定船頭
+  function drawBoat(g,atwa,side){
+    // side：帆所在側（+1 右、-1 左，船身座標）
+    el("path",{d:`M${C.x} ${C.y-88} Q${C.x+30} ${C.y-26} ${C.x+25} ${C.y+64} L${C.x-25} ${C.y+64} Q${C.x-30} ${C.y-26} ${C.x} ${C.y-88} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},g);
+    const luffing=atwa<40;
+    const ease=luffing?4:Math.min(82,(atwa-38)*0.62),sr=ease*Math.PI/180;
+    const boomEnd={x:C.x+side*80*Math.sin(sr),y:C.y-6+80*Math.cos(sr)};
+    el("line",{x1:C.x,y1:C.y-6,x2:boomEnd.x,y2:boomEnd.y,stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round","stroke-dasharray":luffing?"7 6":""},g);
+    const camber=luffing?2:14+Math.min(14,ease*0.18);
+    el("path",{d:`M${C.x} ${C.y-6} Q${(C.x+boomEnd.x)/2+side*camber*Math.cos(sr)} ${(C.y-6+boomEnd.y)/2+camber*Math.sin(sr)} ${boomEnd.x} ${boomEnd.y} L${C.x} ${C.y-6} Z`,fill:"rgba(232,118,45,.30)",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
+    const wing=atwa>=158,js=wing?-side:side;
+    const clew=wing?{x:C.x+js*70,y:C.y-2}:{x:C.x+js*(10+ease*0.68),y:C.y+14-ease*0.32};
+    el("path",{d:`M${C.x} ${C.y-88} L${C.x} ${C.y-6} Q${(C.x+clew.x)/2+js*7} ${(C.y-6+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+js*6} ${(C.y-88+clew.y)/2+8} ${C.x} ${C.y-88} Z`,fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
+    el("circle",{cx:C.x,cy:C.y-6,r:6,fill:"#33586a"},g);
+    el("circle",{cx:C.x,cy:C.y-88,r:4,fill:"#0e7c9c"},g);
+  }
+  function updateHeading(){
+    const vt=+$("#twSpeed").value, th=+$("#headingAngle").value, atwa=Math.abs(th);
+    const vs=polarSpeed(atwa,vt), rad=th*Math.PI/180;
+    // 視風速度向量（螢幕座標，x右 y下）＝真風速度(0,vt)－船速向量
+    const avx=-vs*Math.sin(rad), avy=vt+vs*Math.cos(rad);
+    const aws=Math.hypot(avx,avy);
+    // 視風來向相對船首角（帶號，負＝左舷來風）
+    const twaSigned=-th;
+    const awaSigned=aws<0.01?0:Math.atan2(vt*Math.sin(twaSigned*Math.PI/180),vt*Math.cos(twaSigned*Math.PI/180)+vs)*180/Math.PI;
+    $("#twVal").textContent=vt+" 節";
+    $("#headingVal").textContent=th+"° "+pointName(atwa).split(" ")[0];
+    dyn.innerHTML="";
+    // 禁航區扇形 ±40°（真風來向）
+    const R=196,a1=(-90-40)*Math.PI/180,a2=(-90+40)*Math.PI/180;
+    el("path",{d:`M${C.x} ${C.y} L${C.x+R*Math.cos(a1)} ${C.y+R*Math.sin(a1)} A${R} ${R} 0 0 1 ${C.x+R*Math.cos(a2)} ${C.y+R*Math.sin(a2)} Z`,fill:"rgba(192,57,43,.13)"},dyn);
+    [45,90,135,180,-45,-90,-135].forEach(deg=>{
+      const r=(deg-90)*Math.PI/180;
+      el("line",{x1:C.x,y1:C.y,x2:C.x+R*Math.cos(r),y2:C.y+R*Math.sin(r),stroke:"#cfe2ea","stroke-width":1.5,"stroke-dasharray":"5 5"},dyn);
+      label(dyn,C.x+(R-20)*Math.cos(r),C.y+(R-20)*Math.sin(r)+5,Math.abs(deg)+"°","#5b7482",14);
+    });
+    label(dyn,C.x-78,128,"禁航區","#c0392b",15);
+    // 真風固定從上方吹來（箭頭長度隨真風速）
+    const twLen=26+vt*1.6;
+    [-120,120].forEach(dx=>arrow(dyn,C.x+dx,30,C.x+dx,30+twLen,"#0e7c9c",5));
+    arrow(dyn,C.x,30,C.x,30+twLen,"#0e7c9c",6);
+    label(dyn,C.x,22,"真風（固定從上方）","#0b4f6c",16);
+    // 視風箭頭：尾端＝船心－視風速度向量×比例，箭頭指向船（來向在尾端）
+    const SC=Math.min(7.5,178/Math.max(aws,1));
+    if(aws>0.05){
+      const tail={x:C.x-avx*SC,y:C.y-avy*SC};
+      const ux=avx/aws,uy=avy/aws; // 箭頭停在船身外緣，箭頭不被船遮住
+      arrow(dyn,tail.x,tail.y,C.x-ux*54,C.y-uy*54,"#e8762d",6);
+      label(dyn,tail.x-uy*26,tail.y-14+ux*10,"視風","#c85a17");
+    }
+    // 船速箭頭（綠，沿船首向）
+    if(vs>0.05){
+      const hx=Math.sin(rad),hy=-Math.cos(rad),bl=118+vs*6;
+      arrow(dyn,C.x+hx*94,C.y+hy*94,C.x+hx*bl,C.y+hy*bl,"#1d8a5f",4);
+      label(dyn,C.x+hx*(bl+8)-hy*20,C.y+hy*(bl+8)+hx*20+5,"船速","#1d8a5f",15);
+    }
+    // 船身旋轉 th（正值船頭偏右、風從左舷來，帆在右側）
+    const boat=el("g",{transform:`rotate(${th} ${C.x} ${C.y})`},dyn);
+    drawBoat(boat,atwa,th>=0?1:-1);
+    const bow=label(boat,C.x,C.y-102,"船頭","#0b4f6c",15);
+    bow.setAttribute("transform",`rotate(${-th} ${C.x} ${C.y-102})`);
+    setReadouts(th+"°",atwa,vs,awaSigned,aws);
+    let note;
+    if(vt===0)note="真風速 0：沒有風，船速與視風都是 0。把真風速拉起來再轉船向。";
+    else if(atwa<40)note=`${pointName(atwa)}：船頭太貼風（真風角 ${atwa}°），帆抖動失速（虛線帆形）、船速趨近 0，視風幾乎等於真風。把船頭轉離風到約 45° 以外，船才會走。`;
+    else if(atwa<52)note=`${pointName(atwa)}：真風角 ${atwa}°、船速 ${vs.toFixed(1)} 節，船速把視風拉向船頭，視風角只剩約 ${Math.round(Math.abs(awaSigned))}°、視風速 ${aws.toFixed(1)} 節（比真風強）。頂風比的是上風 VMG，不是船速本身。`;
+    else if(atwa<=102)note=`${pointName(atwa)}：船速最快區間（${vs.toFixed(1)} 節）。視風角約 ${Math.round(Math.abs(awaSigned))}°，比真風角 ${atwa}° 更靠船頭——調帆永遠看視風，不是真風。`;
+    else if(atwa<=158)note=`${pointName(atwa)}：船速 ${vs.toFixed(1)} 節，但船速抵銷一部分真風，視風速降到 ${aws.toFixed(1)} 節。往下風目標看下風 VMG，常比正順風快。`;
+    else note=`${pointName(atwa)}：視風速＝真風速－船速，只剩 ${aws.toFixed(1)} 節，前帆被主帆遮蔽（圖中張到另一邊成蝴蝶帆）。視風越過船尾從橫桿同側來就是 sailing by the lee，極易意外換舷。`;
+    $("#apparentNote").textContent=note;
   }
   function arc(r,deg,color){
     if(Math.abs(deg)<2)return;
     const a=(deg-90)*Math.PI/180;
     el("path",{d:`M${C.x} ${C.y-r} A${r} ${r} 0 ${Math.abs(deg)>180?1:0} ${deg>=0?1:0} ${C.x+r*Math.cos(a)} ${C.y+r*Math.sin(a)}`,fill:"none",stroke:color,"stroke-width":3},dyn);
     const m=(deg/2-90)*Math.PI/180;
-    label(C.x+(r+18)*Math.cos(m),C.y+(r+18)*Math.sin(m)+5,color==="#0e7c9c"?"TWA":"AWA",color,14);
+    label(dyn,C.x+(r+18)*Math.cos(m),C.y+(r+18)*Math.sin(m)+5,color==="#0e7c9c"?"TWA":"AWA",color,14);
   }
-  function update(){
+  function updateVector(){
     const vt=+$("#twSpeed").value, vs=+$("#boatSpeed").value, twa=+$("#twaAngle").value, atwa=Math.abs(twa), side=twa<0?-1:1;
     $("#twVal").textContent=vt+" 節";$("#boatVal").textContent=vs+" 節";$("#twaVal").textContent=atwa+"°（風從"+(twa<0?"左":"右")+"舷）";
     const rad=twa*Math.PI/180;
-    // 視風來向向量（右, 前）= 真風來向分量 + 船速；船速0時視風=真風
     const ax=vt*Math.sin(rad), ay=vt*Math.cos(rad)+vs;
     const aws=Math.hypot(ax,ay);
     const awa=aws<0.01?0:Math.atan2(ax,ay)*180/Math.PI, aawa=Math.abs(awa);
     dyn.innerHTML="";
-    // 船頭方向虛線
     el("line",{x1:C.x,y1:C.y,x2:C.x,y2:C.y-196,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"6 6"},dyn);
-    label(C.x-44,C.y-182,"船頭","#5b7482",15);
-    // 角度弧
+    label(dyn,C.x-44,C.y-182,"船頭","#5b7482",15);
     arc(150,twa,"#0e7c9c");arc(112,awa,"#e8762d");
-    // 箭頭長度與速度成比例（8px/節，上限避免出圖）；尾端位置＝來向向量，
-    // 兩尾端連線即船速向量（視風來向＝真風來向＋船速，首尾相接）
     const SC=Math.min(8,190/Math.max(vt,aws,1));
     const tTail={x:C.x+vt*Math.sin(rad)*SC,y:C.y-vt*Math.cos(rad)*SC};
     const aTail={x:C.x+ax*SC,y:C.y-ay*SC};
-    if(vs>0&&vt>0){el("line",{x1:tTail.x,y1:tTail.y,x2:aTail.x,y2:aTail.y,stroke:"#1d8a5f","stroke-width":4,"stroke-dasharray":"7 5","stroke-linecap":"round"},dyn);
-      label((tTail.x+aTail.x)/2+side*62,(tTail.y+aTail.y)/2+5,"船速","#1d8a5f",15);}
-    if(vt>0){arrow(tTail.x,tTail.y,C.x,C.y,"#0e7c9c",6);
-      label(tTail.x+side*30,tTail.y+18,"真風","#0b4f6c");}
-    if(aws>0.01){arrow(aTail.x,aTail.y,C.x,C.y,"#e8762d",6);
-      label(aTail.x-side*6,aTail.y-14,"視風","#c85a17");}
-    // 船體（俯視，船頭朝上）
-    el("path",{d:`M${C.x} ${C.y-88} Q${C.x+30} ${C.y-26} ${C.x+25} ${C.y+64} L${C.x-25} ${C.y+64} Q${C.x-30} ${C.y-26} ${C.x} ${C.y-88} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},dyn);
-    const ease=atwa<45?6:Math.min(82,(atwa-38)*0.62),sr=ease*Math.PI/180,lee=-side;
-    el("line",{x1:C.x,y1:C.y-6,x2:C.x+lee*80*Math.sin(sr),y2:C.y-6+80*Math.cos(sr),stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round"},dyn);
-    // 前帆：前角在船頭、帆頭在桅桿、後角往下風側（正順風張到另一邊）
-    const wing=atwa>=158,js=wing?side:lee;
-    const clew=wing?{x:C.x+js*70,y:C.y-2}:{x:C.x+js*(10+ease*0.68),y:C.y+14-ease*0.32};
-    el("path",{d:`M${C.x} ${C.y-88} L${C.x} ${C.y-6} Q${(C.x+clew.x)/2+js*7} ${(C.y-6+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+js*6} ${(C.y-88+clew.y)/2+8} ${C.x} ${C.y-88} Z`,fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round"},dyn);
-    el("circle",{cx:C.x,cy:C.y-6,r:6,fill:"#33586a"},dyn);
-    $("#roTwa").textContent=atwa+"°";
-    $("#roAwa").textContent=Math.round(aawa)+"°";
-    $("#roAws").textContent=aws.toFixed(1);
+    if(vs>0&&vt>0){arrow(dyn,tTail.x,tTail.y,aTail.x,aTail.y,"#1d8a5f",4,"7 5");
+      label(dyn,(tTail.x+aTail.x)/2+side*62,(tTail.y+aTail.y)/2+5,"船速","#1d8a5f",15);}
+    if(vt>0){const ux=(C.x-tTail.x)/(vt*SC),uy=(C.y-tTail.y)/(vt*SC);arrow(dyn,tTail.x,tTail.y,C.x-ux*50,C.y-uy*50,"#0e7c9c",6);
+      label(dyn,tTail.x+side*30,tTail.y+18,"真風","#0b4f6c");}
+    if(aws>0.01){const ux=(C.x-aTail.x)/(aws*SC),uy=(C.y-aTail.y)/(aws*SC);arrow(dyn,aTail.x,aTail.y,C.x-ux*50,C.y-uy*50,"#e8762d",6);
+      label(dyn,aTail.x-side*6,aTail.y-14,"視風","#c85a17");}
+    drawBoat(dyn,atwa,-side);
+    setReadouts((twa===0?"0":(twa>0?"風右舷":"風左舷"))+" "+atwa+"°",atwa,vs,awa,aws);
     let note;
     if(vs===0)note="船速 0：視風＝真風，角度與風速完全相同。把船速拉起來，看橘色視風箭頭如何往船頭靠。";
     else if(atwa<45)note="真風角在禁航區（<45°）：帆撐不起來。視風角更小，船速也維持不住——先 Bear away 到 45° 以外。";
     else if(atwa<=60)note=`Close Hauled 附近：真風角 ${atwa}°，視風角約 ${Math.round(aawa)}°，取決於船速與真風速比值，沒有固定數字。調帆看視風，桅頂儀器直接量視風，真風由視風與對水船速反算。`;
     else if(atwa>=175)note=vs<vt?"正順風：視風速＝真風速減船速，視風仍從正後方來（180°）。視風變弱、前帆被主帆遮蔽，是正順風推力弱且不穩定的原因。":"船速已超過真風速：視風改從船頭方向來，帆反而要當迎風帆用。";
-    else note=`船速把視風拉向船頭：真風角 ${atwa}° → 視風角約 ${Math.round(aawa)}°，視風速 ${aws.toFixed(1)} 節。${atwa<90?"船越快，視風越靠船頭、也越強。":"順風側船速會抵銷一部分真風，視風速較弱。 "}`;
+    else note=`船速把視風拉向船頭：真風角 ${atwa}° → 視風角約 ${Math.round(aawa)}°，視風速 ${aws.toFixed(1)} 節。${atwa<90?"船越快，視風越靠船頭、也越強。":"順風側船速會抵銷一部分真風，視風速較弱。"}`;
     $("#apparentNote").textContent=note;
   }
-  ["twSpeed","boatSpeed","twaAngle"].forEach(id=>$("#"+id).addEventListener("input",update));
+  function update(){mode==="heading"?updateHeading():updateVector();}
+  function setMode(m){
+    mode=m;
+    $("#apModeHeading").classList.toggle("active",m==="heading");
+    $("#apModeVector").classList.toggle("active",m==="vector");
+    $("#apModeHeading").setAttribute("aria-pressed",m==="heading");
+    $("#apModeVector").setAttribute("aria-pressed",m==="vector");
+    $("#headingControls").hidden=m!=="heading";
+    $("#vectorControls").hidden=m!=="vector";
+    svg.setAttribute("aria-label",m==="heading"?"真風視風圖：真風固定從上方吹來，可拖曳船身改變船首向":"真風視風向量圖");
+    update();
+  }
+  $("#apModeHeading").addEventListener("click",()=>setMode("heading"));
+  $("#apModeVector").addEventListener("click",()=>setMode("vector"));
+  ["twSpeed","boatSpeed","twaAngle","headingAngle"].forEach(id=>$("#"+id).addEventListener("input",update));
+  // 拖曳船身改變船首向（改變船向模式）
+  let dragging=false;
+  function headingFromEvent(e){
+    const r=svg.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*520-C.x, y=(e.clientY-r.top)/r.height*420-C.y;
+    if(Math.hypot(x,y)<24)return;
+    let deg=Math.atan2(y,x)*180/Math.PI+90;
+    if(deg>180)deg-=360; if(deg<-180)deg+=360;
+    $("#headingAngle").value=Math.round(deg);update();
+  }
+  svg.addEventListener("pointerdown",e=>{if(mode!=="heading")return;dragging=true;svg.setPointerCapture(e.pointerId);headingFromEvent(e);});
+  svg.addEventListener("pointermove",e=>{if(dragging)headingFromEvent(e);});
+  svg.addEventListener("pointerup",()=>dragging=false);
+  svg.addEventListener("pointercancel",()=>dragging=false);
   update();
 })();
 
