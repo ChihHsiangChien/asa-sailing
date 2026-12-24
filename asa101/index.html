@@ -1240,13 +1240,6 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     else note=`${pointName(atwa)}：視風速＝真風速－船速，只剩 ${aws.toFixed(1)} 節，前帆被主帆遮蔽（圖中張到另一邊成蝴蝶帆）。視風越過船尾從橫桿同側來就是 sailing by the lee，極易意外換舷。`;
     $("#apparentNote").textContent=note;
   }
-  function arc(r,deg,color){
-    if(Math.abs(deg)<2)return;
-    const a=(deg-90)*Math.PI/180;
-    el("path",{d:`M${C.x} ${C.y-r} A${r} ${r} 0 ${Math.abs(deg)>180?1:0} ${deg>=0?1:0} ${C.x+r*Math.cos(a)} ${C.y+r*Math.sin(a)}`,fill:"none",stroke:color,"stroke-width":3},dyn);
-    const m=(deg/2-90)*Math.PI/180;
-    label(dyn,C.x+(r+18)*Math.cos(m),C.y+(r+18)*Math.sin(m)+5,color==="#0e7c9c"?"TWA":"AWA",color,14);
-  }
   function updateVector(){
     const vt=+$("#twSpeed").value, vs=+$("#boatSpeed").value, twa=+$("#twaAngle").value, atwa=Math.abs(twa), side=twa<0?-1:1;
     $("#twVal").textContent=vt+" 節";$("#boatVal").textContent=vs+" 節";$("#twaVal").textContent=atwa+"°（風從"+(twa<0?"左":"右")+"舷）";
@@ -1255,18 +1248,71 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     const aws=Math.hypot(ax,ay);
     const awa=aws<0.01?0:Math.atan2(ax,ay)*180/Math.PI, aawa=Math.abs(awa);
     dyn.innerHTML="";
-    el("line",{x1:C.x,y1:C.y,x2:C.x,y2:C.y-196,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"6 6"},dyn);
-    arc(150,twa,"#0e7c9c");arc(112,awa,"#e8762d");
-    const SC=Math.min(8,190/Math.max(vt,aws,1));
-    const tTail={x:C.x+vt*Math.sin(rad)*SC,y:C.y-vt*Math.cos(rad)*SC};
-    const aTail={x:C.x+ax*SC,y:C.y-ay*SC};
-    if(vs>0&&vt>0){arrow(dyn,tTail.x,tTail.y,aTail.x,aTail.y,"#1d8a5f",4,"7 5");
-      label(dyn,(tTail.x+aTail.x)/2+side*62,(tTail.y+aTail.y)/2+5,"船速","#1d8a5f",15);}
-    if(vt>0){const ux=(C.x-tTail.x)/(vt*SC),uy=(C.y-tTail.y)/(vt*SC);arrow(dyn,tTail.x,tTail.y,C.x-ux*50,C.y-uy*50,"#0e7c9c",6);
-      label(dyn,tTail.x+side*30,tTail.y+18,"真風","#0b4f6c");}
-    if(aws>0.01){const ux=(C.x-aTail.x)/(aws*SC),uy=(C.y-aTail.y)/(aws*SC);arrow(dyn,aTail.x,aTail.y,C.x-ux*50,C.y-uy*50,"#e8762d",6);
-      label(dyn,aTail.x-side*6,aTail.y-14,"視風","#c85a17");}
-    drawBoat(dyn,atwa,-side);
+    // 向量尾端（以船為原點、單位：節；y 向下，所以來向向量取負）
+    const tU={x:vt*Math.sin(rad),y:-vt*Math.cos(rad)};
+    const aU={x:ax,y:-ay};
+    // 依向量範圍自動放大並置中：船體固定大小，向量長度保持成比例
+    const sailSide=-side,boatLeft=atwa>=158||sailSide<0?-88:-38,boatRight=atwa>=158||sailSide>0?88:38;
+    let SC=17,bounds=null;
+    for(;SC>=2;SC-=0.25){
+      const left=Math.min(boatLeft,Math.min(tU.x,aU.x)*SC-52),right=Math.max(boatRight,Math.max(tU.x,aU.x)*SC+52);
+      const top=Math.min(-96,Math.min(tU.y,aU.y)*SC-42),bottom=Math.max(74,Math.max(tU.y,aU.y)*SC+42);
+      bounds={left:left,right:right,top:top,bottom:bottom};
+      if(right-left<=452&&bottom-top<=352)break;
+    }
+    const V={x:260-(bounds.left+bounds.right)/2,y:212-(bounds.top+bounds.bottom)/2};
+    const tTail={x:V.x+tU.x*SC,y:V.y+tU.y*SC};
+    const aTail={x:V.x+aU.x*SC,y:V.y+aU.y*SC};
+    // 標籤防重疊：在候選位置中挑第一個不與已放標籤相撞、且不超出圖區的位置
+    const placed=[];
+    function placeLabel(text,color,px,py,dirs){
+      const w=[...text].reduce((n,ch)=>n+(ch.charCodeAt(0)>255?19:12),10),h=34;
+      let best=null;
+      for(const d of dirs){
+        const x=Math.max(34+w/2,Math.min(486-w/2,px+d[0]));
+        const y=Math.max(28,Math.min(402,py+d[1]));
+        const rect={x1:x-w/2-4,x2:x+w/2+4,y1:y-h/2-3,y2:y+h/2+3};
+        if(!placed.some(r=>rect.x1<r.x2&&rect.x2>r.x1&&rect.y1<r.y2&&rect.y2>r.y1)){best={x:x,y:y,rect:rect};break;}
+        if(!best)best={x:x,y:y,rect:rect};
+      }
+      placed.push(best.rect);
+      label(dyn,best.x,best.y+6,text,color,17);
+    }
+    function outwardDirs(p,dist){
+      const dx=p.x-V.x,dy=p.y-V.y,len=Math.max(Math.hypot(dx,dy),1);
+      const ux=dx/len,uy=dy/len,px=-uy,py=ux;
+      return [0,34,-34,68,-68,105,-105,150,-150,180].map(deg=>{
+        const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+        return [(ux*c-uy*s)*dist,(ux*s+uy*c)*dist];
+      }).concat([[px*dist,py*dist],[-px*dist,-py*dist]]);
+    }
+    el("line",{x1:V.x,y1:V.y,x2:V.x,y2:Math.max(34,V.y-158),stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"6 6"},dyn);
+    function arc(r,deg,color){
+      if(Math.abs(deg)<2)return null;
+      const a=(deg-90)*Math.PI/180;
+      el("path",{d:`M${V.x} ${V.y-r} A${r} ${r} 0 ${Math.abs(deg)>180?1:0} ${deg>=0?1:0} ${V.x+r*Math.cos(a)} ${V.y+r*Math.sin(a)}`,fill:"none",stroke:color,"stroke-width":3},dyn);
+      const m=(deg/2-90)*Math.PI/180;
+      return {x:V.x+(r+24)*Math.cos(m),y:V.y+(r+24)*Math.sin(m)};
+    }
+    const twaLab=arc(128,twa,"#0e7c9c"),awaLab=arc(88,awa,"#e8762d");
+    if(vs>0&&vt>0)arrow(dyn,tTail.x,tTail.y,aTail.x,aTail.y,"#1d8a5f",4.5,"7 5");
+    if(vt>0){
+      const len=vt*SC,ux=(V.x-tTail.x)/len,uy=(V.y-tTail.y)/len,stop=Math.min(52,len*0.45);
+      arrow(dyn,tTail.x,tTail.y,V.x-ux*stop,V.y-uy*stop,"#0e7c9c",7);
+    }
+    if(aws>0.01){
+      const len=aws*SC,ux=(V.x-aTail.x)/len,uy=(V.y-aTail.y)/len,stop=Math.min(52,len*0.45);
+      arrow(dyn,aTail.x,aTail.y,V.x-ux*stop,V.y-uy*stop,"#e8762d",6);
+    }
+    drawBoat(dyn,atwa,-side,V.x,V.y);
+    if(aws>0.01)placeLabel("視風","#c85a17",aTail.x,aTail.y,outwardDirs(aTail,54));
+    if(vt>0)placeLabel("真風","#0b4f6c",tTail.x,tTail.y,outwardDirs(tTail,54));
+    if(vs>0&&vt>0){
+      const mx=(tTail.x+aTail.x)/2,my=(tTail.y+aTail.y)/2;
+      placeLabel("船速","#1d8a5f",mx,my,outwardDirs({x:mx,y:my},64));
+    }
+    if(awaLab)placeLabel("AWA","#c85a17",awaLab.x,awaLab.y,outwardDirs(awaLab,10).concat(outwardDirs(awaLab,34)));
+    if(twaLab)placeLabel("TWA","#0b4f6c",twaLab.x,twaLab.y,outwardDirs(twaLab,10).concat(outwardDirs(twaLab,34)));
     setReadouts((twa===0?"0":(twa>0?"風右舷":"風左舷"))+" "+atwa+"°",atwa,vs,awa,aws);
     let note;
     if(vs===0)note="船速 0：視風＝真風，角度與風速完全相同。把船速拉起來，看橘色視風箭頭如何往船頭靠。";
