@@ -768,7 +768,7 @@ function choiceWire(box,opts,answer,fb,why){
     'moor-along':'<strong>離開繫泊浮標：</strong>解纜確認繩子全收回船上，慢速離開不壓過浮標與繫泊具，離開後才加速。'
   };
   function boat(x,y,rot,color){
-    return '<g transform="translate('+x+' '+y+') rotate('+rot+') scale(1.35)"><path d="M0 -34 Q13 -12 11 22 Q10 34 0 36 Q-10 34 -11 22 Q-13 -12 0 -34 Z" fill="'+color+'"/><rect x="-2" y="-16" width="4" height="30" fill="#fff" opacity="0.75"/></g>';
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+') scale(1.35)"><path d="M0 -32 C7 -24 11.5 -12 12 0 C12.3 10 11 20 9.5 28 L-9.5 28 C-11 20 -12.3 10 -12 0 C-11.5 -12 -7 -24 0 -32 Z" fill="'+color+'"/><path d="M0 -27 C5.5 -20 9 -11 9.4 0 C9.6 9 8.6 18 7.4 24.5 L-7.4 24.5 C-8.6 18 -9.6 9 -9.4 0 C-9 -11 -5.5 -20 0 -27 Z" fill="#eaf4f8"/><rect x="-6" y="-7" width="12" height="17" rx="3" fill="#0e7c9c"/><rect x="-6.5" y="13" width="13" height="10" rx="2" fill="#b9d6e2"/></g>';
   }
   function draw(){
     const windArrow = wind==='on' ? '<path d="M180 196 L180 168" stroke="#e8762d" stroke-width="4" marker-end="url(#dkArr)"/><text x="190" y="192" font-size="14" font-weight="800" fill="#e8762d">風</text>'
@@ -895,15 +895,15 @@ function choiceWire(box,opts,answer,fb,why){
     if(st.x<14||st.x>346||st.y<22)endGame(false,'船漂出練習水域。先穩住船位再操作，不要讓風流把船帶走。');
     else if(st.t>120)endGame(false,'時間太久，船位已經失控。重設後提早修正。');
   }
-  function arrow(x,y,ang,len,color,label,anchor){
+  function arrow(x,y,ang,len,color,label,anchor,labelY){
     const ex=x+Math.sin(rad(ang))*len, ey=y-Math.cos(rad(ang))*len;
     return '<line x1="'+x+'" y1="'+y+'" x2="'+ex+'" y2="'+ey+'" stroke="'+color+'" stroke-width="3.5" marker-end="url(#wdArr)"/>'
-      +(label?'<text x="'+(ex+(anchor||6))+'" y="'+(ey+4)+'" font-size="16" font-weight="900" fill="'+color+'">'+label+'</text>':'');
+      +(label?'<text x="'+(ex+(anchor||6))+'" y="'+(labelY||(ey+4))+'" font-size="16" font-weight="900" fill="'+color+'">'+label+'</text>':'');
   }
   function draw(){
     const sc=SCEN[cur];
     /* predicted track */
-    let sim={x:st.x,y:st.y,h:st.h,f:st.f,t:0,sog:0}, pts=st.x+','+st.y;
+    let sim={x:st.x,y:st.y,h:st.h,f:st.f,t:0,sog:0}, pts=(st.x+Math.sin(rad(st.h))*44)+','+(st.y-Math.cos(rad(st.h))*44);
     for(let i=0;i<20;i++){step(sim,0.25);pts+=' '+sim.x.toFixed(1)+','+sim.y.toFixed(1);}
     const berth='<rect x="132" y="216" width="96" height="42" fill="rgba(29,138,95,.16)" stroke="#1d8a5f" stroke-width="2.5" stroke-dasharray="7 5" rx="8"/><text x="180" y="211" text-anchor="middle" font-size="16" font-weight="900" fill="#1d8a5f">泊位</text>';
     const safe='<line x1="10" y1="92" x2="350" y2="92" stroke="#1d8a5f" stroke-width="2.5" stroke-dasharray="7 5"/><text x="180" y="84" text-anchor="middle" font-size="13" font-weight="900" fill="#1d8a5f">安全水域</text>';
@@ -915,12 +915,16 @@ function choiceWire(box,opts,answer,fb,why){
       +'<rect x="0" y="258" width="360" height="42" fill="#b9a888"/><rect x="0" y="258" width="360" height="6" fill="#8a7a5c"/>'
       +'<text x="180" y="285" text-anchor="middle" font-size="15" font-weight="900" fill="#5c4f36">碼 頭</text>'
       +(sc.wind.kn?arrow(30,58,sc.wind.to,46,'#e8762d','風 '+sc.wind.kn+'節',6):'')
-      +(sc.cur.kn?arrow(286,58,sc.cur.to,46,'#0e7c9c','流 '+sc.cur.kn+'節',-52):'')
+      +(sc.cur.kn?arrow(282,64,sc.cur.to,42,'#0e7c9c','流 '+sc.cur.kn+'節',-46,30):'')
       +'<polyline points="'+pts+'" fill="none" stroke="#5b7482" stroke-width="3.5" stroke-dasharray="7 5"/>'
       +'<g transform="translate('+st.x+' '+st.y+') rotate('+st.h+') scale(1.35)">'
-      +'<path d="M0 -29 L11 8 L8 26 L-8 26 L-11 8 Z" fill="#0b4f6c" stroke="#083a4f" stroke-width="2"/>'
-      +'<rect x="-6" y="-8" width="12" height="20" rx="3" fill="#ffffff" opacity="0.9"/>'
-      +'<line x1="0" y1="-29" x2="0" y2="-46" stroke="#17323f" stroke-width="3.5" marker-end="url(#wdArr)"/>'
+      /* 俯視船體：本地座標船頭在正上方(0,-32)，最寬處在船身中段，船尾為平艉板；rotate(船首向) 0=北順時鐘 */
+      +'<path d="M0 -32 C7 -24 11.5 -12 12 0 C12.3 10 11 20 9.5 28 L-9.5 28 C-11 20 -12.3 10 -12 0 C-11.5 -12 -7 -24 0 -32 Z" fill="#0b4f6c" stroke="#083a4f" stroke-width="2"/>'
+      +'<path d="M0 -27 C5.5 -20 9 -11 9.4 0 C9.6 9 8.6 18 7.4 24.5 L-7.4 24.5 C-8.6 18 -9.6 9 -9.4 0 C-9 -11 -5.5 -20 0 -27 Z" fill="#eaf4f8"/>'
+      +'<rect x="-6" y="-7" width="12" height="17" rx="3" fill="#0e7c9c"/>'
+      +'<rect x="-6.5" y="13" width="13" height="10" rx="2" fill="#b9d6e2"/>'
+      +'<circle cx="0" cy="-13" r="2.2" fill="#17323f"/>'
+      +'<line x1="0" y1="-36" x2="0" y2="-50" stroke="#17323f" stroke-width="3.5" marker-end="url(#wdArr)"/>'
       +'</g>';
     $('#wdSog').textContent=st.sog.toFixed(1);
     $('#wdHdg').textContent=String(Math.round(st.h)%360).padStart(3,'0')+'°';
@@ -980,7 +984,7 @@ function choiceWire(box,opts,answer,fb,why){
       +'<path d="M36 14 L36 52" stroke="#e8762d" stroke-width="4" marker-end="url(#mobArr)"/><text x="46" y="36" font-size="14" font-weight="800" fill="#e8762d">真風</text>'
       +(step>0?'<polyline points="'+pts+'" fill="none" stroke="#0e7c9c" stroke-width="3.5" stroke-dasharray="8 5"/>':'')
       +'<circle cx="196" cy="52" r="9" fill="#e8762d" stroke="#fff" stroke-width="3"/><text x="212" y="57" font-size="14" font-weight="800" fill="#c2551a">落水者</text>'
-      +'<g transform="translate('+st[1]+' '+st[2]+') rotate('+st[3]+')"><path d="M0 -30 Q12 -10 10 20 Q9 30 0 32 Q-9 30 -10 20 Q-12 -10 0 -30 Z" fill="#0b4f6c"/><path d="M0 -24 L0 16 L16 16 Z" fill="#fff" opacity="0.9"/></g>';
+      +'<g transform="translate('+st[1]+' '+st[2]+') rotate('+st[3]+')"><path d="M0 -32 C7 -24 11.5 -12 12 0 C12.3 10 11 20 9.5 28 L-9.5 28 C-11 20 -12.3 10 -12 0 C-11.5 -12 -7 -24 0 -32 Z" fill="#0b4f6c"/><path d="M0 -27 C5.5 -20 9 -11 9.4 0 C9.6 9 8.6 18 7.4 24.5 L-7.4 24.5 C-8.6 18 -9.6 9 -9.4 0 C-9 -11 -5.5 -20 0 -27 Z" fill="#eaf4f8"/><path d="M0 -24 L0 14 L15 14 Z" fill="#fff" opacity="0.92" stroke="#5b7482" stroke-width="1.2"/><circle cx="0" cy="-6" r="2.4" fill="#17323f"/></g>';
     $('#mobStep').innerHTML='<strong>'+d.label+' 步驟 '+(step+1)+'：</strong>'+st[0];
     $('#mobStepInfo').textContent='步驟 '+(step+1)+' / '+d.steps.length;
   }
@@ -1005,7 +1009,7 @@ function choiceWire(box,opts,answer,fb,why){
     }else{
       sail='<rect x="-6" y="-14" width="12" height="26" rx="4" fill="#ffffff" opacity="0.85"/>'; /* 艙房，動力船無帆 */
     }
-    return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><path d="M0 -32 Q12 -10 10 20 Q9 30 0 32 Q-9 30 -10 20 Q-12 -10 0 -32 Z" fill="'+color+'"/>'+sail+'</g>'
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><path d="M0 -32 C7 -24 11.5 -12 12 0 C12.3 10 11 20 9.5 28 L-9.5 28 C-11 20 -12.3 10 -12 0 C-11.5 -12 -7 -24 0 -32 Z" fill="'+color+'"/><path d="M0 -27 C5.5 -20 9 -11 9.4 0 C9.6 9 8.6 18 7.4 24.5 L-7.4 24.5 C-8.6 18 -9.6 9 -9.4 0 C-9 -11 -5.5 -20 0 -27 Z" fill="#eaf4f8"/>'+sail+'</g>'
       +(label?'<text x="'+x+'" y="'+(y+(labelDy||52))+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+color+'">'+label+'</text>':'');
   }
   /* 航向箭頭貼船頭往外，len 可表速度 */
