@@ -407,7 +407,7 @@ details.guide-group>summary .gcount{margin-left:auto;font-size:13px;color:var(--
 
 <section id="apparent">
   <h2>真風與視風（True / Apparent Wind）</h2>
-  <p class="lead">真風固定從上方吹來，拖曳船身或拉滑桿改變船首向，看船速與視風如何隨航向變化（船速為教學近似極座標，非特定船型數據）。TWA（True Wind Angle，真風角）、AWA（Apparent Wind Angle，視風角）、AWS（Apparent Wind Speed，視風速）、VMG（Velocity Made Good，往目標方向的有效速度）。</p>
+  <p class="lead">真風固定從上方吹來，拖曳船身或拉滑桿改變船首向，看船速與視風如何隨航向變化（船速為教學近似極座標，非特定船型數據）；圖左側同步顯示向量分解：視風＋船速＝真風（等同視風＝真風－船速）。TWA（True Wind Angle，真風角）、AWA（Apparent Wind Angle，視風角）、AWS（Apparent Wind Speed，視風速）、VMG（Velocity Made Good，往目標方向的有效速度）。</p>
   <div class="card">
     <div class="seg" role="group" aria-label="真風與視風模式">
       <button type="button" id="apModeHeading" class="active" aria-pressed="true">改變船向（真風固定）</button>
@@ -1082,20 +1082,22 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     $("#roVmgLabel").textContent=(Math.abs(twa)<=90?"上風 VMG":"下風 VMG")+"（節）";
   }
   // 船體＋帆（俯視，船頭朝上繪製，之後整組旋轉）：帆在下風側，前帆前角固定船頭
-  function drawBoat(g,atwa,side){
+  const H={x:340,y:232}; // 改變船向模式船心右移，左側留給向量分解面板
+  function drawBoat(g,atwa,side,cx,cy){
+    cx=cx===undefined?cx:cx; cy=cy===undefined?cy:cy;
     // side：帆所在側（+1 右、-1 左，船身座標）
-    el("path",{d:`M${C.x} ${C.y-88} Q${C.x+30} ${C.y-26} ${C.x+25} ${C.y+64} L${C.x-25} ${C.y+64} Q${C.x-30} ${C.y-26} ${C.x} ${C.y-88} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},g);
+    el("path",{d:`M${cx} ${cy-88} Q${cx+30} ${cy-26} ${cx+25} ${cy+64} L${cx-25} ${cy+64} Q${cx-30} ${cy-26} ${cx} ${cy-88} Z`,fill:"#ffffff",stroke:"#0b4f6c","stroke-width":3},g);
     const luffing=atwa<40;
     const ease=luffing?4:Math.min(82,(atwa-38)*0.62),sr=ease*Math.PI/180;
-    const boomEnd={x:C.x+side*80*Math.sin(sr),y:C.y-6+80*Math.cos(sr)};
-    el("line",{x1:C.x,y1:C.y-6,x2:boomEnd.x,y2:boomEnd.y,stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round","stroke-dasharray":luffing?"7 6":""},g);
+    const boomEnd={x:cx+side*80*Math.sin(sr),y:cy-6+80*Math.cos(sr)};
+    el("line",{x1:cx,y1:cy-6,x2:boomEnd.x,y2:boomEnd.y,stroke:"#e8762d","stroke-width":6,"stroke-linecap":"round","stroke-dasharray":luffing?"7 6":""},g);
     const camber=luffing?2:14+Math.min(14,ease*0.18);
-    el("path",{d:`M${C.x} ${C.y-6} Q${(C.x+boomEnd.x)/2+side*camber*Math.cos(sr)} ${(C.y-6+boomEnd.y)/2+camber*Math.sin(sr)} ${boomEnd.x} ${boomEnd.y} L${C.x} ${C.y-6} Z`,fill:"rgba(232,118,45,.30)",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
+    el("path",{d:`M${cx} ${cy-6} Q${(cx+boomEnd.x)/2+side*camber*Math.cos(sr)} ${(cy-6+boomEnd.y)/2+camber*Math.sin(sr)} ${boomEnd.x} ${boomEnd.y} L${cx} ${cy-6} Z`,fill:"rgba(232,118,45,.30)",stroke:"#e8762d","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
     const wing=atwa>=158,js=wing?-side:side;
-    const clew=wing?{x:C.x+js*70,y:C.y-2}:{x:C.x+js*(10+ease*0.68),y:C.y+14-ease*0.32};
-    el("path",{d:`M${C.x} ${C.y-88} L${C.x} ${C.y-6} Q${(C.x+clew.x)/2+js*7} ${(C.y-6+clew.y)/2} ${clew.x} ${clew.y} Q${(C.x+clew.x)/2+js*6} ${(C.y-88+clew.y)/2+8} ${C.x} ${C.y-88} Z`,fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
-    el("circle",{cx:C.x,cy:C.y-6,r:6,fill:"#33586a"},g);
-    el("circle",{cx:C.x,cy:C.y-88,r:4,fill:"#0e7c9c"},g);
+    const clew=wing?{x:cx+js*70,y:cy-2}:{x:cx+js*(10+ease*0.68),y:cy+14-ease*0.32};
+    el("path",{d:`M${cx} ${cy-88} L${cx} ${cy-6} Q${(cx+clew.x)/2+js*7} ${(cy-6+clew.y)/2} ${clew.x} ${clew.y} Q${(cx+clew.x)/2+js*6} ${(cy-88+clew.y)/2+8} ${cx} ${cy-88} Z`,fill:"rgba(14,124,156,.30)",stroke:"#0e7c9c","stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":luffing?"7 6":""},g);
+    el("circle",{cx:cx,cy:cy-6,r:6,fill:"#33586a"},g);
+    el("circle",{cx:cx,cy:cy-88,r:4,fill:"#0e7c9c"},g);
   }
   function updateHeading(){
     const vt=+$("#twSpeed").value, th=+$("#headingAngle").value, atwa=Math.abs(th);
@@ -1109,39 +1111,79 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     $("#twVal").textContent=vt+" 節";
     $("#headingVal").textContent=th+"° "+pointName(atwa).split(" ")[0];
     dyn.innerHTML="";
+    // 左側向量分解面板：視風＋船速首尾相接＝真風（真風固定垂直向下，隨船向即時變化）
+    el("rect",{x:8,y:30,width:176,height:300,rx:14,fill:"rgba(255,255,255,.82)",stroke:"#b9d6e2","stroke-width":2},dyn);
+    label(dyn,96,56,"向量分解","#0b4f6c",17);
+    label(dyn,96,78,"視風＋船速＝真風","#5b7482",13.5);
+    (function(){
+      const bvx=vs*Math.sin(rad), bvy=-vs*Math.cos(rad); // 船速向量（螢幕座標）
+      const sc=205/Math.max(vt+7.8,15); // 固定比例（只隨真風速），轉向時長度可比較
+      const O={x:96-Math.max(-30,Math.min(30,avx*sc/2)),y:94}; // 水平置中三角形
+      const aEnd={x:O.x+avx*sc,y:O.y+avy*sc};
+      const tEnd={x:O.x,y:O.y+vt*sc};
+      function lab(x,y,t,color,anchor){
+        label(dyn,Math.max(36,Math.min(156,x)),Math.max(92,Math.min(306,y)),t,color,17,anchor);
+      }
+      // 標籤放在該邊外側（遠離三角形第三個頂點），不壓向量
+      function edgeLab(p1,p2,opp,t,color,dist){
+        const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+        const len=Math.max(Math.hypot(p2.x-p1.x,p2.y-p1.y),1);
+        let nx=-(p2.y-p1.y)/len,ny=(p2.x-p1.x)/len;
+        if(nx*(mx-opp.x)+ny*(my-opp.y)<0){nx=-nx;ny=-ny;}
+        lab(mx+nx*(dist||26),my+ny*(dist||26)+5,t,color);
+      }
+      const degen=Math.abs(avx)<1.2; // 正頂風/正順風三向量共線：真風平行左移並以虛線對齊端點，避免被視風+船速蓋住
+      const tOff=degen?16:0;
+      if(vt>0.05){
+        if(degen){
+          el("line",{x1:O.x-tOff,y1:O.y,x2:O.x,y2:O.y,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"4 4"},dyn);
+          el("line",{x1:tEnd.x-tOff,y1:tEnd.y,x2:tEnd.x,y2:tEnd.y,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"4 4"},dyn);
+        }
+        arrow(dyn,O.x-tOff,O.y,tEnd.x-tOff,tEnd.y,"#0e7c9c",8); // 真風（底層最粗）
+      }
+      if(aws>0.05)arrow(dyn,O.x,O.y,aEnd.x,aEnd.y,"#e8762d",5.5); // 視風
+      if(vs>0.05)arrow(dyn,aEnd.x,aEnd.y,tEnd.x,tEnd.y,"#1d8a5f",4.5); // 船速（接在視風尾端）
+      el("circle",{cx:O.x,cy:O.y,r:4.5,fill:"#33586a"},dyn);
+      el("circle",{cx:aEnd.x,cy:aEnd.y,r:4,fill:"#c85a17"},dyn);
+      el("circle",{cx:tEnd.x,cy:tEnd.y,r:4,fill:"#0b4f6c"},dyn);
+      if(vt>0.05)edgeLab({x:O.x-tOff,y:O.y},{x:tEnd.x-tOff,y:tEnd.y},aEnd,"真風","#0b4f6c",30);
+      if(aws>0.05)edgeLab(O,aEnd,tEnd,"視風","#c85a17",28);
+      if(vs>0.05)edgeLab(aEnd,tEnd,O,"船速","#1d8a5f",26);
+      label(dyn,96,314,"長度成比例","#5b7482",12.5);
+    })();
     // 禁航區扇形 ±40°（真風來向）
-    const R=196,a1=(-90-40)*Math.PI/180,a2=(-90+40)*Math.PI/180;
-    el("path",{d:`M${C.x} ${C.y} L${C.x+R*Math.cos(a1)} ${C.y+R*Math.sin(a1)} A${R} ${R} 0 0 1 ${C.x+R*Math.cos(a2)} ${C.y+R*Math.sin(a2)} Z`,fill:"rgba(192,57,43,.13)"},dyn);
+    const R=170,a1=(-90-40)*Math.PI/180,a2=(-90+40)*Math.PI/180;
+    el("path",{d:`M${H.x} ${H.y} L${H.x+R*Math.cos(a1)} ${H.y+R*Math.sin(a1)} A${R} ${R} 0 0 1 ${H.x+R*Math.cos(a2)} ${H.y+R*Math.sin(a2)} Z`,fill:"rgba(192,57,43,.13)"},dyn);
     [45,90,135,180,-45,-90,-135].forEach(deg=>{
       const r=(deg-90)*Math.PI/180;
-      el("line",{x1:C.x,y1:C.y,x2:C.x+R*Math.cos(r),y2:C.y+R*Math.sin(r),stroke:"#cfe2ea","stroke-width":1.5,"stroke-dasharray":"5 5"},dyn);
-      label(dyn,C.x+(R-20)*Math.cos(r),C.y+(R-20)*Math.sin(r)+5,Math.abs(deg)+"°","#5b7482",14);
+      el("line",{x1:H.x,y1:H.y,x2:H.x+R*Math.cos(r),y2:H.y+R*Math.sin(r),stroke:"#cfe2ea","stroke-width":1.5,"stroke-dasharray":"5 5"},dyn);
+      if(Math.abs(((deg-th+540)%360)-180)>=14) // 船向正對該刻度時不標，避免被船速箭頭壓住
+        label(dyn,H.x+(R-22)*Math.cos(r),H.y+(R-22)*Math.sin(r)+5,Math.abs(deg)+"°","#5b7482",14);
     });
-    label(dyn,C.x-78,128,"禁航區","#c0392b",15);
+    label(dyn,H.x+(avx>0?78:-72),140,"禁航區","#c0392b",15); // 放在視風箭頭對側，不互相遮擋
     // 真風固定從上方吹來（箭頭長度隨真風速）
     const twLen=26+vt*1.6;
-    [-120,120].forEach(dx=>arrow(dyn,C.x+dx,30,C.x+dx,30+twLen,"#0e7c9c",5));
-    arrow(dyn,C.x,30,C.x,30+twLen,"#0e7c9c",6);
-    label(dyn,C.x,22,"真風（固定從上方）","#0b4f6c",16);
+    [-104,104].forEach(dx=>arrow(dyn,H.x+dx,30,H.x+dx,30+twLen,"#0e7c9c",5));
+    arrow(dyn,H.x,30,H.x,30+twLen,"#0e7c9c",6);
+    label(dyn,H.x,22,"真風（固定從上方）","#0b4f6c",16);
     // 視風箭頭：尾端＝船心－視風速度向量×比例，箭頭指向船（來向在尾端）
-    const SC=Math.min(7.5,178/Math.max(aws,1));
+    const SC=Math.min(7.5,168/Math.max(aws,1));
     if(aws>0.05){
-      const tail={x:C.x-avx*SC,y:C.y-avy*SC};
       const ux=avx/aws,uy=avy/aws; // 箭頭停在船身外緣，箭頭不被船遮住
-      arrow(dyn,tail.x,tail.y,C.x-ux*54,C.y-uy*54,"#e8762d",6);
+      const tailDist=Math.max(aws*SC,104); // 視風弱時仍保留可辨箭身
+      const tail={x:H.x-ux*tailDist,y:H.y-uy*tailDist};
+      arrow(dyn,tail.x,tail.y,H.x-ux*54,H.y-uy*54,"#e8762d",6);
       label(dyn,tail.x-uy*26,tail.y-14+ux*10,"視風","#c85a17");
     }
     // 船速箭頭（綠，沿船首向）
     if(vs>0.05){
-      const hx=Math.sin(rad),hy=-Math.cos(rad),bl=118+vs*6;
-      arrow(dyn,C.x+hx*94,C.y+hy*94,C.x+hx*bl,C.y+hy*bl,"#1d8a5f",4);
-      label(dyn,C.x+hx*(bl+8)-hy*20,C.y+hy*(bl+8)+hx*20+5,"船速","#1d8a5f",15);
+      const hx=Math.sin(rad),hy=-Math.cos(rad),bl=104+vs*4.2;
+      arrow(dyn,H.x+hx*94,H.y+hy*94,H.x+hx*bl,H.y+hy*bl,"#1d8a5f",4);
+      label(dyn,H.x+hx*(bl+4)-hy*32,H.y+hy*(bl+4)+hx*32+5,"船速","#1d8a5f",15);
     }
-    // 船身旋轉 th（正值船頭偏右、風從左舷來，帆在右側）
-    const boat=el("g",{transform:`rotate(${th} ${C.x} ${C.y})`},dyn);
-    drawBoat(boat,atwa,th>=0?1:-1);
-    const bow=label(boat,C.x,C.y-102,"船頭","#0b4f6c",15);
-    bow.setAttribute("transform",`rotate(${-th} ${C.x} ${C.y-102})`);
+    // 船身旋轉 th（正值船頭偏右、風從左舷來，帆在右側）；不標「船頭」，避免擋住向量
+    const boat=el("g",{transform:`rotate(${th} ${H.x} ${H.y})`},dyn);
+    drawBoat(boat,atwa,th>=0?1:-1,H.x,H.y);
     setReadouts(th+"°",atwa,vs,awaSigned,aws);
     let note;
     if(vt===0)note="真風速 0：沒有風，船速與視風都是 0。把真風速拉起來再轉船向。";
@@ -1168,7 +1210,6 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
     const awa=aws<0.01?0:Math.atan2(ax,ay)*180/Math.PI, aawa=Math.abs(awa);
     dyn.innerHTML="";
     el("line",{x1:C.x,y1:C.y,x2:C.x,y2:C.y-196,stroke:"#9db8c4","stroke-width":2,"stroke-dasharray":"6 6"},dyn);
-    label(dyn,C.x-44,C.y-182,"船頭","#5b7482",15);
     arc(150,twa,"#0e7c9c");arc(112,awa,"#e8762d");
     const SC=Math.min(8,190/Math.max(vt,aws,1));
     const tTail={x:C.x+vt*Math.sin(rad)*SC,y:C.y-vt*Math.cos(rad)*SC};
@@ -1208,7 +1249,9 @@ function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(co
   let dragging=false;
   function headingFromEvent(e){
     const r=svg.getBoundingClientRect();
-    const x=(e.clientX-r.left)/r.width*520-C.x, y=(e.clientY-r.top)/r.height*420-C.y;
+    const px=(e.clientX-r.left)/r.width*520, py=(e.clientY-r.top)/r.height*420;
+    if(px<192)return; // 左側向量分解面板不觸發轉向
+    const x=px-H.x, y=py-H.y;
     if(Math.hypot(x,y)<24)return;
     let deg=Math.atan2(y,x)*180/Math.PI+90;
     if(deg>180)deg-=360; if(deg<-180)deg+=360;
